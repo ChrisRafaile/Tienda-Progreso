@@ -11,7 +11,8 @@ import { DeBaja } from '@/shared/ui/de-baja'
 import { cantidad, dinero } from '@/features/catalogo/formato'
 import { useAbrirBusqueda } from '@/features/catalogo/navegacion'
 import { IngresoRapido } from '@/features/compras/ingresos/IngresoRapido'
-import { puedeIngresar } from '@/features/compras/tipos'
+import { HistorialCostos } from '@/features/compras/costos/HistorialCostos'
+import { puedeComprar, puedeIngresar } from '@/features/compras/tipos'
 import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/catalogo/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { buttonVariants } from '@/shared/ui/button'
@@ -94,6 +95,10 @@ function Ficha({ repuesto, rol, onCambio }: PropsFicha) {
       <Codigos codigos={repuesto.codigos} />
       <Equivalencias key={repuesto.id} repuesto={repuesto} editor={editor} />
       <Compatibilidad key={`autos-${repuesto.id}`} repuestoId={repuesto.id} editor={editor} />
+      {/* La API solo manda el costo a quien puede verlo. */}
+      {repuesto.costo_promedio !== undefined && (
+        <HistorialCostos key={`costos-${repuesto.id}`} repuestoId={repuesto.id} comprador={puedeComprar(rol)} />
+      )}
       {repuesto.descripcion && (
         <section aria-label="Descripción" className="rounded-lg border bg-surface p-4 text-sm whitespace-pre-line text-foreground">
           {repuesto.descripcion}
