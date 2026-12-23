@@ -1,0 +1,43 @@
+# Secretos y entornos
+.env
+.env.*
+!.env.example
+auth.json
+
+# Certificados y llaves (SUNAT y otros)
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.cer
+
+# Datos reales: volcados, exportaciones y comprobantes
+*.dump
+*.sql.gz
+*.sqlite*
+*.bak
+*.xlsx
+*.csv
+/respaldos/
+/comprobantes/
+
+# Dependencias y compilados
+node_modules/
+vendor/
+dist/
+dev-dist/
+*.tsbuildinfo
+.phpunit.result.cache
+
+# Registros, editores y sistema
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Skills de terceros: se restauran desde skills-lock.json
+.agents/
+.claude/skills/
+.claude/settings.local.json
