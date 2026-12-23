@@ -33,6 +33,7 @@ const PARES: [texto: string, fondo: string, minimo: number][] = [
   ['accent', 'accent-soft', 4.5],
   ['status-success', 'status-success-soft', 4.5],
   ['status-warning', 'status-warning-soft', 4.5],
+  ['text-primary', 'status-warning-soft', 4.5],
   ['status-danger', 'status-danger-soft', 4.5],
 ]
 

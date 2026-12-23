@@ -7,7 +7,6 @@ use App\Models\Compra;
 use App\Models\MovimientoStock;
 use App\Models\Repuesto;
 use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -89,8 +88,7 @@ class RegistrarCompra
         $fila = ['repuesto_id' => $lineas->first()->repuesto_id, 'usuario_id' => $autorId];
 
         foreach ($lineas as $linea) {
-            $costo = BigDecimal::of($linea->costo_unitario)->multipliedBy($compra->tipo_cambio)
-                ->toScale(4, RoundingMode::HalfUp);
+            $costo = $linea->costoSoles($compra->tipo_cambio);
             $valor = $valor->plus($costo->multipliedBy($linea->cantidad));
             MovimientoStock::create([
                 ...$fila, 'tipo' => 'compra', 'cantidad' => $linea->cantidad,

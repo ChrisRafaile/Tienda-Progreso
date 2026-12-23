@@ -44,7 +44,8 @@ texto queda seleccionado para que la siguiente lectura lo reemplace. Las flechas
 resultados y Escape limpia. En un formulario, el Enter del lector no guarda: en el
 ingreso rápido pasa al campo siguiente y, desde el último, al botón. El
 Enter del lector nunca confirma una acción: al enlazar sustitutos solo busca, y se confirma con
-flecha y Enter o con un clic.
+flecha y Enter o con un clic. En compras, leer un código con un solo resultado agrega
+la línea y deja el foco en el buscador para la siguiente lectura: agregar no guarda nada.
 
 ## Estados obligatorios por vista
 

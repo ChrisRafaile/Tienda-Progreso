@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardList, Package, ShieldCheck, Truck, Users } from 'lucide-react'
+import { ArrowRight, ClipboardList, Package, ReceiptText, ShieldCheck, Truck, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
 import { puedeComprar } from '@/features/compras/tipos'
@@ -14,6 +14,13 @@ interface Modulo {
 const MODULOS_ADMIN: Modulo[] = [
   { ruta: '/usuarios', titulo: 'Usuarios y roles', detalle: 'Control de acceso del personal de tienda.', Icono: Users },
 ]
+
+const MODULO_COMPRAS: Modulo = {
+  ruta: '/compras',
+  titulo: 'Compras',
+  detalle: 'Facturas y boletas que suman stock y actualizan el costo.',
+  Icono: ReceiptText,
+}
 
 const MODULO_INGRESOS: Modulo = {
   ruta: '/ingresos',
@@ -69,7 +76,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   const esAdmin = usuario.rol === 'admin'
   const modulos = [
     MODULO_CATALOGO,
-    ...(puedeComprar(usuario.rol) ? [MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
+    ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
     ...(esAdmin ? MODULOS_ADMIN : []),
   ]
 

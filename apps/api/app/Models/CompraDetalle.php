@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -30,5 +32,23 @@ class CompraDetalle extends Model
     public function repuesto(): BelongsTo
     {
         return $this->belongsTo(Repuesto::class);
+    }
+
+    /** El costo sin IGV en soles, con el tipo de cambio de su documento. */
+    public function costoSoles(string $tipoCambio): BigDecimal
+    {
+        return BigDecimal::of($this->costo_unitario)->multipliedBy($tipoCambio)->toScale(4, RoundingMode::HalfUp);
+    }
+
+    /** El precio de venta incluye IGV: el costo, con el mismo IGV, no debe pasarlo. */
+    public function alerta(string $tipoCambio): ?string
+    {
+        $precio = BigDecimal::of($this->repuesto->precio_venta);
+
+        return match (true) {
+            $precio->isZero() => 'sin_precio',
+            $this->costoSoles($tipoCambio)->multipliedBy('1.18')->isGreaterThan($precio) => 'margen_negativo',
+            default => null,
+        };
     }
 }

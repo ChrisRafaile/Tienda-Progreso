@@ -110,6 +110,8 @@ la auditoría. Un ingreso se anula o se factura, una sola vez.
   ingreso rápido que cubría vuelve a quedar pendiente y el documento se puede cargar de nuevo.
 - Si nada entró después, el costo promedio vuelve al que había (`costo_promedio_previo`). Si entró
   otra compra, se quita solo la parte de la anulada.
+- Cada línea avisa si el repuesto no tiene precio de venta, o si ese precio (con IGV) no llega al
+  costo de la línea en soles más el 18 %.
 
 Fuera de este módulo: pagos a proveedores, consulta automática de RUC (con facturación) y conteo
 inicial (con inventario).
