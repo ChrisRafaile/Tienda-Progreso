@@ -76,7 +76,7 @@ Columnas `timestamptz` en UTC. `config('negocio.zona_horaria')` se usa para most
 cortar el día de caja. No depende del `SET timezone`, que un pooler transaccional no conserva.
 
 ### ADR-06 · Dinero sin coma flotante
-`numeric` en la base y aritmética en céntimos o `BCMath` en PHP. El IGV se extrae del precio:
+`numeric` en la base y decimales exactos en PHP (`brick/math`), nunca `float`. El IGV se extrae del precio:
 `base = total / 1.18`, `igv = total − base`.
 
 ### ADR-07 · Idempotencia obligatoria
