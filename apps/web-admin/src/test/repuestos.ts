@@ -40,6 +40,7 @@ export function catalogo(rol: Rol, repuestos: Repuesto[] = [repuesto()], extra: 
     'GET /repuestos': () => [200, pagina(repuestos)],
     'GET /catalogo/opciones': () => [200, { marcas: ['NGK'], categorias: ['Encendido'] }],
     ...Object.fromEntries(repuestos.map((r) => [`GET /repuestos/${r.id}`, () => [200, { repuesto: r }] as [number, unknown]])),
+    ...Object.fromEntries(repuestos.map((r) => [`GET /repuestos/${r.id}/equivalencias`, () => [200, { equivalentes: [] }] as [number, unknown]])),
     ...extra,
   })
 }

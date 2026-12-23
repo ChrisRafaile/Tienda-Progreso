@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
 import { pedirRepuesto } from '@/features/catalogo/api'
 import { Buscador } from '@/features/catalogo/Buscador'
+import { Equivalencias } from '@/features/catalogo/equivalencias/Equivalencias'
 import { DeBaja, Precio } from '@/features/catalogo/Etiquetas'
 import { cantidad, dinero } from '@/features/catalogo/formato'
 import { useAbrirBusqueda } from '@/features/catalogo/navegacion'
@@ -86,6 +87,7 @@ function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
       </div>
       <Datos repuesto={repuesto} />
       <Codigos codigos={repuesto.codigos} />
+      <Equivalencias key={repuesto.id} repuesto={repuesto} editor={editor} />
       {repuesto.descripcion && (
         <section aria-label="Descripción" className="rounded-lg border bg-surface p-4 text-sm whitespace-pre-line text-foreground">
           {repuesto.descripcion}

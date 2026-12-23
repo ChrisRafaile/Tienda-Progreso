@@ -4,23 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Actions\Catalogo\BuscarRepuestos;
 use App\Actions\Catalogo\GuardarRepuesto;
+use App\Http\Requests\Catalogo\BuscarRepuestosRequest;
 use App\Http\Requests\Catalogo\GuardarRepuestoRequest;
 use App\Http\Resources\RepuestoResource;
 use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Repuesto;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class RepuestoController
 {
-    public function index(Request $request, BuscarRepuestos $buscar): JsonResponse
+    public function index(BuscarRepuestosRequest $request, BuscarRepuestos $buscar): JsonResponse
     {
         $texto = $request->query('q');
         $pagina = $buscar(
             is_string($texto) ? mb_substr($texto, 0, 80) : '',
             $request->boolean('inactivos'),
             max(1, min($request->integer('pagina', 1), 100000)),
+            $request->validated(),
         );
 
         return response()->json([

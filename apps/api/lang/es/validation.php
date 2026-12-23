@@ -3,9 +3,13 @@
 // Solo las reglas que se usan. Al añadir una regla nueva, traducirla aquí.
 return [
     'array' => 'El campo :attribute debe ser una lista.',
+    'between' => ['numeric' => 'El campo :attribute debe estar entre :min y :max.'],
     'boolean' => 'El campo :attribute debe ser sí o no.',
     'decimal' => 'El campo :attribute tiene demasiados decimales.',
     'enum' => 'El valor de :attribute no es válido.',
+    'exists' => 'El valor de :attribute no existe.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'not_in' => 'El valor de :attribute no es válido.',
     'in' => 'El valor de :attribute no es válido.',
     'max' => [
         'array' => 'El campo :attribute admite hasta :max elementos.',
@@ -27,6 +31,12 @@ return [
         'usuario' => [
             'regex' => 'El usuario lleva de 3 a 30 letras, números, puntos o guiones, sin espacios.',
         ],
+        'anio_hasta' => [
+            'gte' => 'El año final no puede ser menor que el inicial.',
+        ],
+        'repuesto_id' => [
+            'not_in' => 'Un repuesto no puede ser equivalente de sí mismo.',
+        ],
         'sku' => [
             'regex' => 'El SKU lleva letras, números, puntos, guiones o barras, sin espacios.',
         ],
@@ -39,10 +49,15 @@ return [
     ],
 
     'attributes' => [
+        'anio' => 'año',
+        'anio_desde' => 'año inicial',
+        'anio_hasta' => 'año final',
+        'auto_marca' => 'marca del auto',
         'codigos.*.codigo' => 'código',
         'codigos.*.tipo' => 'tipo de código',
         'password' => 'contraseña',
         'precio_venta' => 'precio de venta',
+        'repuesto_id' => 'repuesto',
         'sku' => 'SKU',
         'stock_minimo' => 'stock mínimo',
         'unidad_medida' => 'unidad de medida',

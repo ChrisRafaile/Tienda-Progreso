@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Repuesto extends Model
 {
@@ -44,5 +47,33 @@ class Repuesto extends Model
     public function codigos(): HasMany
     {
         return $this->hasMany(RepuestoCodigo::class)->orderBy('id');
+    }
+
+    /** Autos a los que les sirve. */
+    public function vehiculos(): BelongsToMany
+    {
+        return $this->belongsToMany(Vehiculo::class, 'compatibilidades')->withPivot('nota');
+    }
+
+    /** Cada par se guarda una sola vez, con el id menor primero. */
+    public static function parEquivalente(int $uno, int $otro): array
+    {
+        return ['repuesto_a_id' => min($uno, $otro), 'repuesto_b_id' => max($uno, $otro)];
+    }
+
+    /**
+     * Solo enlaces directos. Primero los activos con stock; los de baja, al final.
+     *
+     * @return Collection<int, self>
+     */
+    public function equivalentes(): Collection
+    {
+        $enlazados = fn (string $desde, string $hacia) => DB::table('equivalencias')->select($hacia)->where($desde, $this->id);
+
+        return static::with(['marca', 'categoria', 'codigos'])
+            ->where(fn ($q) => $q->whereIn('id', $enlazados('repuesto_a_id', 'repuesto_b_id'))
+                ->orWhereIn('id', $enlazados('repuesto_b_id', 'repuesto_a_id')))
+            ->orderByDesc('activo')->orderByRaw('(stock_actual > 0) desc')->orderBy('nombre')->orderBy('id')
+            ->get();
     }
 }

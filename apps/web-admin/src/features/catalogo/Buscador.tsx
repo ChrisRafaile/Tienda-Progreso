@@ -10,6 +10,11 @@ interface Props {
   onCambio?: (texto: string) => void
   /** Enter, que es también lo que envía el lector de códigos tras leer. */
   onEnviar: (texto: string) => void
+  etiqueta?: string
+  /** Nombre del formulario, cuando hay más de un buscador a la vista. */
+  region?: string
+  /** Sin indicarlo, se enfoca solo salvo en pantallas táctiles. */
+  autoFocus?: boolean
 }
 
 function useTexto({ inicial, onCambio }: Props) {
@@ -36,8 +41,9 @@ function useTexto({ inicial, onCambio }: Props) {
 
 export function Buscador(props: Props) {
   const { texto, escribir, detener } = useTexto(props)
+  const { etiqueta = 'Buscar repuesto', region } = props
   // En pantallas táctiles no se enfoca solo, para no abrir el teclado encima de los datos.
-  const enfocar = !window.matchMedia?.('(pointer: coarse)').matches
+  const enfocar = props.autoFocus ?? !window.matchMedia?.('(pointer: coarse)').matches
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -48,14 +54,14 @@ export function Buscador(props: Props) {
   }
 
   return (
-    <form role="search" onSubmit={enviar} className="relative flex-1">
+    <form role="search" aria-label={region} onSubmit={enviar} className="relative flex-1">
       <Search
         aria-hidden
         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
       />
       <Input
         type="search"
-        aria-label="Buscar repuesto"
+        aria-label={etiqueta}
         placeholder="Nombre, SKU o código"
         value={texto}
         onChange={(e) => escribir(e.target.value)}
