@@ -41,7 +41,9 @@ Controles táctiles de 44 px como mínimo. La venta se completa solo con teclado
 El lector escribe el código y pulsa Enter. Por eso el buscador se enfoca solo (salvo en
 pantallas táctiles, para no abrir el teclado), Enter con un único resultado abre su ficha y el
 texto queda seleccionado para que la siguiente lectura lo reemplace. Las flechas recorren los
-resultados y Escape limpia. En un formulario, el Enter del lector no guarda.
+resultados y Escape limpia. En un formulario, el Enter del lector no guarda. El
+Enter del lector nunca confirma una acción: al enlazar sustitutos solo busca, y se confirma con
+flecha y Enter o con un clic.
 
 ## Estados obligatorios por vista
 

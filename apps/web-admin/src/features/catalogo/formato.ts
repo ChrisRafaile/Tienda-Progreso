@@ -10,3 +10,5 @@ export const sinPrecio = (valor: string) => Number(valor) === 0
 
 /** «45,50» → «45.50». Con punto, las comas son de millares. */
 export const aDecimal = (texto: string) => (texto.includes('.') ? texto.replaceAll(',', '') : texto.replace(',', '.'))
+
+export const hayStock = (stock: string) => Number(stock) > 0
