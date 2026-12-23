@@ -12,6 +12,9 @@ decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 | `GET` · `DELETE /api/sesion` | con token | quién soy · salir |
 | `GET` · `POST /api/usuarios` | admin | listar · crear |
 | `PATCH /api/usuarios/{id}` | admin | nombre, rol, contraseña, alta o baja |
+| `GET /api/repuestos?q=&pagina=&inactivos=` | con token | buscar y listar (25 por página) |
+| `GET /api/repuestos/{id}` · `GET /api/catalogo/opciones` | con token | ficha · marcas y categorías |
+| `POST /api/repuestos` · `PATCH /api/repuestos/{id}` | admin, almacenero | alta · edición y baja |
 
 ## Primer administrador
 

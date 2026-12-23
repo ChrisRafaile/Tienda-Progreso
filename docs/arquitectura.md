@@ -61,7 +61,11 @@ El permiso lo decide la API (`rol:…` en las rutas); la web solo oculta lo que 
 | Reportes | sí | | | sí |
 | Usuarios | sí | | | |
 
-Hoy solo existe Usuarios; cada módulo aplicará su fila al construirse.
+En el catálogo, además: **solo el admin pone o cambia el precio de venta** (un repuesto que
+crea el almacenero queda en 0, «sin precio», y la venta no debe aceptarlo) y **el vendedor no
+ve el costo**. Cada módulo aplica su fila al construirse.
+
+Las equivalencias son solo directas: si A equivale a B y B a C, no se asume A con C.
 
 ### ADR-04 · Esquema privado y pooler
 Tablas en `progreso`, invisible para la Data API. Migraciones por Session Pooler (5432);
@@ -121,6 +125,8 @@ vigente los plazos de envío y el umbral para identificar al comprador.
 ## Pendiente de fases posteriores
 
 Sentry, `render.yaml`, respaldo de la base y representación impresa del comprobante.
+
+**Módulo de Ventas:** rechazar la venta de un repuesto con precio 0 («sin precio»).
 
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa

@@ -8,4 +8,14 @@ enum Rol: string
     case Almacenero = 'almacenero';
     case Vendedor = 'vendedor';
     case Contador = 'contador';
+
+    public function veCosto(): bool
+    {
+        return $this !== self::Vendedor;
+    }
+
+    public function fijaPrecio(): bool
+    {
+        return $this === self::Admin;
+    }
 }
