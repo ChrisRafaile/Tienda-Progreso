@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CompatibilidadController;
+use App\Http\Controllers\CompraController;
 use App\Http\Controllers\EquivalenciaController;
 use App\Http\Controllers\IngresoRapidoController;
 use App\Http\Controllers\ProveedorController;
@@ -38,12 +39,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/repuestos', [RepuestoController::class, 'store']);
         Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
 
-        // Compras: mercadería por regularizar y proveedores.
+        // Compras: mercadería por regularizar, proveedores y facturas.
         Route::get('/ingresos-rapidos', [IngresoRapidoController::class, 'index']);
         Route::get('/proveedores', [ProveedorController::class, 'index']);
         Route::get('/proveedores/{proveedor}', [ProveedorController::class, 'show'])->whereNumber('proveedor');
         Route::post('/proveedores', [ProveedorController::class, 'store']);
         Route::patch('/proveedores/{proveedor}', [ProveedorController::class, 'update'])->whereNumber('proveedor');
+        Route::get('/compras', [CompraController::class, 'index']);
+        Route::get('/compras/{compra}', [CompraController::class, 'show'])->whereNumber('compra');
+        Route::post('/compras', [CompraController::class, 'store'])->middleware('idempotente');
+        Route::put('/compras/{compra}', [CompraController::class, 'update'])->whereNumber('compra');
+        Route::delete('/compras/{compra}', [CompraController::class, 'destroy'])->whereNumber('compra');
+        // Mueve stock y costos.
+        Route::post('/compras/{compra}/registro', [CompraController::class, 'registrar'])
+            ->middleware('idempotente')->whereNumber('compra');
     });
 
     Route::middleware('rol:admin')->group(function () {
@@ -52,6 +61,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('idempotente')->whereNumber('repuesto');
         Route::post('/ingresos-rapidos/{ingreso}/anulacion', [IngresoRapidoController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('ingreso');
+        Route::post('/compras/{compra}/anulacion', [CompraController::class, 'anular'])
+            ->middleware('idempotente')->whereNumber('compra');
 
         Route::get('/usuarios', [UsuarioController::class, 'index']);
         Route::post('/usuarios', [UsuarioController::class, 'store']);

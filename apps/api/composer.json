@@ -12,6 +12,7 @@
     "ext-pdo_pgsql": "*",
     "ext-soap": "*",
     "ext-zip": "*",
+    "brick/math": "^1.0",
     "greenter/lite": "^5.5",
     "laravel/framework": "^13.17",
     "laravel/sanctum": "^4.5",

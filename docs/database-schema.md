@@ -85,8 +85,7 @@ La base exige que la regularización anule un ingreso rápido completo del mismo
 vez. Si la factura trae menos de lo ya vendido, primero se corrige con un `ajuste` con motivo.
 Mientras no tenga factura, el admin puede anularlo con un motivo: un movimiento
 `anulacion_ingreso` descuenta el ingreso completo, salvo que el stock quede negativo, y queda en
-la auditoría. Un ingreso se anula o se factura, una sola vez. La aplicación ya cubre todo menos
-el paso 3, que llega con las compras.
+la auditoría. Un ingreso se anula o se factura, una sola vez.
 
 ## Compras (decisiones aprobadas)
 
@@ -97,6 +96,20 @@ el paso 3, que llega con las compras.
 4. En dólares, el tipo de cambio (venta SUNAT del día de emisión) se escribe a mano.
 5. Una compra registrada no se edita: se anula y se vuelve a registrar. Si el stock quedaría
    negativo, no se puede anular.
+
+### Cómo se registra
+
+- Una compra nace como `borrador`: guarda las cuentas, no toca stock ni costos, y se puede corregir
+  o borrar. Para corregirla tal como se escribió, `precios_con_igv` y `precio_unitario` guardan lo
+  digitado; `costo_unitario` va sin el IGV que da crédito, en la moneda del documento.
+- Al registrarla entra un movimiento `compra` por línea, con el costo en soles.
+- Si sus repuestos tienen ingresos rápidos pendientes, hay que decidir uno por uno si esta compra
+  los cubre. Sin esa respuesta no se registra.
+- El promedio pondera solo las unidades con costo: las provisionales no pesan, se cubran o no.
+- Anular exige motivo y es solo del admin. Los movimientos contrarios devuelven el stock, el
+  ingreso rápido que cubría vuelve a quedar pendiente y el documento se puede cargar de nuevo.
+- Si nada entró después, el costo promedio vuelve al que había (`costo_promedio_previo`). Si entró
+  otra compra, se quita solo la parte de la anulada.
 
 Fuera de este módulo: pagos a proveedores, consulta automática de RUC (con facturación) y conteo
 inicial (con inventario).
