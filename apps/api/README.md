@@ -3,7 +3,22 @@
 Laravel 13 + Greenter. Comandos y convenciones en [`../../CLAUDE.md`](../../CLAUDE.md);
 decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 
-Por ahora expone solo `GET /api/vivo`. La base ya tiene migraciones.
+## Rutas
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `GET /api/vivo` | cualquiera | chequeo de vida |
+| `POST /api/sesion` | cualquiera | ingresa y entrega el token |
+| `GET` · `DELETE /api/sesion` | con token | quién soy · salir |
+| `GET` · `POST /api/usuarios` | admin | listar · crear |
+| `PATCH /api/usuarios/{id}` | admin | nombre, rol, contraseña, alta o baja |
+
+## Primer administrador
+
+```bash
+php artisan migrate
+php artisan usuario:crear <usuario>     # pide el nombre y la contraseña sin mostrarla
+```
 
 ## Base de datos
 
