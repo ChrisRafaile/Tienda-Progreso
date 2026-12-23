@@ -1,0 +1,3 @@
+# Falsos positivos revisados. Una huella por línea, nunca reglas amplias.
+# Contraseña ficticia de una prueba (ya sustituida en el commit siguiente).
+f520041872f9f46c043c68315ff0bbeb6050371e:apps/api/tests/Feature/ZonaHorariaTest.php:generic-api-key:18
