@@ -1,15 +1,25 @@
 name: API
 on:
   pull_request:
-    paths: ['apps/api/**', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'docs/database/**', 'docs/domain/**', '.github/workflows/api.yml']
   push:
     branches: [main]
-    paths: ['apps/api/**']
+    paths: ['apps/api/**', 'docs/database/**', 'docs/domain/**']
 permissions:
   contents: read
 jobs:
   verificar:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pruebas   # base desechable del propio job
+          POSTGRES_DB: progreso_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: apps/api
@@ -18,9 +28,18 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: soap, openssl, zip, pdo_pgsql, pdo_sqlite, mbstring, dom
+          extensions: soap, openssl, zip, pdo_pgsql, mbstring, dom
           coverage: none
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: composer lint
       - run: composer test
+      - name: Reglas del esquema
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: progreso_test
+          DB_PASSWORD: pruebas
+          PGPASSWORD: pruebas
+        run: |
+          php artisan migrate:fresh --force
+          psql -h 127.0.0.1 -U postgres -d progreso_test -v ON_ERROR_STOP=1 -q -f ../../docs/database/pruebas.sql
       - run: composer audit

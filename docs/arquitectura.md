@@ -82,6 +82,24 @@ vigila de **07:00 a 23:00 America/Lima**; fuera de esa ventana no alerta. En el 
 de Render el servicio se duerme: el monitor debe tolerar el primer arranque o usarse un plan
 sin suspensión en horario de tienda.
 
+## Alineación con `docs/domain`
+
+Las listas de `docs/domain/` guían la facturación y el despliegue. Donde difieren de lo ya
+construido, manda esto:
+
+| En `docs/domain` | En el proyecto |
+|---|---|
+| `GET /api/health` | `GET /api/vivo` |
+| `PDO::ATTR_EMULATE_PREPARES` | `DB_DISABLE_PREPARES=true` (`config/database.php`) |
+| `npm run build` | `pnpm build` |
+| `SUNAT_MODE`, `SUNAT_SOL_USER`, `SUNAT_SOL_PASS`, `SUNAT_CERT_BASE64` | nombres de `apps/api/.env.example`; se cierran al implementar |
+| Estados `ACCEPTED`, `OBSERVED`, `REJECTED` | `aceptado`, `observado`, `rechazado` |
+| Resumen diario y comunicación de baja | fuera del MVP: boletas una por una y anulación con nota de crédito |
+
+Al implementar la facturación: leer las notas del CDR además del código, confirmar en la norma
+vigente los plazos de envío y el umbral para identificar al comprador, y validar que la serie de
+la nota de crédito corresponda al tipo de comprobante que modifica.
+
 ## Pendiente de fases posteriores
 
 Sentry, `render.yaml`, `vercel.json`, cabeceras de seguridad, respaldo de la base y

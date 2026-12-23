@@ -1,10 +1,10 @@
 # Esquema de datos
 
-Aprobado (decisiones 1 a 8, abajo). Todavía no se ha aplicado nada a Supabase. El SQL está en [`database/schema.sql`](database/schema.sql),
+Aprobado (decisiones 1 a 8, abajo). Todavía no se ha aplicado nada a Supabase. El SQL está en [`esquema.sql`](../apps/api/database/sql/esquema.sql),
 los buckets en [`database/storage.sql`](database/storage.sql) y las comprobaciones en
 [`database/pruebas.sql`](database/pruebas.sql) (ejecutadas sobre PostgreSQL 16).
 
-Se traducirá a migraciones de Laravel, que pasarán a ser la fuente de verdad.
+Lo aplica la migración `crear_esquema`; los cambios posteriores van en migraciones nuevas.
 
 ## Mapa
 
