@@ -1,4 +1,4 @@
-import { House, LogOut, Users } from 'lucide-react'
+import { House, LogOut, Package, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { SelectorTema } from '@/app/SelectorTema'
@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button'
 /** Solo las secciones ya construidas. El permiso real lo exige la API. */
 const SECCIONES: { ruta: string; etiqueta: string; Icono: typeof House; roles?: Rol[] }[] = [
   { ruta: '/', etiqueta: 'Inicio', Icono: House },
+  { ruta: '/catalogo', etiqueta: 'Catálogo', Icono: Package },
   { ruta: '/usuarios', etiqueta: 'Usuarios', Icono: Users, roles: ['admin'] },
 ]
 
@@ -21,7 +22,7 @@ function Navegacion({ rol }: { rol: Rol }) {
         <NavLink
           key={ruta}
           to={ruta}
-          end
+          end={ruta === '/'}
           title={etiqueta}
           className={({ isActive }) =>
             cn(

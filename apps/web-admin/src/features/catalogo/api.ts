@@ -1,0 +1,28 @@
+import type { DatosRepuesto, Opciones, PaginaRepuestos, Repuesto } from '@/features/catalogo/tipos'
+import { pedir } from '@/shared/api'
+
+interface Filtros {
+  q?: string
+  pagina?: number
+  inactivos?: boolean
+}
+
+export function listarRepuestos({ q = '', pagina = 1, inactivos = false }: Filtros) {
+  const parametros = new URLSearchParams()
+  if (q) parametros.set('q', q)
+  if (pagina > 1) parametros.set('pagina', String(pagina))
+  if (inactivos) parametros.set('inactivos', '1')
+  const consulta = parametros.toString()
+
+  return pedir<PaginaRepuestos>(consulta ? `/repuestos?${consulta}` : '/repuestos')
+}
+
+export const pedirRepuesto = (id: string) => pedir<{ repuesto: Repuesto }>(`/repuestos/${id}`)
+
+export const listarOpciones = () => pedir<Opciones>('/catalogo/opciones')
+
+export const crearRepuesto = (datos: Partial<DatosRepuesto>) =>
+  pedir<{ repuesto: Repuesto }>('/repuestos', { metodo: 'POST', cuerpo: datos })
+
+export const actualizarRepuesto = (id: number, cambios: Partial<DatosRepuesto>) =>
+  pedir<{ repuesto: Repuesto }>(`/repuestos/${id}`, { metodo: 'PATCH', cuerpo: cambios })

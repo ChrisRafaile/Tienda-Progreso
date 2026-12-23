@@ -5,6 +5,7 @@ import { SelectorTema } from '@/app/SelectorTema'
 import { PantallaIngreso } from '@/features/acceso/PantallaIngreso'
 import { useSesion } from '@/features/acceso/sesion'
 import { PantallaUsuarios } from '@/features/acceso/usuarios/PantallaUsuarios'
+import { RutasCatalogo } from '@/features/catalogo/RutasCatalogo'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { EstadoError } from '@/shared/ui/estado-error'
 
@@ -61,6 +62,7 @@ export function App() {
     <Armazon usuario={usuario}>
       <Routes>
         <Route index element={<PantallaInicio usuario={usuario} />} />
+        <Route path="catalogo/*" element={<RutasCatalogo rol={usuario.rol} />} />
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
