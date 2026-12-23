@@ -5,8 +5,8 @@ obra, instalaciones, multi-sucursal ni venta en línea. Idioma del producto y de
 
 Leer antes de tocar: `docs/arquitectura.md`, `docs/design-system.md`, `docs/database-schema.md`.
 
-**Estado:** el esquema es una propuesta. No implementar pantallas completas ni aplicar SQL a
-Supabase hasta que esté aprobado.
+**Estado:** esquema aprobado (`docs/database-schema.md`). Aplicar SQL a Supabase solo cuando el
+usuario lo pida.
 
 ## Comandos
 
@@ -19,7 +19,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 composer install && cp .env.example .env && php artisan key:generate
 composer lint && composer test
 
-# esquema propuesto, en una base PostgreSQL desechable
+# reglas del esquema, en una base PostgreSQL desechable
 psql -v ON_ERROR_STOP=1 -f docs/database/schema.sql -f docs/database/pruebas.sql
 ```
 
