@@ -48,7 +48,7 @@ export function Buscador(props: Props) {
         autoComplete="off"
         spellCheck={false}
         data-parada
-        className="pr-11 pl-9"
+        className="pr-11 pl-9 [&::-webkit-search-cancel-button]:appearance-none"
       />
       {texto && (
         <button
