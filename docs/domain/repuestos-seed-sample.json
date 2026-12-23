@@ -1,0 +1,471 @@
+{
+  "_meta": {
+    "description": "Datos ficticios de ejemplo (seed) para desarrollo y pruebas de Tienda Progreso (Av. Los Héroes N° 413, San Juan de Miraflores, Lima, Perú).",
+    "currency": "PEN",
+    "security_notice": "Todos los proveedores, RUCs (con dígito verificador módulo 11 válido solo como ejemplo), teléfonos, correos, precios y stock son estrictamente ficticios. No usar en producción ni como catálogo comercial real."
+  },
+  "suppliers": [
+    {
+      "ruc": "20000001016",
+      "business_name": "Distribuidora Automotriz Andina S.A.C. (EJEMPLO)",
+      "trade_name": "Andina Repuestos",
+      "contact_name": "Carlos Mendoza (Ficticio)",
+      "phone": "+51 900 000 101",
+      "email": "ventas@andina-ejemplo.invalid",
+      "address": "Av. Ejemplo Industrial 101, La Victoria, Lima",
+      "payment_terms_days": 30,
+      "lead_time_days": 2
+    },
+    {
+      "ruc": "20000002021",
+      "business_name": "Importadora Motores del Sur E.I.R.L. (EJEMPLO)",
+      "trade_name": "Motores del Sur",
+      "contact_name": "Lucía Paredes (Ficticio)",
+      "phone": "+51 900 000 202",
+      "email": "pedidos@motoresdelsur-ejemplo.invalid",
+      "address": "Jr. Muestra Comercial 202, Villa El Salvador, Lima",
+      "payment_terms_days": 15,
+      "lead_time_days": 1
+    },
+    {
+      "ruc": "20000003035",
+      "business_name": "Comercializadora Pacífico Parts S.A.C. (EJEMPLO)",
+      "trade_name": "Pacífico Parts",
+      "contact_name": "Jorge Quispe (Ficticio)",
+      "phone": "+51 900 000 303",
+      "email": "contacto@pacificoparts-ejemplo.invalid",
+      "address": "Av. Ficticia Norte 303, Ate, Lima",
+      "payment_terms_days": 45,
+      "lead_time_days": 3
+    }
+  ],
+  "parts": [
+    {
+      "sku": "PRG-FLT-001",
+      "oem_code": "90915-YZZF2",
+      "brand": "Mann Filter",
+      "category": "Filtros",
+      "name": "Filtro de aceite sellado",
+      "shelf_location": "P1-E1-B1",
+      "cost_pen": 18.5,
+      "price_pen": 32.0,
+      "min_stock": 10,
+      "stock": 28,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["W 68/3", "BOS-0986AF1040", "PH4967"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Yaris", "year": "2014-2023", "engine": "1.3L / 1.5L 2NR-FE" },
+        { "brand": "Toyota", "model": "Corolla", "year": "2010-2019", "engine": "1.8L 2ZR-FE" }
+      ]
+    },
+    {
+      "sku": "PRG-FLT-002",
+      "oem_code": "17801-21050",
+      "brand": "Mann Filter",
+      "category": "Filtros",
+      "name": "Filtro de aire de motor",
+      "shelf_location": "P1-E1-B2",
+      "cost_pen": 24.0,
+      "price_pen": 42.0,
+      "min_stock": 8,
+      "stock": 16,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["C 24 005", "AF17801-21050"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Yaris", "year": "2007-2018", "engine": "1.3L 2NZ-FE / 1.5L 1NZ-FE" },
+        { "brand": "Toyota", "model": "Corolla", "year": "2009-2017", "engine": "1.8L 2ZR-FE" }
+      ]
+    },
+    {
+      "sku": "PRG-FLT-003",
+      "oem_code": "28113-1R100",
+      "brand": "Bosch",
+      "category": "Filtros",
+      "name": "Filtro de aire de motor",
+      "shelf_location": "P1-E1-B3",
+      "cost_pen": 22.0,
+      "price_pen": 38.0,
+      "min_stock": 6,
+      "stock": 12,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["F026400357", "C 26 022"],
+      "compatible_vehicles": [
+        { "brand": "Hyundai", "model": "Accent", "year": "2012-2017", "engine": "1.4L / 1.6L Gamma" },
+        { "brand": "Kia", "model": "Rio", "year": "2012-2017", "engine": "1.4L / 1.6L Gamma" }
+      ]
+    },
+    {
+      "sku": "PRG-FLT-004",
+      "oem_code": "16400-00QAA",
+      "brand": "Bosch",
+      "category": "Filtros",
+      "name": "Filtro de combustible en línea",
+      "shelf_location": "P1-E2-B1",
+      "cost_pen": 16.0,
+      "price_pen": 28.0,
+      "min_stock": 8,
+      "stock": 19,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["0450905287", "WK 612"],
+      "compatible_vehicles": [
+        { "brand": "Nissan", "model": "Versa", "year": "2012-2019", "engine": "1.6L HR16DE" },
+        { "brand": "Nissan", "model": "Sentra", "year": "2013-2019", "engine": "1.8L MRA8DE" }
+      ]
+    },
+    {
+      "sku": "PRG-FLT-005",
+      "oem_code": "87139-02090",
+      "brand": "Mann Filter",
+      "category": "Filtros",
+      "name": "Filtro de cabina (A/C) carbón activado",
+      "shelf_location": "P1-E2-B2",
+      "cost_pen": 28.0,
+      "price_pen": 49.0,
+      "min_stock": 5,
+      "stock": 11,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["CUK 1919", "0986628515"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Hilux", "year": "2016-2024", "engine": "2.4L 2GD / 2.8L 1GD" },
+        { "brand": "Toyota", "model": "RAV4", "year": "2013-2018", "engine": "2.0L / 2.5L" }
+      ]
+    },
+    {
+      "sku": "PRG-FRN-001",
+      "oem_code": "04465-0D150",
+      "brand": "Bosch",
+      "category": "Frenos",
+      "name": "Juego de pastillas de freno delanteras",
+      "shelf_location": "P2-E1-B1",
+      "cost_pen": 68.0,
+      "price_pen": 115.0,
+      "min_stock": 6,
+      "stock": 14,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["0986494689", "D1210"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Yaris", "year": "2014-2022", "engine": "1.3L / 1.5L" },
+        { "brand": "Toyota", "model": "Etios", "year": "2015-2021", "engine": "1.5L" }
+      ]
+    },
+    {
+      "sku": "PRG-FRN-002",
+      "oem_code": "58101-1RA00",
+      "brand": "Bosch",
+      "category": "Frenos",
+      "name": "Juego de pastillas de freno delanteras",
+      "shelf_location": "P2-E1-B2",
+      "cost_pen": 62.0,
+      "price_pen": 105.0,
+      "min_stock": 6,
+      "stock": 9,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["0986494561", "D1593"],
+      "compatible_vehicles": [
+        { "brand": "Hyundai", "model": "Accent", "year": "2012-2019", "engine": "1.4L / 1.6L" },
+        { "brand": "Kia", "model": "Rio", "year": "2012-2018", "engine": "1.4L / 1.6L" }
+      ]
+    },
+    {
+      "sku": "PRG-FRN-003",
+      "oem_code": "43512-0K060",
+      "brand": "Bosch",
+      "category": "Frenos",
+      "name": "Disco de freno delantero ventilado (unidad)",
+      "shelf_location": "P2-E2-B1",
+      "cost_pen": 135.0,
+      "price_pen": 220.0,
+      "min_stock": 4,
+      "stock": 6,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["0986479B21", "BD1044"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Hilux", "year": "2016-2023", "engine": "2.4L / 2.8L Diésel" }
+      ]
+    },
+    {
+      "sku": "PRG-FRN-004",
+      "oem_code": "D1060-1KA0A",
+      "brand": "Bosch",
+      "category": "Frenos",
+      "name": "Juego de pastillas de freno delanteras",
+      "shelf_location": "P2-E1-B3",
+      "cost_pen": 64.0,
+      "price_pen": 110.0,
+      "min_stock": 5,
+      "stock": 10,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["0986494497", "D1374"],
+      "compatible_vehicles": [
+        { "brand": "Nissan", "model": "Versa", "year": "2012-2020", "engine": "1.6L HR16DE" },
+        { "brand": "Nissan", "model": "March", "year": "2012-2020", "engine": "1.6L HR16DE" }
+      ]
+    },
+    {
+      "sku": "PRG-FRN-005",
+      "oem_code": "04495-0D070",
+      "brand": "Nakata",
+      "category": "Frenos",
+      "name": "Juego de zapatas de freno traseras",
+      "shelf_location": "P2-E3-B1",
+      "cost_pen": 54.0,
+      "price_pen": 92.0,
+      "min_stock": 4,
+      "stock": 7,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["NKF-6102", "S916"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Yaris", "year": "2007-2018", "engine": "1.3L / 1.5L" }
+      ]
+    },
+    {
+      "sku": "PRG-SUS-001",
+      "oem_code": "48510-09Z80",
+      "brand": "Nakata",
+      "category": "Suspensión",
+      "name": "Amortiguador delantero derecho a gas",
+      "shelf_location": "P3-E1-B1",
+      "cost_pen": 145.0,
+      "price_pen": 235.0,
+      "min_stock": 4,
+      "stock": 6,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["HG-31214", "339205"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Corolla", "year": "2014-2019", "engine": "1.8L 2ZR-FE" }
+      ]
+    },
+    {
+      "sku": "PRG-SUS-002",
+      "oem_code": "48520-09Z80",
+      "brand": "Nakata",
+      "category": "Suspensión",
+      "name": "Amortiguador delantero izquierdo a gas",
+      "shelf_location": "P3-E1-B2",
+      "cost_pen": 145.0,
+      "price_pen": 235.0,
+      "min_stock": 4,
+      "stock": 5,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["HG-31215", "339206"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Corolla", "year": "2014-2019", "engine": "1.8L 2ZR-FE" }
+      ]
+    },
+    {
+      "sku": "PRG-SUS-003",
+      "oem_code": "43330-09780",
+      "brand": "Nakata",
+      "category": "Suspensión",
+      "name": "Rótula inferior delantera",
+      "shelf_location": "P3-E2-B1",
+      "cost_pen": 48.0,
+      "price_pen": 84.0,
+      "min_stock": 6,
+      "stock": 13,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["N-96012", "SB-3882"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Yaris", "year": "2014-2023", "engine": "1.3L / 1.5L" },
+        { "brand": "Toyota", "model": "Avanza", "year": "2012-2021", "engine": "1.5L" }
+      ]
+    },
+    {
+      "sku": "PRG-SUS-004",
+      "oem_code": "56820-1R000",
+      "brand": "Nakata",
+      "category": "Suspensión",
+      "name": "Terminal de dirección exterior izquierdo",
+      "shelf_location": "P3-E2-B2",
+      "cost_pen": 36.0,
+      "price_pen": 64.0,
+      "min_stock": 6,
+      "stock": 11,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["N-97041", "ES801129"],
+      "compatible_vehicles": [
+        { "brand": "Hyundai", "model": "Accent", "year": "2012-2017", "engine": "1.4L / 1.6L" },
+        { "brand": "Kia", "model": "Rio", "year": "2012-2017", "engine": "1.4L / 1.6L" }
+      ]
+    },
+    {
+      "sku": "PRG-SUS-005",
+      "oem_code": "54618-1HA0A",
+      "brand": "Nakata",
+      "category": "Suspensión",
+      "name": "Bieleta de barra estabilizadora delantera",
+      "shelf_location": "P3-E2-B3",
+      "cost_pen": 34.0,
+      "price_pen": 59.0,
+      "min_stock": 6,
+      "stock": 4,
+      "supplier_ruc": "20000003035",
+      "equivalents": ["N-99124", "SL-N310"],
+      "compatible_vehicles": [
+        { "brand": "Nissan", "model": "Versa", "year": "2012-2019", "engine": "1.6L HR16DE" },
+        { "brand": "Nissan", "model": "March", "year": "2012-2020", "engine": "1.6L HR16DE" }
+      ]
+    },
+    {
+      "sku": "PRG-COR-001",
+      "oem_code": "90916-02664",
+      "brand": "Continental",
+      "category": "Correas",
+      "name": "Correa poly-V alternador 6PK1230",
+      "shelf_location": "P4-E1-B1",
+      "cost_pen": 39.0,
+      "price_pen": 68.0,
+      "min_stock": 5,
+      "stock": 12,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["6PK1230", "1987947945"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Corolla", "year": "2010-2019", "engine": "1.8L 2ZR-FE" },
+        { "brand": "Toyota", "model": "RAV4", "year": "2013-2018", "engine": "2.0L 3ZR-FE" }
+      ]
+    },
+    {
+      "sku": "PRG-COR-002",
+      "oem_code": "25212-2B020",
+      "brand": "Continental",
+      "category": "Correas",
+      "name": "Correa poly-V accesorios 6PK1255",
+      "shelf_location": "P4-E1-B2",
+      "cost_pen": 41.0,
+      "price_pen": 72.0,
+      "min_stock": 5,
+      "stock": 9,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["6PK1255", "6PK1256"],
+      "compatible_vehicles": [
+        { "brand": "Hyundai", "model": "Accent", "year": "2012-2017", "engine": "1.4L / 1.6L Gamma" },
+        { "brand": "Kia", "model": "Rio", "year": "2012-2017", "engine": "1.4L / 1.6L Gamma" }
+      ]
+    },
+    {
+      "sku": "PRG-COR-003",
+      "oem_code": "13568-09131",
+      "brand": "Continental",
+      "category": "Correas",
+      "name": "Correa de distribución 97 dientes",
+      "shelf_location": "P4-E2-B1",
+      "cost_pen": 88.0,
+      "price_pen": 148.0,
+      "min_stock": 3,
+      "stock": 5,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["CT1070", "97RU25"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Hilux", "year": "2006-2015", "engine": "2.5L 2KD / 3.0L 1KD" }
+      ]
+    },
+    {
+      "sku": "PRG-COR-004",
+      "oem_code": "CT1139K1",
+      "brand": "Continental",
+      "category": "Correas",
+      "name": "Kit de distribución (correa + tensor)",
+      "shelf_location": "P4-E2-B2",
+      "cost_pen": 195.0,
+      "price_pen": 315.0,
+      "min_stock": 2,
+      "stock": 3,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["KTB742", "1987948905"],
+      "compatible_vehicles": [
+        { "brand": "Volkswagen", "model": "Gol", "year": "2012-2020", "engine": "1.6L EA111" },
+        { "brand": "Volkswagen", "model": "Voyage", "year": "2012-2020", "engine": "1.6L EA111" }
+      ]
+    },
+    {
+      "sku": "PRG-COR-005",
+      "oem_code": "11720-1KT0A",
+      "brand": "Continental",
+      "category": "Correas",
+      "name": "Correa poly-V accesorios 7PK1140",
+      "shelf_location": "P4-E1-B3",
+      "cost_pen": 44.0,
+      "price_pen": 76.0,
+      "min_stock": 4,
+      "stock": 8,
+      "supplier_ruc": "20000001016",
+      "equivalents": ["7PK1140", "7PK1142"],
+      "compatible_vehicles": [
+        { "brand": "Nissan", "model": "Versa", "year": "2012-2019", "engine": "1.6L HR16DE" },
+        { "brand": "Nissan", "model": "Kicks", "year": "2017-2022", "engine": "1.6L HR16DE" }
+      ]
+    },
+    {
+      "sku": "PRG-BUJ-001",
+      "oem_code": "90919-01253",
+      "brand": "Bosch",
+      "category": "Bujías",
+      "name": "Bujía de iridio (unidad)",
+      "shelf_location": "P5-E1-B1",
+      "cost_pen": 29.0,
+      "price_pen": 48.0,
+      "min_stock": 16,
+      "stock": 36,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["VR8NII33U", "SC20HR11"],
+      "compatible_vehicles": [
+        { "brand": "Toyota", "model": "Corolla", "year": "2010-2019", "engine": "1.8L 2ZR-FE" },
+        { "brand": "Toyota", "model": "Yaris", "year": "2016-2023", "engine": "1.5L 2NR-FE" }
+      ]
+    },
+    {
+      "sku": "PRG-BUJ-002",
+      "oem_code": "18846-11070",
+      "brand": "Bosch",
+      "category": "Bujías",
+      "name": "Bujía de iridio doble (unidad)",
+      "shelf_location": "P5-E1-B2",
+      "cost_pen": 31.0,
+      "price_pen": 52.0,
+      "min_stock": 12,
+      "stock": 24,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["YR7SII33U", "LZKR6B-10E"],
+      "compatible_vehicles": [
+        { "brand": "Hyundai", "model": "Accent", "year": "2012-2019", "engine": "1.4L / 1.6L Gamma" },
+        { "brand": "Kia", "model": "Rio", "year": "2012-2019", "engine": "1.4L / 1.6L Gamma" }
+      ]
+    },
+    {
+      "sku": "PRG-BUJ-003",
+      "oem_code": "22401-1KT1B",
+      "brand": "Bosch",
+      "category": "Bujías",
+      "name": "Bujía de platino (unidad)",
+      "shelf_location": "P5-E1-B3",
+      "cost_pen": 21.0,
+      "price_pen": 36.0,
+      "min_stock": 12,
+      "stock": 20,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["VR7SPP33", "LZKAR6AP-11"],
+      "compatible_vehicles": [
+        { "brand": "Nissan", "model": "Versa", "year": "2012-2020", "engine": "1.6L HR16DE" },
+        { "brand": "Nissan", "model": "Sentra", "year": "2013-2019", "engine": "1.8L MRA8DE" }
+      ]
+    },
+    {
+      "sku": "PRG-BUJ-004",
+      "oem_code": "101905601F",
+      "brand": "Bosch",
+      "category": "Bujías",
+      "name": "Bujía de níquel/cobre estándar (unidad)",
+      "shelf_location": "P5-E2-B1",
+      "cost_pen": 9.5,
+      "price_pen": 18.0,
+      "min_stock": 16,
+      "stock": 40,
+      "supplier_ruc": "20000002021",
+      "equivalents": ["FGR7DQE+", "ZFR6P-G"],
+      "compatible_vehicles": [
+        { "brand": "Volkswagen", "model": "Gol", "year": "2010-2020", "engine": "1.6L EA111" },
+        { "brand": "Volkswagen", "model": "Saveiro", "year": "2011-2020", "engine": "1.6L EA111" }
+      ]
+    }
+  ]
+}
