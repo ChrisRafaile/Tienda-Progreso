@@ -26,3 +26,11 @@ export const crearRepuesto = (datos: Partial<DatosRepuesto>) =>
 
 export const actualizarRepuesto = (id: number, cambios: Partial<DatosRepuesto>) =>
   pedir<{ repuesto: Repuesto }>(`/repuestos/${id}`, { metodo: 'PATCH', cuerpo: cambios })
+
+export const listarEquivalentes = (id: number) => pedir<{ equivalentes: Repuesto[] }>(`/repuestos/${id}/equivalencias`)
+
+export const enlazarEquivalente = (id: number, otro: number) =>
+  pedir<undefined>(`/repuestos/${id}/equivalencias`, { metodo: 'POST', cuerpo: { repuesto_id: otro } })
+
+export const quitarEquivalente = (id: number, otro: number) =>
+  pedir<undefined>(`/repuestos/${id}/equivalencias/${otro}`, { metodo: 'DELETE' })

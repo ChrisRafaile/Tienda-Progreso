@@ -6,6 +6,9 @@ return [
     'boolean' => 'El campo :attribute debe ser sí o no.',
     'decimal' => 'El campo :attribute tiene demasiados decimales.',
     'enum' => 'El valor de :attribute no es válido.',
+    'exists' => 'El valor de :attribute no existe.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'not_in' => 'El valor de :attribute no es válido.',
     'in' => 'El valor de :attribute no es válido.',
     'max' => [
         'array' => 'El campo :attribute admite hasta :max elementos.',
@@ -27,6 +30,9 @@ return [
         'usuario' => [
             'regex' => 'El usuario lleva de 3 a 30 letras, números, puntos o guiones, sin espacios.',
         ],
+        'repuesto_id' => [
+            'not_in' => 'Un repuesto no puede ser equivalente de sí mismo.',
+        ],
         'sku' => [
             'regex' => 'El SKU lleva letras, números, puntos, guiones o barras, sin espacios.',
         ],
@@ -43,6 +49,7 @@ return [
         'codigos.*.tipo' => 'tipo de código',
         'password' => 'contraseña',
         'precio_venta' => 'precio de venta',
+        'repuesto_id' => 'repuesto',
         'sku' => 'SKU',
         'stock_minimo' => 'stock mínimo',
         'unidad_medida' => 'unidad de medida',

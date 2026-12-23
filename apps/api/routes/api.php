@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EquivalenciaController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
@@ -20,7 +21,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/repuestos', [RepuestoController::class, 'index']);
     Route::get('/repuestos/{repuesto}', [RepuestoController::class, 'show'])->whereNumber('repuesto');
 
+    Route::get('/repuestos/{repuesto}/equivalencias', [EquivalenciaController::class, 'index'])->whereNumber('repuesto');
+
     Route::middleware('rol:admin,almacenero')->group(function () {
+        Route::post('/repuestos/{repuesto}/equivalencias', [EquivalenciaController::class, 'store'])->whereNumber('repuesto');
+        Route::delete('/repuestos/{repuesto}/equivalencias/{otro}', [EquivalenciaController::class, 'destroy'])
+            ->whereNumber(['repuesto', 'otro']);
         Route::post('/repuestos', [RepuestoController::class, 'store']);
         Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
     });
