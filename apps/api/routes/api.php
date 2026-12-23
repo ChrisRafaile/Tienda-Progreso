@@ -3,6 +3,7 @@
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\EquivalenciaController;
+use App\Http\Controllers\HistorialCostosController;
 use App\Http\Controllers\IngresoRapidoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
@@ -28,6 +29,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/vehiculos', [CompatibilidadController::class, 'vehiculos']);
     Route::get('/repuestos/{repuesto}/compatibilidades', [CompatibilidadController::class, 'index'])->whereNumber('repuesto');
     Route::get('/repuestos/{repuesto}/equivalencias', [EquivalenciaController::class, 'index'])->whereNumber('repuesto');
+
+    // A cuánto se compró: todos menos el vendedor, que no ve costos.
+    Route::get('/repuestos/{repuesto}/costos', HistorialCostosController::class)
+        ->middleware('rol:admin,almacenero,contador')->whereNumber('repuesto');
 
     Route::middleware('rol:admin,almacenero')->group(function () {
         Route::post('/repuestos/{repuesto}/compatibilidades', [CompatibilidadController::class, 'store'])->whereNumber('repuesto');
