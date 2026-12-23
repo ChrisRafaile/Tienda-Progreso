@@ -84,6 +84,19 @@ La base exige que la regularización anule un ingreso rápido completo del mismo
 vez. Si la factura trae menos de lo ya vendido, primero se corrige con un `ajuste` con motivo.
 El rol y la pantalla se implementan en la aplicación.
 
+## Compras (decisiones aprobadas)
+
+1. Con boleta u otro documento no hay crédito fiscal: el costo es lo pagado, con IGV incluido, y
+   el IGV de la compra es 0. Con factura, el costo va sin IGV.
+2. Quien registra elige si los precios del documento incluyen IGV; la cuenta la hace el sistema.
+3. Si el total calculado difiere del impreso en S/ 0.10 o menos, se guarda el impreso.
+4. En dólares, el tipo de cambio (venta SUNAT del día de emisión) se escribe a mano.
+5. Una compra registrada no se edita: se anula y se vuelve a registrar. Si el stock quedaría
+   negativo, no se puede anular.
+
+Fuera de este módulo: pagos a proveedores, consulta automática de RUC (con facturación) y conteo
+inicial (con inventario).
+
 ## Pendiente de confirmar
 
 Mientras no se confirmen, se trabaja con estos supuestos:

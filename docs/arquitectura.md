@@ -46,8 +46,8 @@ como proveedor de identidad.
 
 Solo tokens en la cabecera `Authorization`, sin cookies ni sesiones. Duran 16 horas (un día de
 tienda), contadas desde que se ingresa: no se cortan a medianoche ni se renuevan con el uso.
-Se revocan al salir, al cambiar la contraseña o al dar de baja al usuario. Cinco
-intentos fallidos por usuario e IP frenan un minuto. No hay contraseñas por defecto: el primer
+Se revocan al salir, al cambiar la contraseña o al dar de baja al usuario. Se admiten
+cinco intentos de ingreso por minuto por usuario e IP, los correctos incluidos. No hay contraseñas por defecto: el primer
 administrador se crea con `php artisan usuario:crear`. Siempre queda al menos un admin activo.
 
 El permiso lo decide la API (`rol:…` en las rutas); la web solo oculta lo que no toca.
