@@ -34,7 +34,7 @@
   - `SUNAT_MODE=beta` (pasar a `prod` recién al concluir pruebas)
   - `SUNAT_RUC`, `SUNAT_SOL_USER`, `SUNAT_SOL_PASS`, `SUNAT_CERT_BASE64`, `SUNAT_CERT_PASS`
 - [ ] Ejecutar migraciones usando la URL directa (**puerto `5432`**) antes de habilitar tráfico nuevo.
-- [ ] Exponer endpoint liviano `GET /api/health` que responda `200 OK` (sin consultas pesadas ni llamadas a SUNAT).
+- [ ] Exponer endpoint liviano `GET /api/vivo` que responda `200 OK` (sin consultas pesadas ni llamadas a SUNAT).
 - [ ] Configurar CORS permitiendo únicamente el dominio oficial de Vercel (y previews si se requieren).
 
 ---
@@ -53,7 +53,7 @@
 
 - [ ] **Ventana de operación y alertas:** **`07:00–23:00 America/Lima`** (`UTC-5`, Perú no aplica horario de verano).
 - [ ] Monitores HTTP principales:
-  - `GET https://<tu-api>.onrender.com/api/health` (intervalo: 3–5 min durante la ventana activa; esperado: HTTP `200`).
+  - `GET https://<tu-api>.onrender.com/api/vivo` (intervalo: 3–5 min durante la ventana activa; esperado: HTTP `200`).
   - `GET https://<tu-app>.vercel.app/` (intervalo: 5 min; esperado: HTTP `200`).
 - [ ] Silenciar alertas no críticas fuera de la ventana `07:00–23:00 America/Lima` si el plan de Render hiberna de madrugada.
 - [ ] Activar aviso de expiración de certificado SSL del dominio y mantener un recordatorio paralelo para el vencimiento del **CDT SUNAT** (60 y 30 días antes).
@@ -63,7 +63,7 @@
 ## 5. Smoke test post-despliegue
 
 - [ ] Abrir la PWA desde Vercel y comprobar carga de activos e instalación PWA.
-- [ ] Confirmar respuesta `200` en `/api/health` y lectura de catálogo desde Supabase.
+- [ ] Confirmar respuesta `200` en `/api/vivo` y lectura de catálogo desde Supabase.
 - [ ] Subir una imagen de prueba a `repuestos-media` y verificar acceso público.
 - [ ] Emitir una **boleta y factura en modo `beta`**, confirmar guardado de XML/CDR en `sunat-comprobantes` (privado) y descarga mediante URL firmada.
 - [ ] Verificar que ningún archivo sensible (`.env`, `.pfx`, `.pem`) figure en el repo ni en el bundle `dist/` de Vercel.
