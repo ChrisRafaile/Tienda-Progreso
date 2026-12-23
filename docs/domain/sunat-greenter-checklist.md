@@ -9,9 +9,9 @@
 
 ### Configuración base (`See`)
 - Instanciar `Greenter\See` con:
-  - Certificado digital en formato `.pem` (llave privada + certificado público) cargado desde secreto de entorno (`SUNAT_CERT_BASE64` → decodificado en memoria o ruta temporal segura).
-  - Credenciales SOL (`RUC + USUARIO_SECUNDARIO`, `CLAVE_SOL`) desde variables de entorno. En producción usar un **usuario SOL secundario** con permisos mínimos de facturación electrónica.
-  - Endpoint según `SUNAT_MODE`: `FE_BETA` (`beta`) o `FE_PRODUCCION` (`prod`).
+  - Certificado digital en formato `.pem` (llave privada + certificado público) cargado desde secreto de entorno (`SUNAT_CERTIFICADO_RUTA` y `SUNAT_CERTIFICADO_CLAVE`).
+  - Credenciales SOL (`SUNAT_RUC`, `SUNAT_SOL_USUARIO`, `SUNAT_SOL_CLAVE`) desde variables de entorno. En producción usar un **usuario SOL secundario** con permisos mínimos de facturación electrónica.
+  - Endpoint según `SUNAT_AMBIENTE`: `FE_BETA` (`beta`) o `FE_PRODUCCION` (`produccion`).
 - Verificar extensiones PHP en el contenedor (Render): `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
 
 ### Documentos y flujos operativos
@@ -19,10 +19,10 @@
 | Documento / Proceso | Código SUNAT | Serie ejemplo | Clase Greenter | Tipo de envío |
 | --- | --- | --- | --- | --- |
 | Factura electrónica | `01` | `F001` | `Invoice` | Síncrono (`send`) |
-| Boleta de venta electrónica | `03` | `B001` | `Invoice` | Individual (`send`) o Resumen Diario |
+| Boleta de venta electrónica | `03` | `B001` | `Invoice` | **MVP:** individual (`send`) · *contingencia/futuro:* `RC` |
 | Nota de crédito (Factura) | `07` | `FC01` | `Note` | Síncrono (`send`) |
-| Nota de crédito (Boleta) | `07` | `BC01` | `Note` | Individual (`send`) o Resumen Diario |
-| Resumen Diario de Boletas | `RC` | `RC-YYYYMMDD-#` | `Summary` | Asíncrono (`send` → `ticket` → `getStatus`) |
+| Nota de crédito (Boleta) | `07` | `BC01` | `Note` | **MVP:** individual (`send`) · *contingencia/futuro:* `RC` |
+| Resumen Diario de Boletas | `RC` | `RC-YYYYMMDD-#` | `Summary` | *Contingencia / fase futura* (`send` → `ticket` → `getStatus`) |
 | Comunicación de Baja (Facturas) | `RA` | `RA-YYYYMMDD-#` | `Voided` | Asíncrono (`send` → `ticket` → `getStatus`) |
 
 #### Paso a paso por operación
@@ -31,28 +31,31 @@
    - Generar XML firmado, guardar `DigestValue` (hash para QR) y enviar con `$see->send($invoice)`.
    - Al recibir CDR aceptado, almacenar `xml`, `cdr.zip` y PDF en el bucket privado `sunat-comprobantes`.
 2. **Boleta (`03`, `B001`)**
-   - Permite envío individual o agrupado mediante **Resumen Diario** al cierre del día (o antes del plazo límite).
+   - **En el MVP las boletas se envían una por una a SUNAT** (Decisión 7 del esquema aprobado).
    - Para montos iguales o mayores a **S/ 700.00**, es obligatorio identificar al comprador (DNI, CE o RUC).
 3. **Nota de crédito (`07`, `FC01` / `BC01`)**
    - Referenciar siempre el comprobante afectado (`tipDocAfectado`, `numDocAfectado`) y el motivo del Catálogo 09 (ej. `01` Anulación de la operación, `06` Devolución total, `07` Devolución por ítem).
    - La serie debe corresponder al tipo de comprobante modificado (`FC01` → facturas, `BC01` → boletas).
    - Si anula/devuelve mercadería, registrar también el reingreso correspondiente en inventario (no mezclar con taller).
-4. **Resumen Diario (`RC-YYYYMMDD-#`)**
+4. **Resumen Diario (`RC-YYYYMMDD-#`) — *contingencia / fase futura***
+   - **No forma parte del MVP** (las boletas se envían individualmente). Queda documentado como respaldo para contingencia o baja masiva de boletas en una fase futura.
    - Agrupa boletas y notas de crédito vinculadas a boletas emitidas en una misma fecha.
    - `estado` por ítem: `1` (Adicionar), `2` (Modificar), `3` (Anulado / baja de boleta).
    - Guardar el `ticket` devuelto y consultar con `$see->getStatus($ticket)` hasta obtener CDR definitivo (`statusCode = 0`).
 5. **Comunicación de Baja (`RA-YYYYMMDD-#`)**
    - Aplica a **facturas** y notas vinculadas a facturas (las boletas se dan de baja vía Resumen Diario con `estado = 3`).
-   - Guardar `ticket` y consultar con `$see->getStatus($ticket)` hasta recibir el CDR de confirmación.
+   - Guardar `ticket` y consultar con `$see->getStatus($ticket)` hasta recibir el CDR de confirmación; al confirmarse, marcar el comprobante en estado **`baja`**.
 
-### Lectura e interpretación de CDR
+### Estados del comprobante y lectura de CDR
+- Estados estándar en BD/API (español minúsculas): **`pendiente`**, **`enviado`**, **`aceptado`**, **`observado`**, **`rechazado`**, **`baja`**.
 - El CDR llega en formato `.zip` conteniendo un XML `ApplicationResponse`.
-- Campos clave a persistir: `cdr_id`, `response_code`, `description`, `notes` (observaciones), `received_at`.
+- Campos clave a persistir: `cdr_codigo`, `cdr_descripcion`, observaciones, `respondido_en`.
 - Rango de códigos `ResponseCode`:
-  - **`0`**: Aceptado sin observaciones → estado `ACCEPTED`.
-  - **`4000+`**: Aceptado **con observaciones** → estado `OBSERVED` (es válido fiscalmente, pero revisar advertencias para corregir futuros envíos).
+  - **`0`**: Aceptado sin observaciones → estado **`aceptado`**.
+  - **`4000+`**: Aceptado **con observaciones** → estado **`observado`** (es válido fiscalmente, pero revisar advertencias para corregir futuros envíos).
   - **`0100–1999`**: Excepciones / errores de servicio o validación previa → evaluar código específico (ej. `0100–0135` suelen ser transitorios; `1033` indica comprobante previamente informado).
-  - **`2000–3999`**: **Rechazo definitivo** → estado `REJECTED` (el comprobante no es válido tributariamente; corregir datos y emitir según corresponda).
+  - **`2000–3999`**: **Rechazo definitivo** → estado **`rechazado`** (el comprobante no es válido tributariamente; corregir datos y emitir con número nuevo según corresponda).
+  - **Baja confirmada (`RA`):** estado **`baja`** (cuando la Comunicación de Baja recibe CDR de aceptación).
 
 ---
 
@@ -111,16 +114,16 @@
 Cada comprobante emitido offline se guarda inmediatamente con:
 - `idempotency_key` (UUID v4) para evitar envíos duplicados al backend Laravel.
 - `serie`, `correlativo`, `tipo_doc`, `fecha_emision`, `payload_json`, `xml_local` (si aplica).
-- `estado_cola`: `PENDING`, `SENDING`, `SENT_WAIT_TICKET`, `ACCEPTED`, `OBSERVED`, `REJECTED`, `ERROR_RETRYABLE`.
+- `estado_cola`: `pendiente`, `enviado`, `aceptado`, `observado`, `rechazado`, `baja` (estados de comprobante) y estados técnicos locales de cola (`enviando`, `esperando_ticket`, `error_reintentable`).
 - `ticket`, `intentos`, `proximo_reintento_at`, `ultimo_codigo_sunat`, `ultimo_error`.
 
 ### Reglas de reintento (backoff exponencial + jitter)
 | Tipo de fallo | Acción |
 | --- | --- |
-| Sin red / timeout / HTTP `5xx` / SOAP Fault / SUNAT `0100–0135` | Marcar `ERROR_RETRYABLE`. Reintentar con backoff (30 s, 2 min, 10 min, 30 min, 1 h) + jitter aleatorio. |
-| Ticket en proceso (`statusCode = 98` o `0127`) | Mantener `SENT_WAIT_TICKET` y consultar `getStatus($ticket)` con backoff hasta obtener respuesta final. |
+| Sin red / timeout / HTTP `5xx` / SOAP Fault / SUNAT `0100–0135` | Marcar `error_reintentable` (manteniendo comprobante `pendiente`). Reintentar con backoff (30 s, 2 min, 10 min, 30 min, 1 h) + jitter aleatorio. |
+| Ticket en proceso (`statusCode = 98` o `0127`) | Mantener `esperando_ticket` (comprobante `enviado`) y consultar `getStatus($ticket)` con backoff hasta obtener respuesta final. |
 | Comprobante duplicado (`1033`) | **No re-emitir**. Consultar estado/CDR existente o marcar para conciliación manual. |
-| Rechazo definitivo (`2000–3999`) | Marcar `REJECTED`. **No reintentar** el mismo payload automáticamente; alertar al operador para revisión. |
+| Rechazo definitivo (`2000–3999`) | Marcar **`rechazado`**. **No reintentar** el mismo payload automáticamente; alertar al operador para revisión. |
 
 ### Seguridad de correlativos en modo offline
 - Si en el futuro existen múltiples terminales (caja web + app Tauri 2.0), asignar **series distintas por punto de venta** (ej. `B001`/`F001` caja principal, `B002`/`F002` terminal secundaria) para eliminar colisiones de correlativos sin conexión.
@@ -131,9 +134,9 @@ Cada comprobante emitido offline se guarda inmediatamente con:
 
 ## 5. Checklist rápido antes de pasar a Producción
 
-- [ ] Pruebas exitosas en **Beta** de: factura, boleta, nota de crédito (FC01 y BC01), resumen diario y comunicación de baja.
+- [ ] Pruebas exitosas en **Beta** de: factura, boleta (envío individual), nota de crédito (`FC01` y `BC01`) y comunicación de baja (`RA`). *(Resumen Diario `RC` solo si se habilita en fase futura/contingencia.)*
 - [ ] Lectura y guardado de XML + CDR zip + PDF verificados en bucket privado `sunat-comprobantes`.
 - [ ] Validación de RUC (módulo 11), DNI (8 dígitos) y regla de boleta ≥ S/ 700 probada con casos borde.
-- [ ] CDT real cargado solo en variables de entorno de Render (ausente en Git).
-- [ ] Usuario SOL secundario configurado en producción (`SUNAT_MODE=prod`).
+- [ ] CDT real cargado solo en variables de entorno de Render (`SUNAT_CERTIFICADO_RUTA`, `SUNAT_CERTIFICADO_CLAVE`), ausente en Git.
+- [ ] Usuario SOL secundario configurado en producción (`SUNAT_AMBIENTE=produccion`).
 - [ ] Correlativos iniciales de producción confirmados antes del primer comprobante real.
