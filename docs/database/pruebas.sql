@@ -34,12 +34,23 @@ select pg_temp.debe_fallar($q$insert into movimientos_stock (repuesto_id,tipo,ca
 select pg_temp.debe_fallar($q$insert into movimientos_stock (repuesto_id,tipo,cantidad,usuario_id) values (1,'ajuste',1,1)$q$, 'ajuste sin motivo');
 select pg_temp.debe_fallar($q$update movimientos_stock set cantidad = 1$q$, 'editar el kardex');
 select pg_temp.debe_fallar($q$delete from movimientos_stock$q$, 'borrar el kardex');
+select pg_temp.debe_fallar($q$truncate movimientos_stock$q$, 'vaciar el kardex');
+select pg_temp.debe_fallar($q$truncate auditoria$q$, 'vaciar la auditoría');
+select pg_temp.debe_fallar($q$update repuestos set stock_actual = 999$q$, 'escribir el stock sin kardex');
+select pg_temp.debe_fallar($q$insert into repuestos (sku,nombre,marca_id,precio_venta,stock_actual) values ('X-1','x',1,1,50)$q$, 'repuesto nuevo con stock');
+update repuestos set nombre = 'Filtro de aceite largo';
+select pg_temp.afirmar((select nombre from repuestos) = 'Filtro de aceite largo', 'el resto del repuesto sí se edita');
 
 insert into sesiones_caja (abierta_por, monto_inicial) values (1, 100);
 select pg_temp.debe_fallar($q$insert into sesiones_caja (abierta_por, monto_inicial) values (1, 50)$q$, 'dos cajas abiertas');
 select pg_temp.debe_fallar($q$insert into ventas (vendedor_id, total) values (1, 0)$q$, 'venta sin caja');
 insert into ventas (sesion_caja_id, vendedor_id, op_gravada, igv, total) values (1, 1, 21.19, 3.81, 25.00);
 select pg_temp.debe_fallar($q$insert into ventas (sesion_caja_id,vendedor_id,op_gravada,igv,total) values (1,1,21.19,3.81,26)$q$, 'total que no cuadra');
+insert into sesiones_caja (abierta_por, monto_inicial, cerrada_por, cerrada_en, monto_contado, monto_esperado)
+  values (1, 0, 1, now(), 0, 0);
+select pg_temp.debe_fallar($q$insert into ventas (sesion_caja_id,vendedor_id,total) select id,1,0 from sesiones_caja where cerrada_en is not null$q$, 'venta en caja cerrada');
+select pg_temp.debe_fallar($q$update ventas set sesion_caja_id = (select id from sesiones_caja where cerrada_en is not null)$q$, 'mover una venta a caja cerrada');
+select pg_temp.debe_fallar($q$insert into movimientos_caja (sesion_caja_id,tipo,monto,motivo,usuario_id) select id,'ingreso',10,'prueba de caja',1 from sesiones_caja where cerrada_en is not null$q$, 'movimiento en caja cerrada');
 
 insert into series_comprobante (ambiente, tipo, serie) values ('beta', '01', 'F001'), ('beta', '03', 'B001');
 select pg_temp.debe_fallar($q$insert into series_comprobante (ambiente,tipo,serie) values ('beta','01','B002')$q$, 'factura con serie B');

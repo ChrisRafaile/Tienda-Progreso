@@ -205,7 +205,7 @@ create index movimientos_caja_sesion on movimientos_caja (sesion_caja_id);
 
 create table ventas (
   id              bigint generated always as identity primary key,
-  sesion_caja_id  bigint not null references sesiones_caja,   -- no se vende sin caja abierta
+  sesion_caja_id  bigint not null references sesiones_caja,
   cliente_id      bigint references clientes,
   vendedor_id     bigint not null references usuarios,
   op_gravada      numeric(12,2) not null default 0 check (op_gravada >= 0),
@@ -383,6 +383,41 @@ create trigger movimientos_stock_inmutable before update or delete on movimiento
   for each row execute function prohibir_cambios();
 create trigger auditoria_inmutable before update or delete on auditoria
   for each row execute function prohibir_cambios();
+-- TRUNCATE no dispara los disparadores por fila.
+create trigger movimientos_stock_sin_vaciar before truncate on movimientos_stock
+  for each statement execute function prohibir_cambios();
+create trigger auditoria_sin_vaciar before truncate on auditoria
+  for each statement execute function prohibir_cambios();
+
+-- stock_actual solo lo escribe el disparador del kardex (profundidad > 1).
+create function proteger_stock() returns trigger language plpgsql as $$
+begin
+  if pg_trigger_depth() = 1 then
+    raise exception 'El stock se mueve desde el kardex, no escribiendo en repuestos';
+  end if;
+  return new;
+end $$;
+
+create trigger repuestos_stock_alta before insert on repuestos
+  for each row when (new.stock_actual <> 0) execute function proteger_stock();
+create trigger repuestos_stock_cambio before update of stock_actual on repuestos
+  for each row when (new.stock_actual is distinct from old.stock_actual) execute function proteger_stock();
+
+-- Nada entra en una caja cerrada. El FOR SHARE hace que venta y cierre se esperen.
+create function exigir_caja_abierta() returns trigger
+language plpgsql set search_path = progreso as $$
+begin
+  perform 1 from sesiones_caja where id = new.sesion_caja_id and cerrada_en is null for share;
+  if not found then
+    raise exception 'La caja % no está abierta', new.sesion_caja_id;
+  end if;
+  return new;
+end $$;
+
+create trigger ventas_caja_abierta before insert or update of sesion_caja_id on ventas
+  for each row execute function exigir_caja_abierta();
+create trigger movimientos_caja_abierta before insert or update on movimientos_caja
+  for each row execute function exigir_caja_abierta();
 
 -- ── Cierre de acceso ──────────────────────────────────────────────────────
 -- Solo la API (dueña de las tablas) entra. RLS sin políticas como segunda barrera.

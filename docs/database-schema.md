@@ -35,9 +35,9 @@ La tabla de tokens de sesión la crea Sanctum al implementar el acceso.
 
 | Regla | Mecanismo |
 |---|---|
-| El stock solo cambia a través del kardex y nunca queda negativo | disparador + `CHECK` |
-| El kardex y la auditoría no se editan ni se borran | disparador |
-| No hay venta sin caja abierta; una sola caja abierta | `NOT NULL` + índice único parcial |
+| El stock solo cambia a través del kardex y nunca queda negativo | disparadores + `CHECK` |
+| El kardex y la auditoría no se editan, borran ni vacían | disparadores |
+| No entran ventas ni movimientos a una caja cerrada; una sola caja abierta | disparador + índice único parcial |
 | Los totales cuadran (bases + IGV = total) | `CHECK` |
 | Correlativo sin duplicados; un comprobante vigente por venta | índices únicos |
 | Factura solo a RUC, con serie `F`; boleta con serie `B` | `CHECK` |
