@@ -4,6 +4,7 @@ namespace App\Actions\Catalogo;
 
 use App\Models\Repuesto;
 use App\Models\RepuestoCodigo;
+use App\Support\Palabras;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -12,8 +13,6 @@ use Illuminate\Support\Str;
 class BuscarRepuestos
 {
     private const POR_PAGINA = 25;
-
-    private const SIN_TILDES = "translate(lower(nombre), 'áéíóúüñ', 'aeiouun') like ?";
 
     private const SKU_NORMALIZADO = "regexp_replace(upper(sku), '[^A-Z0-9]', '', 'g')";
 
@@ -37,11 +36,11 @@ class BuscarRepuestos
 
     private function filtrar(Builder $consulta, string $texto): void
     {
-        $palabras = preg_split('/\s+/', Str::lower(Str::ascii($texto)), flags: PREG_SPLIT_NO_EMPTY);
+        $palabras = Palabras::patrones($texto);
         $codigo = RepuestoCodigo::normalizar($texto);
 
         $consulta->where(function (Builder $alguna) use ($palabras, $codigo) {
-            $alguna->where(fn (Builder $todas) => $this->conTodas($todas, array_slice($palabras, 0, 6)));
+            $alguna->where(fn (Builder $todas) => $this->conTodas($todas, $palabras));
 
             if ($codigo !== '') {
                 $alguna->orWhereRaw(self::SKU_NORMALIZADO.' like ?', ["{$codigo}%"])
@@ -59,11 +58,9 @@ class BuscarRepuestos
         if ($palabras === []) {
             $consulta->whereRaw('false');
         }
-        foreach ($palabras as $palabra) {
-            $patron = '%'.addcslashes($palabra, '%_\\').'%';
-
-            $consulta->where(fn (Builder $una) => $una->whereRaw(self::SIN_TILDES, [$patron])
-                ->orWhereHas('marca', fn (Builder $m) => $m->whereRaw(self::SIN_TILDES, [$patron])));
+        foreach ($palabras as $patron) {
+            $consulta->where(fn (Builder $una) => $una->whereRaw(Palabras::en('nombre'), [$patron])
+                ->orWhereHas('marca', fn (Builder $m) => $m->whereRaw(Palabras::en('nombre'), [$patron])));
         }
     }
 
