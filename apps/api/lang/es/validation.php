@@ -2,10 +2,22 @@
 
 // Solo las reglas que se usan. Al añadir una regla nueva, traducirla aquí.
 return [
+    'array' => 'El campo :attribute debe ser una lista.',
     'boolean' => 'El campo :attribute debe ser sí o no.',
+    'decimal' => 'El campo :attribute tiene demasiados decimales.',
     'enum' => 'El valor de :attribute no es válido.',
-    'max' => ['string' => 'El campo :attribute admite hasta :max caracteres.'],
-    'min' => ['string' => 'El campo :attribute necesita al menos :min caracteres.'],
+    'in' => 'El valor de :attribute no es válido.',
+    'max' => [
+        'array' => 'El campo :attribute admite hasta :max elementos.',
+        'numeric' => 'El campo :attribute no puede pasar de :max.',
+        'string' => 'El campo :attribute admite hasta :max caracteres.',
+    ],
+    'min' => [
+        'numeric' => 'El campo :attribute no puede ser menor que :min.',
+        'string' => 'El campo :attribute necesita al menos :min caracteres.',
+    ],
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'prohibited' => 'No puedes cambiar el campo :attribute.',
     'regex' => 'El campo :attribute tiene un formato no válido.',
     'required' => 'Falta el campo :attribute.',
     'string' => 'El campo :attribute debe ser texto.',
@@ -15,7 +27,24 @@ return [
         'usuario' => [
             'regex' => 'El usuario lleva de 3 a 30 letras, números, puntos o guiones, sin espacios.',
         ],
+        'sku' => [
+            'regex' => 'El SKU lleva letras, números, puntos, guiones o barras, sin espacios.',
+        ],
+        'precio_venta' => [
+            'prohibited' => 'Solo el administrador puede poner o cambiar el precio de venta.',
+        ],
+        'codigos.*.codigo' => [
+            'regex' => 'El código necesita al menos una letra o un número.',
+        ],
     ],
 
-    'attributes' => ['password' => 'contraseña'],
+    'attributes' => [
+        'codigos.*.codigo' => 'código',
+        'codigos.*.tipo' => 'tipo de código',
+        'password' => 'contraseña',
+        'precio_venta' => 'precio de venta',
+        'sku' => 'SKU',
+        'stock_minimo' => 'stock mínimo',
+        'unidad_medida' => 'unidad de medida',
+    ],
 ];

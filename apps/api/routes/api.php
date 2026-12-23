@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VivoController;
@@ -13,6 +14,16 @@ Route::post('/sesion', [SesionController::class, 'iniciar'])->middleware('thrott
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/sesion', [SesionController::class, 'ver']);
     Route::delete('/sesion', [SesionController::class, 'cerrar']);
+
+    // Catálogo: todos consultan; editan admin y almacenero.
+    Route::get('/catalogo/opciones', [RepuestoController::class, 'opciones']);
+    Route::get('/repuestos', [RepuestoController::class, 'index']);
+    Route::get('/repuestos/{repuesto}', [RepuestoController::class, 'show'])->whereNumber('repuesto');
+
+    Route::middleware('rol:admin,almacenero')->group(function () {
+        Route::post('/repuestos', [RepuestoController::class, 'store']);
+        Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
+    });
 
     Route::middleware('rol:admin')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index']);
