@@ -18,7 +18,7 @@ class IniciarSesionRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if (is_string($this->usuario)) {
-            $this->merge(['usuario' => Str::lower($this->usuario)]);
+            $this->merge(['usuario' => Str::lower(trim($this->usuario))]);
         }
     }
 }

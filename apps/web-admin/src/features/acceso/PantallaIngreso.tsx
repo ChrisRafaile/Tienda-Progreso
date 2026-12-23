@@ -37,7 +37,11 @@ export function PantallaIngreso({ aviso }: { aviso?: string | undefined }) {
         <h1 className="text-xl font-semibold">Progreso</h1>
         <p className="text-muted-foreground">Ingresa para continuar.</p>
       </div>
-      {aviso && <p className="rounded-lg border bg-warning-soft p-3 text-sm text-warning">{aviso}</p>}
+      {aviso && (
+        <p role="status" className="rounded-lg border bg-warning-soft p-3 text-sm text-warning">
+          {aviso}
+        </p>
+      )}
       <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-4">
         <Campo etiqueta="Usuario" name="usuario" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus />
         <div className="relative">

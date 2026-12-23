@@ -45,7 +45,8 @@ Los usuarios viven en `progreso.usuarios`. Supabase se usa como base y almacenam
 como proveedor de identidad.
 
 Solo tokens en la cabecera `Authorization`, sin cookies ni sesiones. Duran 16 horas (un día de
-tienda) y se revocan al salir, al cambiar la contraseña o al dar de baja al usuario. Cinco
+tienda), contadas desde que se ingresa: no se cortan a medianoche ni se renuevan con el uso.
+Se revocan al salir, al cambiar la contraseña o al dar de baja al usuario. Cinco
 intentos fallidos por usuario e IP frenan un minuto. No hay contraseñas por defecto: el primer
 administrador se crea con `php artisan usuario:crear`. Siempre queda al menos un admin activo.
 
@@ -119,5 +120,8 @@ vigente los plazos de envío y el umbral para identificar al comprador.
 
 ## Pendiente de fases posteriores
 
-Sentry, `render.yaml`, `vercel.json`, cabeceras de seguridad, respaldo de la base y
-representación impresa del comprobante.
+Sentry, `render.yaml`, respaldo de la base y representación impresa del comprobante.
+
+**Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
+`apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
+frente a código inyectado.

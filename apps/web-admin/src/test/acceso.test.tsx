@@ -54,7 +54,7 @@ describe('inicio de sesión', () => {
     servidor({ 'GET /sesion': () => [401, { message: 'Unauthenticated.' }] })
     abrir()
 
-    expect(await screen.findByText('Tu sesión terminó. Vuelve a ingresar.')).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent('Tu sesión terminó. Vuelve a ingresar.')
     expect(localStorage.getItem('progreso.token')).toBeNull()
   })
 
