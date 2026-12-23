@@ -10,32 +10,34 @@
 ### Conexiones PostgreSQL (`5432` vs `6543`)
 | Uso | Puerto | Modo | Notas |
 | --- | --- | --- | --- |
-| **Migraciones / DDL / Backups / Seeds** | **`5432`** | Direct / Session | Usar en CI/CD o local al correr `php artisan migrate --force`. Soporta locks de sesión y DDL sin conflictos. |
-| **Runtime de la API (Render)** | **`6543`** | Transaction Pooler (Supavisor) | Recomendado para tráfico web/concurrente. Exige `sslmode=require` y desactivar prepared statements nativos persistentes (`PDO::ATTR_EMULATE_PREPARES => true` en `config/database.php`). |
+| **Migraciones / DDL / Backups / Seeds** | **`5432`** | Session Pooler | Usar en CI/CD o local al correr `php artisan migrate --force` con `DB_DISABLE_PREPARES=false`. Soporta locks de sesión y DDL sin conflictos. |
+| **Runtime de la API (Render)** | **`6543`** | Transaction Pooler (Supavisor) | Recomendado para tráfico web/concurrente. Configurar `DB_SCHEMA=progreso`, `DB_SSLMODE=require` y `DB_DISABLE_PREPARES=true` (`PDO::ATTR_EMULATE_PREPARES => true` en `config/database.php`). |
 
-- Verificar que `DB_CONNECTION=pgsql` y `sslmode=require` estén activos en ambos entornos.
-- Restringir el acceso directo a tablas sensibles mediante **RLS** (Row Level Security) si en el futuro el cliente frontend consulta Supabase directamente.
+- Verificar que `DB_CONNECTION=pgsql`, `DB_SCHEMA=progreso` y `DB_SSLMODE=require` estén activos en producción.
+- Restringir el acceso directo a tablas sensibles mediante **RLS** sin políticas (esquema privado `progreso`, ya contemplado en PR #5).
 
 ### Buckets de Storage
 | Bucket | Visibilidad | Contenido | Reglas clave |
 | --- | --- | --- | --- |
-| **`repuestos-media`** | **Público** | Fotos de repuestos para catálogo/POS | Solo lectura pública. Escritura únicamente vía backend (`service_role`) o usuarios autenticados autorizados. Validar MIME (`image/webp`, `image/jpeg`, `image/png`) y tamaño máx. (2–5 MB). |
-| **`sunat-comprobantes`** | **Privado** | XML firmados, CDR `.zip` y PDFs tributarios | **Nunca** hacer público. Descarga solo mediante backend o URLs firmadas temporales (`createSignedUrl` con expiración corta). |
+| **`repuestos-media`** | **Público** | Fotos de repuestos para catálogo/POS | Solo lectura pública. Escritura únicamente vía backend (`service_role`). Validar MIME (`image/webp`, `image/jpeg`, `image/png`) y límite **2 MB** (`2097152` bytes). |
+| **`sunat-comprobantes`** | **Privado** | XML firmados, CDR `.zip` y PDFs tributarios | **Nunca** hacer público. Descarga solo mediante backend o URLs firmadas temporales (`createSignedUrl` con expiración corta). Límite **1 MB** (`1048576` bytes; evaluar 2 MB si se guardan PDFs A4 con logo sin comprimir). |
 
 ---
 
 ## 2. Render (Backend Laravel + Greenter)
 
 - [ ] Confirmar que el `Dockerfile` / runtime PHP incluye extensiones: `pdo_pgsql`, `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
-- [ ] Configurar variables de entorno (solo en el panel de Render):
+- [ ] Configurar variables de entorno (solo en el panel de Render, alineadas con `apps/api/.env.example`):
   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY=...`, `APP_URL=https://<tu-api>.onrender.com`
-  - `DB_URL` apuntando al **Transaction Pooler puerto `6543`** con `sslmode=require`
+  - `CORS_ORIGENES=https://<tu-app>.vercel.app` (permitir solo el dominio oficial de Vercel; añadir previews si se requieren)
+  - `DB_CONNECTION=pgsql`, `DB_HOST=...`, `DB_PORT=6543`, `DB_DATABASE=postgres`, `DB_USERNAME=...`, `DB_PASSWORD=...`
+  - `DB_SCHEMA=progreso`, `DB_SSLMODE=require`, `DB_DISABLE_PREPARES=true`
   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-  - `SUNAT_MODE=beta` (pasar a `prod` recién al concluir pruebas)
-  - `SUNAT_RUC`, `SUNAT_SOL_USER`, `SUNAT_SOL_PASS`, `SUNAT_CERT_BASE64`, `SUNAT_CERT_PASS`
-- [ ] Ejecutar migraciones usando la URL directa (**puerto `5432`**) antes de habilitar tráfico nuevo.
+  - `SUNAT_AMBIENTE=beta` (pasar a `produccion` recién al concluir pruebas)
+  - `SUNAT_RUC`, `SUNAT_SOL_USUARIO`, `SUNAT_SOL_CLAVE`, `SUNAT_CERTIFICADO_RUTA`, `SUNAT_CERTIFICADO_CLAVE`
+- [ ] Ejecutar migraciones usando el Session Pooler (**puerto `5432`**, `DB_DISABLE_PREPARES=false`) antes de habilitar tráfico nuevo.
 - [ ] Exponer endpoint liviano `GET /api/vivo` que responda `200 OK` (sin consultas pesadas ni llamadas a SUNAT).
-- [ ] Configurar CORS permitiendo únicamente el dominio oficial de Vercel (y previews si se requieren).
+- [ ] Confirmar que `CORS_ORIGENES` no usa `*` en producción.
 
 ---
 
