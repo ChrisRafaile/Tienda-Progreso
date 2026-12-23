@@ -1,0 +1,29 @@
+{
+  "skills": {
+    "find-skills": {
+      "commit": "248fea646fa7fdc2ebee05b7c083550047bc884b",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
+      "installMode": "copy",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "35ee6daca649c0f0931de720c959a3d277f7b36b",
+      "computedHash": "f34f224228e2b70c9d32ea14a2ccf90363811e55936fe1f43e7b6d81b966023e",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "d18aea91eae076fc7259ac546a4774b6c2f25752",
+      "computedHash": "4e96bfa8a5bf13cc1899ac9b9bbfb949d0144cec1ff7ab466b8b90f31587ad41",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
