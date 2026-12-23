@@ -10,6 +10,8 @@ import { Precio } from '@/features/catalogo/Etiquetas'
 import { DeBaja } from '@/shared/ui/de-baja'
 import { cantidad, dinero } from '@/features/catalogo/formato'
 import { useAbrirBusqueda } from '@/features/catalogo/navegacion'
+import { IngresoRapido } from '@/features/compras/ingresos/IngresoRapido'
+import { puedeIngresar } from '@/features/compras/tipos'
 import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/catalogo/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { buttonVariants } from '@/shared/ui/button'
@@ -70,7 +72,11 @@ function Codigos({ codigos }: { codigos: Repuesto['codigos'] }) {
   )
 }
 
-function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
+type PropsFicha = { repuesto: Repuesto; rol: Rol; onCambio: () => void }
+
+function Ficha({ repuesto, rol, onCambio }: PropsFicha) {
+  const editor = puedeEditar(rol)
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 border-b pb-4">
@@ -83,6 +89,7 @@ function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
           </Link>
         )}
       </div>
+      {puedeIngresar(rol) && repuesto.activo && <IngresoRapido repuesto={repuesto} onIngresado={onCambio} />}
       <Datos repuesto={repuesto} />
       <Codigos codigos={repuesto.codigos} />
       <Equivalencias key={repuesto.id} repuesto={repuesto} editor={editor} />
@@ -115,14 +122,15 @@ function Cargando() {
 const mensajeFicha = (error: unknown) =>
   error instanceof ErrorApi && error.estado === 404 ? 'Ese repuesto no existe.' : mensajeDe(error)
 
-function FichaCargada({ id, editor }: { id: string; editor: boolean }) {
+function FichaCargada({ id, rol }: { id: string; rol: Rol }) {
   const consultar = useCallback(() => pedirRepuesto(id), [id])
   const { datos, error, cargando, recargar } = useConsulta(consultar)
 
   if (error) return <EstadoError mensaje={mensajeFicha(error)} reintentar={recargar} />
-  if (cargando || !datos) return <Cargando />
+  // Al releer el mismo repuesto se deja a la vista; el de otro, no.
+  if (!datos || (cargando && String(datos.repuesto.id) !== id)) return <Cargando />
 
-  return <Ficha repuesto={datos.repuesto} editor={editor} />
+  return <Ficha key={datos.repuesto.id} repuesto={datos.repuesto} rol={rol} onCambio={recargar} />
 }
 
 export function FichaRepuesto({ rol }: { rol: Rol }) {
@@ -138,7 +146,7 @@ export function FichaRepuesto({ rol }: { rol: Rol }) {
         Catálogo
       </Link>
       <Buscador etiqueta="Buscar repuesto" pista="Nombre, SKU o código" inicial="" onEnviar={(texto) => void abrir(texto)} />
-      <FichaCargada id={id} editor={puedeEditar(rol)} />
+      <FichaCargada id={id} rol={rol} />
     </div>
   )
 }

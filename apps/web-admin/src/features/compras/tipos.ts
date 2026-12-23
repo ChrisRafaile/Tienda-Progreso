@@ -25,6 +25,26 @@ export interface PaginaProveedores {
   por_pagina: number
 }
 
+export interface Ingreso {
+  id: number
+  /** ISO en UTC. */
+  fecha: string
+  cantidad: string
+  motivo: string
+  usuario: string
+  repuesto: { id: number; sku: string; nombre: string; unidad_medida: string }
+}
+
+export interface PaginaIngresos {
+  ingresos: Ingreso[]
+  total: number
+  pagina: number
+  por_pagina: number
+}
+
+/** El ingreso sin factura mueve stock: solo el admin. */
+export const puedeIngresar = (rol: Rol) => rol === 'admin'
+
 /** Solo para pintar la interfaz: el permiso real lo exige la API. */
 export const puedeComprar = (rol: Rol) => rol === 'admin' || rol === 'almacenero'
 

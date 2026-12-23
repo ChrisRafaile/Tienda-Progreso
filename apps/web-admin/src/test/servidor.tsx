@@ -14,13 +14,15 @@ export function persona(rol: Rol = 'admin', datos: Partial<Usuario> = {}): Usuar
 
 /** API simulada: cada clave es «MÉTODO /ruta». Sin clave, es como si no hubiera red. */
 export function servidor(rutas: Rutas) {
-  const llamadas: { clave: string; cuerpo: unknown; consulta: URLSearchParams; autorizacion: string | null }[] = []
+  const llamadas: { clave: string; cuerpo: unknown; consulta: URLSearchParams; autorizacion: string | null; clave_envio: string | null }[] = []
 
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     const { pathname, searchParams: consulta } = new URL(url)
     const clave = `${init.method} ${pathname.replace(/^\/api/, '')}`
     const cuerpo: unknown = init.body ? JSON.parse(init.body as string) : undefined
-    llamadas.push({ clave, cuerpo, consulta, autorizacion: new Headers(init.headers).get('Authorization') })
+    const cabeceras = new Headers(init.headers)
+    const autorizacion = cabeceras.get('Authorization')
+    llamadas.push({ clave, cuerpo, consulta, autorizacion, clave_envio: cabeceras.get('Idempotency-Key') })
     const manejar = rutas[clave]
     if (!manejar) throw new TypeError('Failed to fetch')
     const [estado, datos] = manejar(cuerpo, consulta)
