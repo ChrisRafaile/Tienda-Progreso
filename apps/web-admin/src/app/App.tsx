@@ -7,6 +7,7 @@ import { PantallaIngreso } from '@/features/acceso/PantallaIngreso'
 import { useSesion } from '@/features/acceso/sesion'
 import { PantallaUsuarios } from '@/features/acceso/usuarios/PantallaUsuarios'
 import { RutasCatalogo } from '@/features/catalogo/RutasCatalogo'
+import { RutasCompras } from '@/features/compras/facturas/RutasCompras'
 import { PantallaIngresos } from '@/features/compras/ingresos/PantallaIngresos'
 import { RutasProveedores } from '@/features/compras/proveedores/RutasProveedores'
 import { puedeComprar } from '@/features/compras/tipos'
@@ -82,6 +83,7 @@ export function App() {
       <Routes>
         <Route index element={<PantallaInicio usuario={usuario} />} />
         <Route path="catalogo/*" element={<RutasCatalogo rol={usuario.rol} />} />
+        {puedeComprar(usuario.rol) && <Route path="compras/*" element={<RutasCompras rol={usuario.rol} />} />}
         {puedeComprar(usuario.rol) && <Route path="ingresos" element={<PantallaIngresos rol={usuario.rol} />} />}
         {puedeComprar(usuario.rol) && <Route path="proveedores/*" element={<RutasProveedores />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}

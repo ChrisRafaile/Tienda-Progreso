@@ -9,10 +9,12 @@ const sinConfirmar = (error: unknown) =>
     : error
 
 /** Como `useEnvio`, para lo que no puede entrar dos veces: una clave por formulario. */
-export function useEnvioUnico(accion: (formulario: HTMLFormElement, clave: string) => Promise<void>) {
+export function useEnvioUnico<E extends HTMLElement = HTMLFormElement>(
+  accion: (formulario: HTMLFormElement, clave: string) => Promise<void>,
+) {
   const [clave] = useState(nuevaClave)
 
-  return useEnvio(async (formulario) => {
+  return useEnvio<E>(async (formulario) => {
     try {
       await accion(formulario, clave)
     } catch (error) {

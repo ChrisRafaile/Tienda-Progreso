@@ -28,7 +28,7 @@ export function alExpirar(accion: () => void): () => void {
 }
 
 interface Opciones {
-  metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   cuerpo?: unknown
   /** Las escrituras de dinero o stock: repetir la misma clave no las duplica. */
   clave?: string
