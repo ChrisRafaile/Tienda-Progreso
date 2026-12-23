@@ -261,7 +261,26 @@ create table series_comprobante (
   ultimo_numero  bigint not null default 0 check (ultimo_numero >= 0),
   primary key (ambiente, tipo, serie),
   check (tipo <> '01' or serie like 'F%'),
-  check (tipo <> '03' or serie like 'B%')
+  check (tipo <> '03' or serie like 'B%'),
+  check (tipo <> '07' or serie like 'FC%' or serie like 'BC%')
+);
+
+-- Comunicación de baja (RA) de facturas y sus notas. Se envía y se consulta por ticket.
+create table comunicaciones_baja (
+  id                bigint generated always as identity primary key,
+  ambiente          text not null check (ambiente in ('beta', 'produccion')),
+  fecha_generacion  date not null,
+  correlativo       integer not null check (correlativo between 1 and 99999),
+  ticket            text,
+  estado_sunat      text not null default 'pendiente'
+                    check (estado_sunat in ('pendiente', 'enviado', 'aceptado', 'rechazado')),
+  cdr_codigo        text,
+  cdr_descripcion   text,
+  xml_path          text,
+  cdr_path          text,
+  created_at        timestamptz not null default now(),
+  unique (ambiente, fecha_generacion, correlativo),
+  unique (id, ambiente)
 );
 
 create table comprobantes (
@@ -274,7 +293,7 @@ create table comprobantes (
   referencia_id           bigint references comprobantes,   -- la boleta/factura que corrige una NC
   motivo_nc               text,                             -- catálogo SUNAT 09
   emitido_en              timestamptz not null default now(),
-  cliente_tipo_documento  text not null,
+  cliente_tipo_documento  text not null check (cliente_tipo_documento in ('0', '1', '4', '6', '7')),
   cliente_documento       text,
   cliente_nombre          text not null,
   cliente_direccion       text,
@@ -284,12 +303,15 @@ create table comprobantes (
   igv                     numeric(12,2) not null,
   total                   numeric(12,2) not null,
   estado_sunat            text not null default 'pendiente'
-                          check (estado_sunat in ('pendiente', 'enviado', 'aceptado', 'observado', 'rechazado')),
+                          check (estado_sunat in ('pendiente', 'enviado', 'aceptado', 'observado', 'rechazado', 'baja')),
   cdr_codigo              text,
   cdr_descripcion         text,
   hash_firma              text,
   xml_path                text,                             -- bucket sunat-comprobantes
   cdr_path                text,
+  pdf_path                text,
+  baja_id                 bigint references comunicaciones_baja,
+  baja_motivo             text,
   intentos                integer not null default 0,
   enviado_en              timestamptz,
   respondido_en           timestamptz,
@@ -298,11 +320,18 @@ create table comprobantes (
   check ((tipo = '07') = (referencia_id is not null)),
   check ((tipo = '07') = (motivo_nc is not null)),
   check (tipo <> '01' or cliente_tipo_documento = '6'),
+  -- Solo formato; el dígito verificador (módulo 11) lo valida la API.
+  check (cliente_tipo_documento <> '1' or (cliente_documento is not null and cliente_documento ~ '^[0-9]{8}$')),
+  check (cliente_tipo_documento <> '6' or (cliente_documento is not null and cliente_documento ~ '^[0-9]{11}$')),
+  foreign key (baja_id, ambiente) references comunicaciones_baja (id, ambiente),
+  check ((baja_id is null) = (baja_motivo is null)),
+  check (baja_id is null or serie like 'F%'),                -- las boletas no van por RA
+  check (estado_sunat <> 'baja' or baja_id is not null),
   check (total = op_gravada + op_exonerada + op_inafecta + igv)
 );
--- Un comprobante vigente por venta; uno rechazado permite emitir otro con número nuevo.
+-- Un comprobante vigente por venta; uno rechazado o dado de baja permite emitir otro.
 create unique index comprobantes_uno_por_venta on comprobantes (venta_id, ambiente)
-  where tipo in ('01', '03') and estado_sunat <> 'rechazado';
+  where tipo in ('01', '03') and estado_sunat not in ('rechazado', 'baja');
 create index comprobantes_pendientes on comprobantes (emitido_en) where estado_sunat in ('pendiente', 'enviado');
 create index comprobantes_venta on comprobantes (venta_id);
 
@@ -398,6 +427,22 @@ end $$;
 
 create trigger movimientos_stock_regulariza before insert on movimientos_stock
   for each row when (new.tipo = 'regularizacion') execute function validar_regularizacion();
+
+-- Una nota FC corrige una factura y una BC una boleta, del mismo ambiente.
+create or replace function validar_nota_credito() returns trigger
+language plpgsql set search_path = progreso as $$
+begin
+  perform 1 from comprobantes r
+   where r.id = new.referencia_id and r.tipo in ('01', '03')
+     and r.ambiente = new.ambiente and left(r.serie, 1) = left(new.serie, 1);
+  if not found then
+    raise exception 'La nota de crédito % debe corregir un comprobante de su mismo tipo', new.serie;
+  end if;
+  return new;
+end $$;
+
+create trigger comprobantes_nota_credito before insert or update of referencia_id, serie on comprobantes
+  for each row when (new.tipo = '07') execute function validar_nota_credito();
 
 create or replace function prohibir_cambios() returns trigger language plpgsql as $$
 begin
