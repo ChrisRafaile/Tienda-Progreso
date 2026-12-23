@@ -1,0 +1,12 @@
+const MONTO = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/** Solo para mostrar: «1250.00» → «S/ 1,250.00». */
+export const dinero = (valor: string) => `S/ ${MONTO.format(Number(valor))}`
+
+/** «4.000» → «4», «2.500» → «2.5». */
+export const cantidad = (valor: string) => (valor.includes('.') ? valor.replace(/0+$/, '').replace(/\.$/, '') : valor)
+
+export const sinPrecio = (valor: string) => Number(valor) === 0
+
+/** «45,50» → «45.50». Con punto, las comas son de millares. */
+export const aDecimal = (texto: string) => (texto.includes('.') ? texto.replaceAll(',', '') : texto.replace(',', '.'))
