@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { listarVehiculos } from '@/features/catalogo/api'
 import type { FiltroAuto, Vehiculo } from '@/features/catalogo/tipos'
-import { useTextoDiferido } from '@/features/catalogo/useTextoDiferido'
+import { useTextoDiferido } from '@/shared/useTextoDiferido'
 import { unicos } from '@/features/catalogo/formato'
 import { esAnio, hayAuto } from '@/features/catalogo/vehiculo/filtroAuto'
 import { mensajeDe } from '@/shared/api'

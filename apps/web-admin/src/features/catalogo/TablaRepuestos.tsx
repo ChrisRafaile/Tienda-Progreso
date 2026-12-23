@@ -1,53 +1,19 @@
 import { AlertTriangle } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { DeBaja, Precio } from '@/features/catalogo/Etiquetas'
+import { Precio } from '@/features/catalogo/Etiquetas'
+import { DeBaja } from '@/shared/ui/de-baja'
 import { cantidad } from '@/features/catalogo/formato'
 import type { Repuesto } from '@/features/catalogo/tipos'
 import { cn } from '@/shared/cn'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Repuesto', 'Marca', 'SKU', 'Anaquel', 'Stock', 'Precio']
-/** En móvil cada fila pasa a tarjeta de dos columnas y toda ella abre la ficha. */
-const FILA =
-  'border-t transition-colors duration-150 hover:bg-elevated motion-reduce:transition-none max-sm:relative max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:py-2.5 max-sm:first:border-t-0'
-const CELDA = 'px-3 py-1 max-sm:py-0.5 sm:h-12 lg:h-9 lg:py-0'
-/** En tableta la primera columna queda fija al desplazar. */
-const FIJA = 'sm:max-lg:sticky sm:max-lg:left-0 sm:max-lg:bg-surface sm:max-lg:border-r'
-const NUMERO = 'text-right'
-
-function Marco({ children }: { children: ReactNode }) {
-  return (
-    <div className="overflow-x-auto rounded-lg border bg-surface">
-      <table className="w-full text-left text-sm max-sm:block">
-        <thead className="border-b bg-canvas/50 max-sm:sr-only">
-          <tr>
-            {COLUMNAS.map((titulo, i) => (
-              <th
-                key={titulo}
-                scope="col"
-                className={cn(
-                  'px-3 py-2.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase',
-                  i === 0 && 'sm:max-lg:sticky sm:max-lg:left-0 sm:max-lg:border-r sm:max-lg:bg-canvas',
-                  i > 3 && NUMERO,
-                )}
-              >
-                {titulo}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="max-sm:block">{children}</tbody>
-      </table>
-    </div>
-  )
-}
 
 function Fila({ repuesto: r }: { repuesto: Repuesto }) {
   const bajo = r.activo && Number(r.stock_actual) <= Number(r.stock_minimo)
 
   return (
-    <tr className={cn(FILA, !r.activo && 'opacity-80')}>
+    <tr className={FILA}>
       <td className={cn(CELDA, FIJA, 'max-sm:col-start-1')}>
         <span className="flex flex-wrap items-center gap-2">
           <Link
@@ -88,28 +54,14 @@ function Fila({ repuesto: r }: { repuesto: Repuesto }) {
 
 export function TablaRepuestos({ repuestos }: { repuestos: Repuesto[] }) {
   return (
-    <Marco>
+    <Tabla columnas={COLUMNAS} cifrasDesde={4}>
       {repuestos.map((r) => (
         <Fila key={r.id} repuesto={r} />
       ))}
-    </Marco>
+    </Tabla>
   )
 }
 
-export function TablaCargando() {
-  return (
-    <div aria-busy="true" aria-label="Cargando repuestos">
-      <Marco>
-        {[1, 2, 3, 4, 5].map((fila) => (
-          <tr key={fila} className={FILA}>
-            {['w-44', 'w-20', 'w-24', 'w-12', 'w-8', 'w-16'].map((ancho, i) => (
-              <td key={i} className={CELDA}>
-                <Skeleton className={ancho} />
-              </td>
-            ))}
-          </tr>
-        ))}
-      </Marco>
-    </div>
-  )
+export function RepuestosCargando() {
+  return <TablaCargando etiqueta="Cargando repuestos" columnas={COLUMNAS} anchos={['w-44', 'w-20', 'w-24', 'w-12', 'w-8', 'w-16']} />
 }

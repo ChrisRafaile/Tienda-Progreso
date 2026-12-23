@@ -1,25 +1,12 @@
-import { House, LogOut, Package, PanelLeftClose, PanelLeftOpen, Users, X } from 'lucide-react'
+import { LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import type { RefObject } from 'react'
 import { NavLink } from 'react-router'
 import { MarcaProgreso } from '@/app/MarcaProgreso'
+import { SECCIONES } from '@/app/secciones'
 import { SelectorTema } from '@/app/SelectorTema'
 import { ROLES, type Rol, type Usuario } from '@/features/acceso/tipos'
 import { cn } from '@/shared/cn'
 import { Button } from '@/shared/ui/button'
-
-interface Seccion {
-  ruta: string
-  etiqueta: string
-  Icono: typeof House
-  grupo: 'Operación' | 'Administración'
-  roles?: Rol[]
-}
-
-const SECCIONES: Seccion[] = [
-  { ruta: '/', etiqueta: 'Inicio', Icono: House, grupo: 'Operación' },
-  { ruta: '/catalogo', etiqueta: 'Catálogo', Icono: Package, grupo: 'Operación' },
-  { ruta: '/usuarios', etiqueta: 'Usuarios', Icono: Users, grupo: 'Administración', roles: ['admin'] },
-]
 
 const inicialesDe = (nombre: string) =>
   nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('')

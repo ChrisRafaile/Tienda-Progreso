@@ -1,6 +1,6 @@
 import { Search, X } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { useTextoDiferido } from '@/features/catalogo/useTextoDiferido'
+import { useTextoDiferido } from '@/shared/useTextoDiferido'
 import { Input } from '@/shared/ui/input'
 
 interface Props {
@@ -9,7 +9,10 @@ interface Props {
   onCambio?: (texto: string) => void
   /** Enter, que es también lo que envía el lector de códigos tras leer. */
   onEnviar: (texto: string) => void
-  etiqueta?: string
+  /** Nombre del campo para lectores de pantalla. */
+  etiqueta: string
+  /** Lo que se puede escribir. */
+  pista: string
   /** Nombre del formulario, cuando hay más de un buscador a la vista. */
   region?: string
   /** Sin indicarlo, se enfoca solo salvo en pantallas táctiles. */
@@ -18,7 +21,7 @@ interface Props {
 
 export function Buscador(props: Props) {
   const { texto, escribir, detener } = useTextoDiferido(props.inicial, props.onCambio)
-  const { etiqueta = 'Buscar repuesto', region } = props
+  const { etiqueta, pista, region } = props
   // En pantallas táctiles no se enfoca solo, para no abrir el teclado encima de los datos.
   const enfocar = props.autoFocus ?? !window.matchMedia?.('(pointer: coarse)').matches
 
@@ -39,7 +42,7 @@ export function Buscador(props: Props) {
       <Input
         type="search"
         aria-label={etiqueta}
-        placeholder="Nombre, SKU o código"
+        placeholder={pista}
         value={texto}
         onChange={(e) => escribir(e.target.value)}
         onKeyDown={(e) => e.key === 'Escape' && escribir('', 0)}

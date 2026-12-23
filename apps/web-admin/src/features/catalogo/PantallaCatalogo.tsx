@@ -3,10 +3,11 @@ import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
 import { listarRepuestos } from '@/features/catalogo/api'
-import { Buscador } from '@/features/catalogo/Buscador'
-import { moverEntreResultados, useAbrirBusqueda } from '@/features/catalogo/navegacion'
-import { Paginacion } from '@/features/catalogo/Paginacion'
-import { TablaCargando, TablaRepuestos } from '@/features/catalogo/TablaRepuestos'
+import { Buscador } from '@/shared/ui/buscador'
+import { useAbrirBusqueda } from '@/features/catalogo/navegacion'
+import { moverEntreResultados } from '@/shared/moverEntreResultados'
+import { Paginacion } from '@/shared/ui/paginacion'
+import { RepuestosCargando, TablaRepuestos } from '@/features/catalogo/TablaRepuestos'
 import { type FiltroAuto, type PaginaRepuestos, puedeEditar } from '@/features/catalogo/tipos'
 import { useFiltros } from '@/features/catalogo/useFiltros'
 import { describirAuto, hayAuto, SIN_AUTO } from '@/features/catalogo/vehiculo/filtroAuto'
@@ -15,6 +16,8 @@ import { mensajeDe } from '@/shared/api'
 import { cn } from '@/shared/cn'
 import { Button, buttonVariants } from '@/shared/ui/button'
 import { EstadoError } from '@/shared/ui/estado-error'
+import { EstadoVacio } from '@/shared/ui/estado-vacio'
+import { FiltroBajas } from '@/shared/ui/filtro-bajas'
 import { useConsulta } from '@/shared/useConsulta'
 
 interface PropsVacio {
@@ -33,9 +36,7 @@ function mensajeVacio(q: string, auto: FiltroAuto) {
 
 function Vacio({ q, auto, editor, limpiar, quitarAuto }: PropsVacio) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border bg-surface p-6">
-      <Package aria-hidden className="size-6 text-muted-foreground" />
-      <p className="text-sm font-medium text-foreground">{mensajeVacio(q, auto)}</p>
+    <EstadoVacio Icono={Package} mensaje={mensajeVacio(q, auto)}>
       {!q && !hayAuto(auto) && editor && <p className="text-sm text-muted-foreground">Crea el primero con «Nuevo repuesto».</p>}
       {hayAuto(auto) && (
         <Button variant="outline" onClick={quitarAuto}>
@@ -47,7 +48,7 @@ function Vacio({ q, auto, editor, limpiar, quitarAuto }: PropsVacio) {
           Limpiar búsqueda
         </Button>
       )}
-    </div>
+    </EstadoVacio>
   )
 }
 
@@ -94,16 +95,8 @@ export function PantallaCatalogo({ rol }: { rol: Rol }) {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Buscador inicial={q} onCambio={(texto) => filtrar({ q: texto })} onEnviar={(texto) => void abrir(texto)} />
-        <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-surface px-3 text-sm text-foreground transition-colors duration-150 hover:bg-elevated motion-reduce:transition-none">
-          <input
-            type="checkbox"
-            checked={inactivos}
-            onChange={(e) => filtrar({ inactivos: e.target.checked })}
-            className="size-4 accent-primary"
-          />
-          Incluir dados de baja
-        </label>
+        <Buscador etiqueta="Buscar repuesto" pista="Nombre, SKU o código" inicial={q} onCambio={(texto) => filtrar({ q: texto })} onEnviar={(texto) => void abrir(texto)} />
+        <FiltroBajas marcado={inactivos} onCambio={(marcado) => filtrar({ inactivos: marcado })} />
         <Button variant="outline" aria-expanded={panel.visible} onClick={panel.alternar} className="shrink-0">
           <Car aria-hidden className="size-4" />
           Por vehículo
@@ -120,7 +113,7 @@ type PropsResultados = ReturnType<typeof useConsulta<PaginaRepuestos>> & PropsVa
 
 function Resultados({ datos, error, cargando, recargar, irA, ...vacio }: PropsResultados) {
   if (error) return <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} />
-  if (!datos || (cargando && datos.repuestos.length === 0)) return <TablaCargando />
+  if (!datos || (cargando && datos.repuestos.length === 0)) return <RepuestosCargando />
   if (datos.repuestos.length === 0) return <Vacio {...vacio} />
 
   // Mientras llega la búsqueda nueva, la anterior queda atenuada.

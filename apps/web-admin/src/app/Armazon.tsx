@@ -3,6 +3,7 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'rea
 import { useLocation, useNavigate } from 'react-router'
 import { BarraLateral } from '@/app/BarraLateral'
 import { MarcaProgreso } from '@/app/MarcaProgreso'
+import { seccionDe } from '@/app/secciones'
 import { useSesion } from '@/features/acceso/sesion'
 import type { Usuario } from '@/features/acceso/tipos'
 
@@ -15,9 +16,6 @@ const leerPlegado = () => {
     return false
   }
 }
-
-const seccionActual = (pathname: string) =>
-  pathname.startsWith('/catalogo') ? 'Catálogo' : pathname.startsWith('/usuarios') ? 'Usuarios' : 'Inicio'
 
 function useDrawer(botonMenu: RefObject<HTMLButtonElement | null>, botonCerrar: RefObject<HTMLButtonElement | null>) {
   const [abierto, setAbierto] = useState(false)
@@ -87,7 +85,7 @@ export function Armazon({ usuario, children }: { usuario: Usuario; children: Rea
       {abierto && <div aria-hidden onClick={cerrar} className="fixed inset-0 z-30 bg-canvas/75 transition-opacity duration-200 motion-reduce:transition-none sm:hidden" />}
       <BarraLateral usuario={usuario} abierto={abierto} plegado={plegado} botonCerrar={botonCerrar} onCerrar={cerrar} onAlternarPlegado={alternarPlegado} onSalir={() => void alSalir()} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Cabecera titulo={seccionActual(pathname)} abierto={abierto} botonMenu={botonMenu} onAbrir={abrir} />
+        <Cabecera titulo={seccionDe(pathname)} abierto={abierto} botonMenu={botonMenu} onAbrir={abrir} />
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6">
           <div className="mx-auto max-w-5xl">{children}</div>
         </main>

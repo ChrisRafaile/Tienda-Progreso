@@ -3,10 +3,11 @@ import { type ReactNode, useCallback } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
 import { pedirRepuesto } from '@/features/catalogo/api'
-import { Buscador } from '@/features/catalogo/Buscador'
+import { Buscador } from '@/shared/ui/buscador'
 import { Compatibilidad } from '@/features/catalogo/compatibilidad/Compatibilidad'
 import { Equivalencias } from '@/features/catalogo/equivalencias/Equivalencias'
-import { DeBaja, Precio } from '@/features/catalogo/Etiquetas'
+import { Precio } from '@/features/catalogo/Etiquetas'
+import { DeBaja } from '@/shared/ui/de-baja'
 import { cantidad, dinero } from '@/features/catalogo/formato'
 import { useAbrirBusqueda } from '@/features/catalogo/navegacion'
 import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/catalogo/tipos'
@@ -136,7 +137,7 @@ export function FichaRepuesto({ rol }: { rol: Rol }) {
         <ArrowLeft aria-hidden className="size-4" />
         Catálogo
       </Link>
-      <Buscador inicial="" onEnviar={(texto) => void abrir(texto)} />
+      <Buscador etiqueta="Buscar repuesto" pista="Nombre, SKU o código" inicial="" onEnviar={(texto) => void abrir(texto)} />
       <FichaCargada id={id} editor={puedeEditar(rol)} />
     </div>
   )

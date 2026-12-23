@@ -1,6 +1,7 @@
-import { ArrowRight, Package, ShieldCheck, Users } from 'lucide-react'
+import { ArrowRight, Package, ShieldCheck, Truck, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
+import { puedeComprar } from '@/features/compras/tipos'
 import { buttonVariants } from '@/shared/ui/button'
 
 interface Modulo {
@@ -13,6 +14,13 @@ interface Modulo {
 const MODULOS_ADMIN: Modulo[] = [
   { ruta: '/usuarios', titulo: 'Usuarios y roles', detalle: 'Control de acceso del personal de tienda.', Icono: Users },
 ]
+
+const MODULO_PROVEEDORES: Modulo = {
+  ruta: '/proveedores',
+  titulo: 'Proveedores',
+  detalle: 'RUC, contacto y plazos de quienes abastecen la tienda.',
+  Icono: Truck,
+}
 
 const MODULO_CATALOGO: Modulo = {
   ruta: '/catalogo',
@@ -52,7 +60,11 @@ function ListaModulos({ modulos }: { modulos: Modulo[] }) {
 
 export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   const esAdmin = usuario.rol === 'admin'
-  const modulos = esAdmin ? [MODULO_CATALOGO, ...MODULOS_ADMIN] : [MODULO_CATALOGO]
+  const modulos = [
+    MODULO_CATALOGO,
+    ...(puedeComprar(usuario.rol) ? [MODULO_PROVEEDORES] : []),
+    ...(esAdmin ? MODULOS_ADMIN : []),
+  ]
 
   return (
     <div className="flex flex-col gap-6">
