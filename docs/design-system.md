@@ -1,0 +1,64 @@
+# Sistema de diseño
+
+**Mostrador técnico.** La interfaz es una herramienta de trabajo: se lee de pie, con un
+cliente enfrente y el teclado o el lector de códigos en la mano. Densa, sobria y predecible.
+El azul cobalto de la fachada marca acción y selección, nada más.
+
+## Color
+
+Los valores están solo en [`tokens.css`](../apps/web-admin/src/styles/tokens.css); los tests
+fallan si aparece un color literal fuera de él o si un par baja del contraste mínimo.
+
+| Token | Uso |
+|---|---|
+| `--bg-canvas` · `--bg-surface` · `--bg-elevated` | fondo · paneles y tablas · menús y diálogos |
+| `--text-primary` · `--text-muted` | contenido · etiquetas y ayudas |
+| `--border-subtle` | separar filas y zonas (decorativo) |
+| `--border-strong` | contorno de campos y controles (≥ 3:1) |
+| `--accent`, `--accent-hover`, `--accent-soft`, `--on-accent` | acción principal, selección, foco |
+| `--status-success` · `-warning` · `-danger` (y `-soft`) | estados |
+
+El estado nunca se comunica solo con color: icono o texto siempre.
+
+## Tipografía y datos
+
+- IBM Plex Sans para la interfaz; IBM Plex Mono (clase `dato`) para SKU, OEM, `S/`, RUC y series.
+- Montos alineados a la derecha, siempre con dos decimales: `S/ 1,250.00`.
+- Escala fija: 12 · 14 · 16 · 18 · 20 px. Sin tamaños fluidos.
+
+## Disposición
+
+| Ancho | Navegación | Tablas |
+|---|---|---|
+| ≥ 1024 px | barra lateral fija | densas, fila de 36 px |
+| 640–1023 px | barra lateral plegada | primera columna fija, desplazamiento horizontal |
+| < 640 px | barra inferior | cada fila pasa a tarjeta |
+
+Controles táctiles de 44 px como mínimo. La venta se completa solo con teclado.
+
+## Estados obligatorios por vista
+
+| Estado | Regla |
+|---|---|
+| Carga | esqueleto con la forma real de la tabla o ficha; sin spinner central |
+| Vacío | qué falta y el botón que lo resuelve |
+| Error | qué pasó y cómo seguir; en SUNAT, código y descripción del CDR |
+| Toast | éxito, advertencia o error, en el mismo sitio; lo crítico además queda en la vista |
+
+## Componentes
+
+shadcn/ui copiado en `src/shared/ui/` y vestido con los tokens. Un solo botón primario por
+vista. Sin modales si cabe en la misma pantalla. Iconos Lucide, un solo grosor.
+
+## Evitar
+
+Rejillas de tarjetas idénticas, cifras gigantes de adorno, degradados, vidrio, franjas de
+color a un lado de un panel, emojis como iconos y animaciones de entrada. Transiciones de
+150–200 ms, solo para mostrar un cambio de estado, y respetando `prefers-reduced-motion`.
+
+## Revisión antes de cada PR de interfaz
+
+1. Claro y oscuro, a 360, 768 y 1280 px.
+2. Recorrido completo con teclado y foco visible.
+3. Los cuatro estados presentes.
+4. Skills de revisión: `impeccable` (`audit`, `critique`) y `ui-ux-pro-max`.
