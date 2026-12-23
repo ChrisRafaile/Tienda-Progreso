@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Kardex: solo se inserta. El stock del repuesto lo actualiza la base. */
+class MovimientoStock extends Model
+{
+    public $timestamps = false;
+
+    protected $table = 'movimientos_stock';
+
+    protected $fillable = ['repuesto_id', 'tipo', 'cantidad', 'motivo', 'usuario_id'];
+
+    protected function casts(): array
+    {
+        return ['cantidad' => 'decimal:3', 'stock_resultante' => 'decimal:3', 'created_at' => 'datetime'];
+    }
+
+    public function repuesto(): BelongsTo
+    {
+        return $this->belongsTo(Repuesto::class);
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(Usuario::class);
+    }
+
+    /** Ingresos rápidos que ninguna factura ha descontado todavía. */
+    public function scopePorRegularizar(Builder $consulta): void
+    {
+        $consulta->where('tipo', 'ingreso_rapido')->whereNotExists(fn ($q) => $q->selectRaw('1')
+            ->from('movimientos_stock as r')->whereColumn('r.regulariza_id', 'movimientos_stock.id'));
+    }
+}
