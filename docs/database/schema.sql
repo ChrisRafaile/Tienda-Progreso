@@ -1,5 +1,5 @@
--- PROPUESTA pendiente de aprobación. No aplicar todavía a Supabase.
--- Una vez aprobada se traduce a migraciones de Laravel, que pasan a ser la fuente de verdad.
+-- Esquema aprobado. Todavía no aplicado a Supabase.
+-- Al traducirse a migraciones de Laravel, estas pasan a ser la fuente de verdad.
 --
 -- Convenciones: dinero numeric(12,2), costos numeric(12,4), cantidades numeric(12,3),
 -- instantes timestamptz (UTC). Los precios de venta INCLUYEN IGV.
@@ -115,10 +115,14 @@ create table compatibilidades (
 create table proveedores (
   id            bigint generated always as identity primary key,
   ruc           text not null unique check (ruc ~ '^[0-9]{11}$'),
-  razon_social  text not null,
-  contacto      text,
-  telefono      text,
-  correo        text,
+  razon_social      text not null,
+  nombre_comercial  text,
+  direccion         text,
+  contacto          text,
+  telefono          text,
+  correo            text,
+  dias_credito      smallint check (dias_credito >= 0),
+  dias_entrega      smallint check (dias_entrega >= 0),
   activo        boolean not null default true,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -316,7 +320,8 @@ create table movimientos_stock (
   id                 bigint generated always as identity primary key,
   repuesto_id        bigint not null references repuestos,
   tipo               text not null check (tipo in ('saldo_inicial', 'compra', 'venta', 'ajuste',
-                                                   'devolucion', 'anulacion_compra', 'anulacion_venta')),
+                                                   'devolucion', 'anulacion_compra', 'anulacion_venta',
+                                                   'ingreso_rapido', 'regularizacion')),
   cantidad           numeric(12,3) not null check (cantidad <> 0),   -- positivo entra, negativo sale
   stock_resultante   numeric(12,3) not null,                         -- lo calcula el disparador
   costo_unitario     numeric(12,4),
@@ -324,6 +329,7 @@ create table movimientos_stock (
   compra_detalle_id  bigint references compra_detalles,
   venta_detalle_id   bigint references venta_detalles,
   comprobante_id     bigint references comprobantes,
+  regulariza_id      bigint unique references movimientos_stock,   -- el ingreso rápido que ya tiene factura
   usuario_id         bigint not null references usuarios,
   created_at         timestamptz not null default now(),
   check (tipo <> 'ajuste' or (motivo is not null and length(btrim(motivo)) >= 5)),
@@ -331,7 +337,10 @@ create table movimientos_stock (
   check (tipo not in ('venta', 'anulacion_venta') or venta_detalle_id is not null),
   check (tipo <> 'devolucion' or (venta_detalle_id is not null and comprobante_id is not null)),
   check (tipo not in ('compra', 'devolucion', 'anulacion_venta') or cantidad > 0),
-  check (tipo not in ('venta', 'anulacion_compra') or cantidad < 0)
+  check (tipo not in ('venta', 'anulacion_compra') or cantidad < 0),
+  check (tipo <> 'ingreso_rapido' or (cantidad > 0 and motivo is not null and length(btrim(motivo)) >= 5)),
+  check ((tipo = 'regularizacion') = (regulariza_id is not null)),
+  check (tipo <> 'regularizacion' or compra_detalle_id is not null)
 );
 create index movimientos_stock_repuesto on movimientos_stock (repuesto_id, id desc);
 
@@ -373,6 +382,23 @@ end $$;
 
 create trigger movimientos_stock_aplica before insert on movimientos_stock
   for each row execute function aplicar_movimiento_stock();
+
+-- El ingreso rápido es mercadería sin factura cargada. Al registrar la compra entra la
+-- cantidad facturada y se descuenta el ingreso provisional, para no contarla dos veces.
+create function validar_regularizacion() returns trigger
+language plpgsql set search_path = progreso as $$
+begin
+  perform 1 from movimientos_stock m join compra_detalles d on d.id = new.compra_detalle_id
+   where m.id = new.regulariza_id and m.tipo = 'ingreso_rapido' and m.cantidad = -new.cantidad
+     and m.repuesto_id = new.repuesto_id and d.repuesto_id = new.repuesto_id;
+  if not found then
+    raise exception 'La regularización debe anular un ingreso rápido completo del mismo repuesto';
+  end if;
+  return new;
+end $$;
+
+create trigger movimientos_stock_regulariza before insert on movimientos_stock
+  for each row when (new.tipo = 'regularizacion') execute function validar_regularizacion();
 
 create function prohibir_cambios() returns trigger language plpgsql as $$
 begin

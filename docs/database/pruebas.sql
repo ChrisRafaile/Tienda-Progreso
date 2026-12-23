@@ -66,5 +66,28 @@ select pg_temp.afirmar((select count(*) from comprobantes) = 2, 'tras un rechazo
 select pg_temp.debe_fallar($q$insert into comprobantes (venta_id,ambiente,tipo,serie,numero,cliente_tipo_documento,cliente_nombre,op_gravada,op_exonerada,op_inafecta,igv,total) values ((select id from ventas),'beta','01','F001',1,'1','X',21.19,0,0,3.81,25)$q$, 'factura a un DNI');
 select pg_temp.debe_fallar($q$insert into clientes (tipo_documento, nombre) values ('6', 'Sin RUC')$q$, 'cliente RUC sin número');
 
+-- Ingreso rápido: mercadería que llegó y todavía no tiene factura cargada.
+insert into proveedores (ruc, razon_social, nombre_comercial, direccion, dias_credito, dias_entrega)
+  values ('20000001016', 'Proveedor de prueba', 'Prueba', 'Av. Ejemplo 1', 30, 2);
+insert into repuestos (sku, nombre, marca_id, precio_venta) values ('BUJ-001', 'Bujía', 1, 10.00);
+create temp view bujia as select id from progreso.repuestos where sku = 'BUJ-001';
+select pg_temp.debe_fallar($q$insert into movimientos_stock (repuesto_id,tipo,cantidad,usuario_id) select id,'ingreso_rapido',5,1 from bujia$q$, 'ingreso rápido sin motivo');
+insert into movimientos_stock (repuesto_id, tipo, cantidad, motivo, usuario_id) select id, 'ingreso_rapido', 5, 'llegó hoy sin factura', 1 from bujia;
+select pg_temp.afirmar((select stock_actual from repuestos where sku = 'BUJ-001') = 5, 'el ingreso rápido da stock al instante');
+select pg_temp.debe_fallar($q$insert into movimientos_stock (repuesto_id,tipo,cantidad,motivo,usuario_id) select id,'ingreso_rapido',-1,'llegó hoy',1 from bujia$q$, 'ingreso rápido negativo');
+
+-- Cuando llega la factura: entra la compra y se descuenta el ingreso provisional.
+insert into compras (proveedor_id, tipo_documento, serie, numero, fecha_emision, usuario_id) values (1, '01', 'F001', '1', current_date, 1);
+insert into compra_detalles (compra_id, repuesto_id, cantidad, costo_unitario, total) select 1, id, 8, 4, 32 from bujia;
+insert into movimientos_stock (repuesto_id, tipo, cantidad, compra_detalle_id, usuario_id) select id, 'compra', 8, 1, 1 from bujia;
+select pg_temp.debe_fallar($q$insert into movimientos_stock (repuesto_id,tipo,cantidad,compra_detalle_id,usuario_id) select id,'regularizacion',-5,1,1 from bujia$q$, 'regularizar sin decir qué ingreso');
+prepare regularizar(numeric) as
+  insert into movimientos_stock (repuesto_id, tipo, cantidad, compra_detalle_id, regulariza_id, usuario_id)
+  select b.id, 'regularizacion', $1, 1, m.id, 1 from bujia b join movimientos_stock m on m.repuesto_id = b.id and m.tipo = 'ingreso_rapido';
+select pg_temp.debe_fallar('execute regularizar(-4)', 'regularizar otra cantidad');
+execute regularizar(-5);
+select pg_temp.afirmar((select stock_actual from repuestos where sku = 'BUJ-001') = 8, 'la factura no duplica el ingreso rápido');
+select pg_temp.debe_fallar('execute regularizar(-5)', 'regularizar dos veces el mismo ingreso');
+
 select pg_temp.afirmar(not exists (select 1 from pg_tables where schemaname = 'progreso' and not rowsecurity), 'RLS activo en todas las tablas');
 rollback;

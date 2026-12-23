@@ -1,10 +1,10 @@
-# Esquema de datos (propuesta pendiente de aprobación)
+# Esquema de datos
 
-Nada de esto se ha aplicado a Supabase. El SQL está en [`database/schema.sql`](database/schema.sql),
+Aprobado (decisiones 1 a 8, abajo). Todavía no se ha aplicado nada a Supabase. El SQL está en [`database/schema.sql`](database/schema.sql),
 los buckets en [`database/storage.sql`](database/storage.sql) y las comprobaciones en
 [`database/pruebas.sql`](database/pruebas.sql) (ejecutadas sobre PostgreSQL 16).
 
-Al aprobarse se traduce a migraciones de Laravel, que pasan a ser la fuente de verdad.
+Se traducirá a migraciones de Laravel, que pasarán a ser la fuente de verdad.
 
 ## Mapa
 
@@ -53,21 +53,34 @@ cálculo del IGV y que la devolución no supere lo vendido.
 | `repuestos-media` | lectura pública | fotos (webp/jpeg/png, máx. 2 MB) |
 | `sunat-comprobantes` | privado, URL firmada | XML, CDR y PDF |
 
-## Decisiones que necesitan tu aprobación
+## Decisiones aprobadas
 
-| # | Propuesta | Si es distinto |
-|---|---|---|
-| 1 | Una sola caja abierta a la vez | una caja por vendedor o por mostrador |
-| 2 | Cantidades con 3 decimales (aceite por litro, manguera por metro) | solo enteros |
-| 3 | No se puede vender sin stock registrado; exige un conteo inicial | permitir negativo con alerta |
-| 4 | Precios de venta con IGV incluido; costos de compra sin IGV | precios sin IGV |
-| 5 | Costo por promedio ponderado | último costo |
-| 6 | Compras en soles o dólares con tipo de cambio | solo soles |
-| 7 | Boletas enviadas una por una a SUNAT | resumen diario |
-| 8 | Un rol por usuario | permisos combinables |
+| # | Decisión |
+|---|---|
+| 1 | Una sola caja abierta a la vez |
+| 2 | Cantidades con 3 decimales (aceite por litro, manguera por metro) |
+| 3 | No se vende sin stock registrado; el admin tiene un ingreso rápido con motivo (abajo) |
+| 4 | Precios de venta con IGV incluido; costos de compra sin IGV |
+| 5 | Costo por promedio ponderado |
+| 6 | Compras en soles o dólares con tipo de cambio |
+| 7 | Boletas enviadas una por una a SUNAT |
+| 8 | Un rol por usuario |
 
-Dos datos del negocio que no puedo suponer:
+## Ingreso rápido (decisión 3)
 
-- **Régimen tributario.** En el Nuevo RUS no se emiten facturas y el IGV no se desglosa;
-  el esquema asume un régimen con IGV (RER, MYPE o General).
-- **Stock inicial.** ¿Existe un Excel o sistema anterior desde el que importar el catálogo?
+Para mercadería que acaba de llegar y aún no está cargada, sin salir de la venta:
+
+1. Solo el admin, con cantidad y motivo. Es un movimiento `ingreso_rapido` y el stock sube al instante.
+2. Queda en la lista de ingresos por regularizar.
+3. Al registrar la factura de compra, en la misma transacción entra la `compra` y una
+   `regularizacion` descuenta el ingreso provisional. Así no se cuenta dos veces.
+
+La base exige que la regularización anule un ingreso rápido completo del mismo repuesto, una sola
+vez. Si la factura trae menos de lo ya vendido, primero se corrige con un `ajuste` con motivo.
+El rol y la pantalla se implementan en la aplicación.
+
+## Pendiente de confirmar
+
+- **Régimen tributario.** El esquema asume un régimen con IGV (RER, MYPE Tributario o General).
+  En el Nuevo RUS no se emiten facturas.
+- **Stock inicial.** ¿Excel, cuaderno o sistema previo, o conteo físico desde cero?
