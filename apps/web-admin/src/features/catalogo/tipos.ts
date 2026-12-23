@@ -52,6 +52,41 @@ export interface Opciones {
   categorias: string[]
 }
 
+export interface Vehiculo {
+  id: number
+  marca: string
+  modelo: string
+  /** Vacío: sirve para cualquiera. */
+  motor: string
+  anio_desde: number
+  /** null: sigue vigente. */
+  anio_hasta: number | null
+}
+
+/** Un vehículo de un repuesto. */
+export interface Compatibilidad extends Omit<Vehiculo, 'id'> {
+  vehiculo_id: number
+  nota: string | null
+}
+
+/** Lo que se envía: la API valida los años. */
+export interface DatosCompatibilidad {
+  marca: string
+  modelo: string
+  motor: string | null
+  anio_desde: string
+  anio_hasta: string | null
+  nota: string | null
+}
+
+/** Con los nombres que espera la API. Vacío: sin filtrar por eso. */
+export interface FiltroAuto {
+  auto_marca: string
+  auto_modelo: string
+  anio: string
+  auto_motor: string
+}
+
 /** Solo para pintar la interfaz: el permiso real lo exige la API. */
 export const puedeEditar = (rol: Rol) => rol === 'admin' || rol === 'almacenero'
 export const fijaPrecio = (rol: Rol) => rol === 'admin'

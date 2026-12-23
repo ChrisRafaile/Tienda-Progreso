@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
 import { pedirRepuesto } from '@/features/catalogo/api'
 import { Buscador } from '@/features/catalogo/Buscador'
+import { Compatibilidad } from '@/features/catalogo/compatibilidad/Compatibilidad'
 import { Equivalencias } from '@/features/catalogo/equivalencias/Equivalencias'
 import { DeBaja, Precio } from '@/features/catalogo/Etiquetas'
 import { cantidad, dinero } from '@/features/catalogo/formato'
@@ -12,6 +13,7 @@ import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/c
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { buttonVariants } from '@/shared/ui/button'
 import { EstadoError } from '@/shared/ui/estado-error'
+import { Seccion } from '@/shared/ui/seccion'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useConsulta } from '@/shared/useConsulta'
 
@@ -50,12 +52,7 @@ function Datos({ repuesto: r }: { repuesto: Repuesto }) {
 
 function Codigos({ codigos }: { codigos: Repuesto['codigos'] }) {
   return (
-    <section aria-labelledby="titulo-codigos" className="overflow-hidden rounded-lg border bg-surface">
-      <div className="border-b bg-canvas/50 px-4 py-2.5">
-        <h2 id="titulo-codigos" className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Códigos
-        </h2>
-      </div>
+    <Seccion titulo="Códigos">
       {codigos.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">Sin códigos registrados.</p>
       ) : (
@@ -68,7 +65,7 @@ function Codigos({ codigos }: { codigos: Repuesto['codigos'] }) {
           ))}
         </ul>
       )}
-    </section>
+    </Seccion>
   )
 }
 
@@ -88,6 +85,7 @@ function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
       <Datos repuesto={repuesto} />
       <Codigos codigos={repuesto.codigos} />
       <Equivalencias key={repuesto.id} repuesto={repuesto} editor={editor} />
+      <Compatibilidad key={`autos-${repuesto.id}`} repuestoId={repuesto.id} editor={editor} />
       {repuesto.descripcion && (
         <section aria-label="Descripción" className="rounded-lg border bg-surface p-4 text-sm whitespace-pre-line text-foreground">
           {repuesto.descripcion}

@@ -1,43 +1,47 @@
-import { Package, PackagePlus } from 'lucide-react'
-import { useCallback, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Car, Package, PackagePlus } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
 import { listarRepuestos } from '@/features/catalogo/api'
 import { Buscador } from '@/features/catalogo/Buscador'
 import { moverEntreResultados, useAbrirBusqueda } from '@/features/catalogo/navegacion'
 import { Paginacion } from '@/features/catalogo/Paginacion'
 import { TablaCargando, TablaRepuestos } from '@/features/catalogo/TablaRepuestos'
-import { type PaginaRepuestos, puedeEditar } from '@/features/catalogo/tipos'
+import { type FiltroAuto, type PaginaRepuestos, puedeEditar } from '@/features/catalogo/tipos'
+import { useFiltros } from '@/features/catalogo/useFiltros'
+import { describirAuto, hayAuto, SIN_AUTO } from '@/features/catalogo/vehiculo/filtroAuto'
+import { FiltroVehiculo } from '@/features/catalogo/vehiculo/FiltroVehiculo'
 import { mensajeDe } from '@/shared/api'
 import { cn } from '@/shared/cn'
 import { Button, buttonVariants } from '@/shared/ui/button'
 import { EstadoError } from '@/shared/ui/estado-error'
 import { useConsulta } from '@/shared/useConsulta'
 
-/** La búsqueda, la página y el filtro viven en la dirección: volver atrás los conserva. */
-function useFiltros() {
-  const [parametros, setParametros] = useSearchParams()
-  const q = parametros.get('q') ?? ''
-  const pagina = Number(parametros.get('pagina')) || 1
-  const inactivos = parametros.has('inactivos')
-
-  function filtrar(cambios: { q?: string; pagina?: number; inactivos?: boolean }) {
-    const nuevo = { q, inactivos, pagina: 1, ...cambios }
-    setParametros(
-      { ...(nuevo.q && { q: nuevo.q }), ...(nuevo.pagina > 1 && { pagina: String(nuevo.pagina) }), ...(nuevo.inactivos && { inactivos: '1' }) },
-      { replace: true },
-    )
-  }
-
-  return { q, pagina, inactivos, filtrar }
+interface PropsVacio {
+  q: string
+  auto: FiltroAuto
+  editor: boolean
+  limpiar: () => void
+  quitarAuto: () => void
 }
 
-function Vacio({ q, limpiar, editor }: { q: string; limpiar: () => void; editor: boolean }) {
+function mensajeVacio(q: string, auto: FiltroAuto) {
+  const vehiculo = describirAuto(auto)
+  if (q) return `Nada coincide con «${q}»${vehiculo && ` para ${vehiculo}`}.`
+  return vehiculo ? `Ningún repuesto registrado para ${vehiculo}.` : 'El catálogo está vacío.'
+}
+
+function Vacio({ q, auto, editor, limpiar, quitarAuto }: PropsVacio) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-lg border bg-surface p-6">
       <Package aria-hidden className="size-6 text-muted-foreground" />
-      <p className="text-sm font-medium text-foreground">{q ? `Nada coincide con «${q}».` : 'El catálogo está vacío.'}</p>
-      {!q && editor && <p className="text-sm text-muted-foreground">Crea el primero con «Nuevo repuesto».</p>}
+      <p className="text-sm font-medium text-foreground">{mensajeVacio(q, auto)}</p>
+      {!q && !hayAuto(auto) && editor && <p className="text-sm text-muted-foreground">Crea el primero con «Nuevo repuesto».</p>}
+      {hayAuto(auto) && (
+        <Button variant="outline" onClick={quitarAuto}>
+          Quitar vehículo
+        </Button>
+      )}
       {q && (
         <Button variant="outline" onClick={limpiar}>
           Limpiar búsqueda
@@ -47,9 +51,23 @@ function Vacio({ q, limpiar, editor }: { q: string; limpiar: () => void; editor:
   )
 }
 
+/** El panel del vehículo sigue abierto mientras se elige, aunque aún no filtre nada. */
+function usePanelVehiculo(auto: FiltroAuto, quitar: () => void) {
+  const [abierto, setAbierto] = useState(() => hayAuto(auto))
+  const visible = abierto || hayAuto(auto)
+
+  function cerrar() {
+    setAbierto(false)
+    if (hayAuto(auto)) quitar()
+  }
+
+  return { visible, cerrar, alternar: () => (visible ? cerrar() : setAbierto(true)) }
+}
+
 export function PantallaCatalogo({ rol }: { rol: Rol }) {
-  const { q, pagina, inactivos, filtrar } = useFiltros()
-  const consultar = useCallback(() => listarRepuestos({ q, pagina, inactivos }), [q, pagina, inactivos])
+  const { q, pagina, inactivos, auto, filtrar } = useFiltros()
+  const consultar = useCallback(() => listarRepuestos({ q, pagina, inactivos, auto }), [q, pagina, inactivos, auto])
+  const panel = usePanelVehiculo(auto, () => filtrar({ auto: SIN_AUTO }))
   const consulta = useConsulta<PaginaRepuestos>(consultar)
   const abrir = useAbrirBusqueda()
   const inicio = useRef<HTMLDivElement>(null)
@@ -86,24 +104,24 @@ export function PantallaCatalogo({ rol }: { rol: Rol }) {
           />
           Incluir dados de baja
         </label>
+        <Button variant="outline" aria-expanded={panel.visible} onClick={panel.alternar} className="shrink-0">
+          <Car aria-hidden className="size-4" />
+          Por vehículo
+        </Button>
       </div>
+      {panel.visible && <FiltroVehiculo auto={auto} onCambio={(cambios) => filtrar({ auto: cambios })} />}
 
-      <Resultados {...consulta} q={q} editor={editor} limpiar={() => filtrar({ q: '' })} irA={irA} />
+      <Resultados {...consulta} q={q} auto={auto} editor={editor} limpiar={() => filtrar({ q: '' })} quitarAuto={panel.cerrar} irA={irA} />
     </div>
   )
 }
 
-type PropsResultados = ReturnType<typeof useConsulta<PaginaRepuestos>> & {
-  q: string
-  editor: boolean
-  limpiar: () => void
-  irA: (pagina: number) => void
-}
+type PropsResultados = ReturnType<typeof useConsulta<PaginaRepuestos>> & PropsVacio & { irA: (pagina: number) => void }
 
-function Resultados({ datos, error, cargando, recargar, q, editor, limpiar, irA }: PropsResultados) {
+function Resultados({ datos, error, cargando, recargar, irA, ...vacio }: PropsResultados) {
   if (error) return <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} />
   if (!datos || (cargando && datos.repuestos.length === 0)) return <TablaCargando />
-  if (datos.repuestos.length === 0) return <Vacio q={q} limpiar={limpiar} editor={editor} />
+  if (datos.repuestos.length === 0) return <Vacio {...vacio} />
 
   // Mientras llega la búsqueda nueva, la anterior queda atenuada.
   return (
