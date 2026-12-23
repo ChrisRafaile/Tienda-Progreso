@@ -1,48 +1,28 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useSearchParams } from 'react-router'
+import { useMemo } from 'react'
 import type { FiltroAuto } from '@/features/catalogo/tipos'
 import { leerAuto, puestos } from '@/features/catalogo/vehiculo/filtroAuto'
+import { escribirBase, type FiltrosBase, leerBase, useFiltrosUrl } from '@/shared/useFiltrosUrl'
 
-interface Cambios {
-  q?: string
-  pagina?: number
-  inactivos?: boolean
+interface Cambios extends Partial<FiltrosBase> {
   /** Solo lo que cambia del vehículo. */
   auto?: Partial<FiltroAuto>
 }
 
-function leerFiltros(parametros: URLSearchParams) {
-  return {
-    q: parametros.get('q') ?? '',
-    pagina: Number(parametros.get('pagina')) || 1,
-    inactivos: parametros.has('inactivos'),
-    auto: leerAuto(parametros),
+const leer = (parametros: URLSearchParams) => ({ ...leerBase(parametros), ...leerAuto(parametros) })
+
+function escribir(filtros: ReturnType<typeof leer>) {
+  const parametros = escribirBase(filtros)
+  const { auto_marca, auto_modelo, anio, auto_motor } = filtros
+  for (const [campo, valor] of Object.entries(puestos({ auto_marca, auto_modelo, anio, auto_motor }))) {
+    parametros.set(campo, valor)
   }
+
+  return parametros
 }
 
-/** La búsqueda, la página y los filtros viven en la dirección: volver atrás los conserva. */
 export function useFiltros() {
-  const [parametros, setParametros] = useSearchParams()
-  const filtros = useMemo(() => leerFiltros(parametros), [parametros])
-  // Lo último aplicado, aunque la pantalla aún no se haya redibujado: los campos con
-  // espera pueden vencer casi a la vez y el segundo no debe pisar al primero.
-  const ultimos = useRef(parametros)
+  const { q, pagina, inactivos, auto_marca, auto_modelo, anio, auto_motor, filtrar } = useFiltrosUrl(leer, escribir)
+  const auto = useMemo(() => ({ auto_marca, auto_modelo, anio, auto_motor }), [auto_marca, auto_modelo, anio, auto_motor])
 
-  useEffect(() => {
-    ultimos.current = parametros
-  }, [parametros])
-
-  function filtrar(cambios: Cambios) {
-    const antes = leerFiltros(ultimos.current)
-    const nuevo = { ...antes, pagina: 1, ...cambios, auto: { ...antes.auto, ...cambios.auto } }
-    ultimos.current = new URLSearchParams({
-      ...(nuevo.q && { q: nuevo.q }),
-      ...(nuevo.pagina > 1 && { pagina: String(nuevo.pagina) }),
-      ...(nuevo.inactivos && { inactivos: '1' }),
-      ...puestos(nuevo.auto),
-    })
-    setParametros(ultimos.current, { replace: true })
-  }
-
-  return { ...filtros, filtrar }
+  return { q, pagina, inactivos, auto, filtrar: ({ auto, ...resto }: Cambios) => filtrar({ ...resto, ...auto }) }
 }

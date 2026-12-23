@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useRef } from 'react'
+import { useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { listarRepuestos } from '@/features/catalogo/api'
 import { leerAuto, puestos } from '@/features/catalogo/vehiculo/filtroAuto'
@@ -24,17 +24,4 @@ export function useAbrirBusqueda() {
     const lista = new URLSearchParams({ ...(q && { q }), ...(inactivos && { inactivos: '1' }), ...puestos(auto) })
     void navegar({ pathname: '/catalogo', search: lista.toString() })
   }
-}
-
-/** Flechas arriba y abajo entre el buscador y los resultados (`data-parada`). */
-export function moverEntreResultados(evento: KeyboardEvent<HTMLElement>) {
-  const paso = { ArrowDown: 1, ArrowUp: -1 }[evento.key]
-  if (!paso) return
-
-  const paradas = [...evento.currentTarget.querySelectorAll<HTMLElement>('[data-parada]')]
-  const actual = paradas.indexOf(evento.target as HTMLElement)
-  if (actual < 0) return
-
-  evento.preventDefault()
-  paradas[Math.max(0, Math.min(actual + paso, paradas.length - 1))]?.focus()
 }

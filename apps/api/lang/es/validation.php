@@ -6,6 +6,7 @@ return [
     'between' => ['numeric' => 'El campo :attribute debe estar entre :min y :max.'],
     'boolean' => 'El campo :attribute debe ser sí o no.',
     'decimal' => 'El campo :attribute tiene demasiados decimales.',
+    'email' => 'El campo :attribute no es un correo válido.',
     'enum' => 'El valor de :attribute no es válido.',
     'exists' => 'El valor de :attribute no existe.',
     'integer' => 'El campo :attribute debe ser un número entero.',
@@ -37,6 +38,9 @@ return [
         'repuesto_id' => [
             'not_in' => 'Un repuesto no puede ser equivalente de sí mismo.',
         ],
+        'telefono' => [
+            'regex' => 'El teléfono lleva números, espacios, +, guiones o paréntesis.',
+        ],
         'sku' => [
             'regex' => 'El SKU lleva letras, números, puntos, guiones o barras, sin espacios.',
         ],
@@ -55,8 +59,14 @@ return [
         'auto_marca' => 'marca del auto',
         'codigos.*.codigo' => 'código',
         'codigos.*.tipo' => 'tipo de código',
+        'dias_credito' => 'días de crédito',
+        'dias_entrega' => 'días de entrega',
+        'direccion' => 'dirección',
         'password' => 'contraseña',
         'precio_venta' => 'precio de venta',
+        'razon_social' => 'razón social',
+        'ruc' => 'RUC',
+        'telefono' => 'teléfono',
         'repuesto_id' => 'repuesto',
         'sku' => 'SKU',
         'stock_minimo' => 'stock mínimo',

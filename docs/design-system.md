@@ -58,7 +58,9 @@ flecha y Enter o con un clic.
 
 shadcn/ui copiado en `src/shared/ui/` y vestido con los tokens: sin clases `dark:` (el tema lo
 resuelven los tokens), controles de 44 px y el foco visible global. `campo`, `avisos` y
-`estado-error` son propios. Un solo botón primario por
+`estado-error` son propios, igual que `buscador`, `tabla`, `paginacion`, `estado-vacio` y
+`filtro-bajas`, que comparten catálogo y proveedores. Lo dado de baja se marca con la etiqueta
+«De baja», sin atenuar la fila: la opacidad baja el contraste de AA. Un solo botón primario por
 vista. Sin modales si cabe en la misma pantalla. Iconos Lucide, un solo grosor.
 
 ## Evitar

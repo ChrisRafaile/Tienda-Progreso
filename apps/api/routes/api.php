@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\EquivalenciaController;
+use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
@@ -35,6 +36,12 @@ Route::middleware('auth:sanctum')->group(function () {
             ->whereNumber(['repuesto', 'otro']);
         Route::post('/repuestos', [RepuestoController::class, 'store']);
         Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
+
+        // Compras: proveedores.
+        Route::get('/proveedores', [ProveedorController::class, 'index']);
+        Route::get('/proveedores/{proveedor}', [ProveedorController::class, 'show'])->whereNumber('proveedor');
+        Route::post('/proveedores', [ProveedorController::class, 'store']);
+        Route::patch('/proveedores/{proveedor}', [ProveedorController::class, 'update'])->whereNumber('proveedor');
     });
 
     Route::middleware('rol:admin')->group(function () {

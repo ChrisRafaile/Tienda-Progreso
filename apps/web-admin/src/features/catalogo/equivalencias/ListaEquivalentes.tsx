@@ -1,7 +1,8 @@
 import { X } from 'lucide-react'
 import { Link } from 'react-router'
 import { Disponibilidad } from '@/features/catalogo/equivalencias/Disponibilidad'
-import { DeBaja, Precio } from '@/features/catalogo/Etiquetas'
+import { Precio } from '@/features/catalogo/Etiquetas'
+import { DeBaja } from '@/shared/ui/de-baja'
 import type { Repuesto } from '@/features/catalogo/tipos'
 import { Button } from '@/shared/ui/button'
 

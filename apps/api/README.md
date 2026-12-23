@@ -18,6 +18,8 @@ decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 | `GET /api/repuestos?auto_marca=&auto_modelo=&anio=&auto_motor=` | con token | los que le sirven a un auto (se combina con `q`) |
 | `GET /api/vehiculos` · `GET /api/repuestos/{id}/compatibilidades` | con token | autos con repuestos · autos de un repuesto |
 | `POST /api/repuestos/{id}/compatibilidades` · `DELETE …/{vehiculo}` | admin, almacenero | agregar · quitar |
+| `GET /api/proveedores?q=&pagina=&inactivos=` · `GET /api/proveedores/{id}` | admin, almacenero | buscar por RUC o nombre · ficha |
+| `POST /api/proveedores` · `PATCH /api/proveedores/{id}` | admin, almacenero | alta · edición y baja |
 | `GET /api/repuestos/{id}/equivalencias` | con token | sustitutos directos, primero los que tienen stock |
 | `POST /api/repuestos/{id}/equivalencias` · `DELETE …/{otro}` | admin, almacenero | enlazar · quitar |
 

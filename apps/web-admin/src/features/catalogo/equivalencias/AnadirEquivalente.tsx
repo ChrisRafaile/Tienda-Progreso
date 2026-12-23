@@ -1,9 +1,9 @@
 import { Link2 } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { listarRepuestos } from '@/features/catalogo/api'
-import { Buscador } from '@/features/catalogo/Buscador'
+import { Buscador } from '@/shared/ui/buscador'
 import { Disponibilidad } from '@/features/catalogo/equivalencias/Disponibilidad'
-import { moverEntreResultados } from '@/features/catalogo/navegacion'
+import { moverEntreResultados } from '@/shared/moverEntreResultados'
 import type { Repuesto } from '@/features/catalogo/tipos'
 import { mensajeDe } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
@@ -34,7 +34,7 @@ export function AnadirEquivalente(props: Props) {
 
   return (
     <div ref={contenedor} onKeyDown={moverEntreResultados} className="flex flex-col gap-2 border-t pt-3">
-      <Buscador inicial="" etiqueta="Buscar sustituto para enlazar" region="Buscar sustituto" autoFocus onCambio={setQ} onEnviar={(texto) => setQ(texto.trim())} />
+      <Buscador inicial="" etiqueta="Buscar sustituto para enlazar" pista="Nombre, SKU o código" region="Buscar sustituto" autoFocus onCambio={setQ} onEnviar={(texto) => setQ(texto.trim())} />
       <Candidatos {...props} q={q} enlazar={elegir} />
     </div>
   )
