@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react'
-import { Boton } from '@/shared/ui/boton'
+import { Button } from '@/shared/ui/button'
 
 export function EstadoError({ mensaje, reintentar }: { mensaje: string; reintentar: () => void }) {
   return (
@@ -8,7 +8,9 @@ export function EstadoError({ mensaje, reintentar }: { mensaje: string; reintent
         <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
         {mensaje}
       </p>
-      <Boton onClick={reintentar}>Reintentar</Boton>
+      <Button variant="outline" onClick={reintentar}>
+        Reintentar
+      </Button>
     </div>
   )
 }

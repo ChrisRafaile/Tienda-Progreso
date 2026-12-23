@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from 'react'
-import { cn } from '@/shared/cn'
-
-const CONTROL = 'min-h-11 w-full rounded-md border border-input bg-surface px-3 text-base aria-invalid:border-destructive'
+import { Input } from '@/shared/ui/input'
+import { Label } from '@/shared/ui/label'
+import { NativeSelect } from '@/shared/ui/native-select'
 
 interface Comun {
   etiqueta: string
@@ -12,9 +12,7 @@ interface Comun {
 function Envoltura({ id, etiqueta, error, children }: Comun & { id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {etiqueta}
-      </label>
+      <Label htmlFor={id}>{etiqueta}</Label>
       {children}
       {error && (
         <p id={`${id}-error`} className="text-sm text-destructive">
@@ -31,20 +29,20 @@ const enlaces = (id: string, error?: string) => ({
   'aria-describedby': error ? `${id}-error` : undefined,
 })
 
-export function Campo({ etiqueta, error, className, ...props }: Comun & ComponentProps<'input'>) {
+export function Campo({ etiqueta, error, ...props }: Comun & ComponentProps<'input'>) {
   const id = useId()
   return (
     <Envoltura id={id} etiqueta={etiqueta} error={error}>
-      <input {...props} {...enlaces(id, error)} className={cn(CONTROL, className)} />
+      <Input {...props} {...enlaces(id, error)} />
     </Envoltura>
   )
 }
 
-export function Selector({ etiqueta, error, className, ...props }: Comun & ComponentProps<'select'>) {
+export function Selector({ etiqueta, error, ...props }: Comun & ComponentProps<'select'>) {
   const id = useId()
   return (
     <Envoltura id={id} etiqueta={etiqueta} error={error}>
-      <select {...props} {...enlaces(id, error)} className={cn(CONTROL, className)} />
+      <NativeSelect {...props} {...enlaces(id, error)} />
     </Envoltura>
   )
 }

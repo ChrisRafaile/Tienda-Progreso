@@ -2,7 +2,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { useSesion } from '@/features/acceso/sesion'
 import { mensajeDe } from '@/shared/api'
-import { Boton } from '@/shared/ui/boton'
+import { Button } from '@/shared/ui/button'
 import { Campo } from '@/shared/ui/campo'
 
 function useIngreso() {
@@ -57,9 +57,9 @@ export function PantallaIngreso({ aviso }: { aviso?: string | undefined }) {
             {error}
           </p>
         )}
-        <Boton type="submit" variante="primario" disabled={enviando}>
+        <Button type="submit"  disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}
-        </Boton>
+        </Button>
       </form>
     </main>
   )

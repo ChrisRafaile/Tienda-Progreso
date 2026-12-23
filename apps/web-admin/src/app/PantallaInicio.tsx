@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
+import { buttonVariants } from '@/shared/ui/button'
 
 export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   return (
@@ -9,7 +10,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
         Ingresaste como {ROLES[usuario.rol].toLowerCase()}. Ventas, catálogo e inventario todavía no están disponibles.
       </p>
       {usuario.rol === 'admin' && (
-        <Link to="/usuarios" className="inline-flex min-h-11 items-center rounded-md border border-input bg-surface px-4 text-sm hover:bg-elevated">
+        <Link to="/usuarios" className={buttonVariants({ variant: 'outline' })}>
           Gestionar usuarios
         </Link>
       )}

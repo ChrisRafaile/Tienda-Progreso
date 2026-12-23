@@ -5,7 +5,7 @@ import { SelectorTema } from '@/app/SelectorTema'
 import { PantallaIngreso } from '@/features/acceso/PantallaIngreso'
 import { useSesion } from '@/features/acceso/sesion'
 import { PantallaUsuarios } from '@/features/acceso/usuarios/PantallaUsuarios'
-import { Esqueleto } from '@/shared/ui/esqueleto'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { EstadoError } from '@/shared/ui/estado-error'
 
 /** Lo que se ve mientras no hay sesión, con el selector de tema a mano. */
@@ -24,12 +24,12 @@ function Cargando() {
   return (
     <div aria-busy="true" aria-label="Cargando tu sesión" className="flex min-h-dvh flex-col">
       <div className="flex items-center justify-between border-b bg-surface px-4 py-5">
-        <Esqueleto className="w-24" />
-        <Esqueleto className="w-40" />
+        <Skeleton className="w-24" />
+        <Skeleton className="w-40" />
       </div>
       <div className="flex flex-col gap-3 px-4 py-6 sm:pl-20 lg:pl-56">
-        <Esqueleto className="h-6 w-48" />
-        <Esqueleto className="w-full max-w-md" />
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="w-full max-w-md" />
       </div>
     </div>
   )

@@ -5,7 +5,7 @@ import { SelectorTema } from '@/app/SelectorTema'
 import { useSesion } from '@/features/acceso/sesion'
 import { ROLES, type Rol, type Usuario } from '@/features/acceso/tipos'
 import { cn } from '@/shared/cn'
-import { Boton } from '@/shared/ui/boton'
+import { Button } from '@/shared/ui/button'
 
 /** Solo las secciones ya construidas. El permiso real lo exige la API. */
 const SECCIONES: { ruta: string; etiqueta: string; Icono: typeof House; roles?: Rol[] }[] = [
@@ -55,10 +55,10 @@ export function Armazon({ usuario, children }: { usuario: Usuario; children: Rea
           {usuario.nombre} <span className="text-muted-foreground">· {ROLES[usuario.rol]}</span>
         </p>
         <SelectorTema />
-        <Boton onClick={() => void alSalir()}>
+        <Button variant="outline" onClick={() => void alSalir()}>
           <LogOut aria-hidden className="size-4" />
           Salir
-        </Boton>
+        </Button>
       </header>
       <div className="flex flex-1">
         <Navegacion rol={usuario.rol} />

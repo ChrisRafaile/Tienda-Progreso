@@ -6,7 +6,7 @@ import { FormularioUsuario } from '@/features/acceso/usuarios/FormularioUsuario'
 import { TablaCargando, TablaUsuarios } from '@/features/acceso/usuarios/TablaUsuarios'
 import { useUsuarios } from '@/features/acceso/usuarios/useUsuarios'
 import { useAvisar } from '@/shared/ui/avisos'
-import { Boton } from '@/shared/ui/boton'
+import { Button } from '@/shared/ui/button'
 import { EstadoError } from '@/shared/ui/estado-error'
 
 export function PantallaUsuarios() {
@@ -38,10 +38,10 @@ export function PantallaUsuarios() {
           Usuarios
         </h1>
         {!edicion && (
-          <Boton variante="primario" onClick={() => setEdicion('nuevo')}>
+          <Button onClick={() => setEdicion('nuevo')}>
             <UserPlus aria-hidden className="size-4" />
             Nuevo usuario
-          </Boton>
+          </Button>
         )}
       </div>
       {edicion && (

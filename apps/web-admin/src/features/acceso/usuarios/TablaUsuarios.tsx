@@ -1,7 +1,7 @@
 import { CircleCheck, CircleSlash, Pencil } from 'lucide-react'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
-import { Boton } from '@/shared/ui/boton'
-import { Esqueleto } from '@/shared/ui/esqueleto'
+import { Button } from '@/shared/ui/button'
+import { Skeleton } from '@/shared/ui/skeleton'
 
 /** En móvil cada fila pasa a tarjeta; la cabecera queda solo para lectores de pantalla. */
 const TABLA = 'w-full text-left text-sm max-sm:block'
@@ -36,7 +36,7 @@ export function TablaCargando() {
           <tr key={fila} className={FILA}>
             {['w-32', 'w-20', 'w-24', 'w-16', 'w-11'].map((ancho, i) => (
               <td key={i} className={CELDA}>
-                <Esqueleto className={ancho} />
+                <Skeleton className={ancho} />
               </td>
             ))}
           </tr>
@@ -63,10 +63,10 @@ export function TablaUsuarios({ usuarios, onEditar }: { usuarios: Usuario[]; onE
               </span>
             </td>
             <td className={`${CELDA} text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-4`}>
-              <Boton variante="texto" className="lg:min-h-8" aria-label={`Editar ${u.nombre}`} onClick={() => onEditar(u)}>
+              <Button variant="ghost" className="lg:min-h-8" aria-label={`Editar ${u.nombre}`} onClick={() => onEditar(u)}>
                 <Pencil aria-hidden className="size-4" />
                 <span className="max-sm:hidden">Editar</span>
-              </Boton>
+              </Button>
             </td>
           </tr>
         )

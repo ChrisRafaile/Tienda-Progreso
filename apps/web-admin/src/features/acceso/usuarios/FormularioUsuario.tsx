@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { type DatosUsuario, type Rol, ROLES, type Usuario } from '@/features/acceso/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
-import { Boton } from '@/shared/ui/boton'
+import { Button } from '@/shared/ui/button'
 import { Campo, Selector } from '@/shared/ui/campo'
 
 /** Al crear va todo; al editar, solo lo que cambió. */
@@ -86,10 +86,12 @@ export function FormularioUsuario(props: Props) {
         </p>
       )}
       <div className="flex flex-wrap gap-2 md:col-span-2">
-        <Boton type="submit" variante="primario" disabled={enviando}>
+        <Button type="submit"  disabled={enviando}>
           {enviando ? 'Guardando…' : usuario ? 'Guardar cambios' : 'Crear usuario'}
-        </Boton>
-        <Boton onClick={onCancelar}>Cancelar</Boton>
+        </Button>
+        <Button variant="outline" onClick={onCancelar}>
+          Cancelar
+        </Button>
       </div>
     </form>
   )
