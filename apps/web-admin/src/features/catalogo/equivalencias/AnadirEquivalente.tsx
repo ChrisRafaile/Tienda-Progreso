@@ -53,18 +53,21 @@ function Candidatos({ q, repuestoId, enlazados, ocupado, enlazar }: Props & { q:
 
   return (
     <>
-      <ul className="text-sm">
+      <ul className="divide-y rounded-md border text-sm">
         {candidatos.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t py-2 first:border-t-0">
+          <li
+            key={r.id}
+            className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2.5 transition-colors duration-150 hover:bg-elevated motion-reduce:transition-none"
+          >
             <div className="min-w-48 flex-1">
-              <p className="font-semibold">{r.nombre}</p>
-              <p className="text-muted-foreground">
+              <p className="font-semibold text-foreground">{r.nombre}</p>
+              <p className="text-xs text-muted-foreground">
                 {r.marca} · <span className="dato">{r.sku}</span>
               </p>
             </div>
             <Disponibilidad stock={r.stock_actual} />
             {enlazados.includes(r.id) ? (
-              <span className="text-muted-foreground">Ya enlazado</span>
+              <span className="text-xs font-medium text-muted-foreground">Ya enlazado</span>
             ) : (
               <Button variant="outline" data-parada disabled={ocupado} aria-label={`Enlazar ${r.nombre}`} onClick={() => enlazar(r)}>
                 <Link2 aria-hidden className="size-4" />

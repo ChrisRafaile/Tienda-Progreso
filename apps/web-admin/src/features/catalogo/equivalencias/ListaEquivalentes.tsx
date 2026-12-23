@@ -16,17 +16,23 @@ export function ListaEquivalentes({ equivalentes, quitar, ocupado }: Props) {
   if (equivalentes.length === 0) return <p className="text-sm text-muted-foreground">Sin equivalencias registradas.</p>
 
   return (
-    <ul className="text-sm">
+    <ul className="-mx-4 -my-1 divide-y text-sm">
       {equivalentes.map((r) => (
-        <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t py-2 first:border-t-0">
+        <li
+          key={r.id}
+          className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 transition-colors duration-150 hover:bg-elevated motion-reduce:transition-none"
+        >
           <div className="min-w-48 flex-1">
             <span className="flex flex-wrap items-center gap-2">
-              <Link to={`/catalogo/${r.id}`} className="font-semibold underline underline-offset-4">
+              <Link
+                to={`/catalogo/${r.id}`}
+                className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline"
+              >
                 {r.nombre}
               </Link>
               {!r.activo && <DeBaja />}
             </span>
-            <p className="text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {r.marca} · <span className="dato">{r.sku}</span> · Anaquel <span className="dato">{r.ubicacion ?? '—'}</span>
             </p>
           </div>

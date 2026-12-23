@@ -32,36 +32,51 @@ export function PantallaIngreso({ aviso }: { aviso?: string | undefined }) {
   const Ojo = visible ? EyeOff : Eye
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-10">
-      <div>
-        <h1 className="text-xl font-semibold">Progreso</h1>
-        <p className="text-muted-foreground">Ingresa para continuar.</p>
+    <main className="w-full max-w-sm rounded-lg border bg-surface p-6">
+      <div className="mb-6 flex flex-col gap-1 border-b pb-4">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Progreso</h1>
+        <p className="text-sm text-muted-foreground">Ingresa para continuar.</p>
       </div>
       {aviso && (
-        <p role="status" className="rounded-lg border bg-warning-soft p-3 text-sm text-warning">
+        <p role="status" className="mb-4 rounded-md border border-current/20 bg-warning-soft p-3 text-sm text-warning">
           {aviso}
         </p>
       )}
       <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-4">
-        <Campo etiqueta="Usuario" name="usuario" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus />
+        <Campo
+          etiqueta="Usuario"
+          name="usuario"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          autoFocus
+        />
         <div className="relative">
-          <Campo etiqueta="Contraseña" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required className="pr-12" />
+          <Campo
+            etiqueta="Contraseña"
+            name="password"
+            type={visible ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+            className="pr-12"
+          />
           <button
             type="button"
             aria-label="Mostrar contraseña"
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
-            className="absolute right-0 bottom-0 grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground"
+            className="absolute right-0 bottom-0 grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-foreground motion-reduce:transition-none"
           >
             <Ojo aria-hidden className="size-5" />
           </button>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}
-        <Button type="submit"  disabled={enviando}>
+        <Button type="submit" disabled={enviando} className="mt-1 w-full">
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </Button>
       </form>

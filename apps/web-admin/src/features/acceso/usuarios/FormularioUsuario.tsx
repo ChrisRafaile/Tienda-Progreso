@@ -57,8 +57,13 @@ export function FormularioUsuario(props: Props) {
   const { enviar, enviando, campos, general } = useEnvio(props)
 
   return (
-    <form onSubmit={(e) => void enviar(e)} noValidate aria-labelledby="titulo-formulario" className="grid gap-4 rounded-lg border bg-surface p-4 md:grid-cols-2">
-      <h2 id="titulo-formulario" className="text-base font-semibold md:col-span-2">
+    <form
+      onSubmit={(e) => void enviar(e)}
+      noValidate
+      aria-labelledby="titulo-formulario"
+      className="grid gap-4 rounded-lg border bg-surface p-5 md:grid-cols-2"
+    >
+      <h2 id="titulo-formulario" className="border-b pb-3 text-base font-semibold text-foreground md:col-span-2">
         {usuario ? `Editar a ${usuario.nombre}` : 'Nuevo usuario'}
       </h2>
       <Campo etiqueta="Nombre" name="nombre" defaultValue={usuario?.nombre} error={campos.nombre} autoComplete="off" autoFocus />
@@ -73,23 +78,23 @@ export function FormularioUsuario(props: Props) {
       <Campo etiqueta={usuario ? 'Nueva contraseña (opcional)' : 'Contraseña'} name="password" type="password" error={campos.password} autoComplete="new-password" />
       {usuario && (
         <div className="md:col-span-2">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" name="activo" defaultChecked={usuario.activo} className="size-5 accent-primary" />
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" name="activo" defaultChecked={usuario.activo} className="size-4 accent-primary" />
             Puede ingresar al sistema
           </label>
           {campos.activo && <p className="text-sm text-destructive">{campos.activo}</p>}
         </div>
       )}
       {general && (
-        <p role="alert" className="text-sm text-destructive md:col-span-2">
+        <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-destructive md:col-span-2">
           {general}
         </p>
       )}
-      <div className="flex flex-wrap gap-2 md:col-span-2">
-        <Button type="submit"  disabled={enviando}>
+      <div className="flex flex-wrap gap-2 border-t pt-4 md:col-span-2">
+        <Button type="submit" disabled={enviando}>
           {enviando ? 'Guardando…' : usuario ? 'Guardar cambios' : 'Crear usuario'}
         </Button>
-        <Button variant="outline" onClick={onCancelar}>
+        <Button type="button" variant="outline" onClick={onCancelar}>
           Cancelar
         </Button>
       </div>

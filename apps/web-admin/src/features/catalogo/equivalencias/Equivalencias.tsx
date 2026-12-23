@@ -26,9 +26,9 @@ function AvisoSustitutos({ repuesto, equivalentes }: { repuesto: Repuesto; equiv
   if (hayStock(repuesto.stock_actual) || disponibles === 0) return null
 
   return (
-    <p className="flex gap-2 rounded-lg border bg-success-soft p-3 text-sm text-success">
-      <CircleCheck aria-hidden className="size-5 shrink-0" />
-      {`Este repuesto no tiene stock. Sustitutos con stock: ${disponibles}.`}
+    <p className="flex items-start gap-2 rounded-md border border-success/35 bg-success-soft p-3 text-sm font-medium text-success">
+      <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <span>{`Este repuesto no tiene stock. Sustitutos con stock: ${disponibles}.`}</span>
     </p>
   )
 }
@@ -45,26 +45,28 @@ export function Equivalencias({ repuesto, editor }: { repuesto: Repuesto; editor
   }
 
   return (
-    <section aria-labelledby="titulo-equivalencias" className="flex flex-col gap-3 rounded-lg border bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="titulo-equivalencias" ref={titulo} tabIndex={-1} className="text-base font-semibold">
+    <section aria-labelledby="titulo-equivalencias" className="overflow-hidden rounded-lg border bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-canvas/50 px-4 py-2.5">
+        <h2 id="titulo-equivalencias" ref={titulo} tabIndex={-1} className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Equivalencias
         </h2>
         {editor && datos && (
-          <Button variant="outline" onClick={() => setAnadiendo(!anadiendo)}>
-            {anadiendo ? <X aria-hidden className="size-4" /> : <Plus aria-hidden className="size-4" />}
+          <Button variant="outline" onClick={() => setAnadiendo(!anadiendo)} className="min-h-9 px-3 text-xs">
+            {anadiendo ? <X aria-hidden className="size-3.5" /> : <Plus aria-hidden className="size-3.5" />}
             {anadiendo ? 'Cerrar' : 'Añadir equivalente'}
           </Button>
         )}
       </div>
-      {error ? <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} /> : !datos && <Cargando />}
-      {datos && (
-        <>
-          <AvisoSustitutos repuesto={repuesto} equivalentes={datos.equivalentes} />
-          <ListaEquivalentes equivalentes={datos.equivalentes} quitar={editor ? quitarYSeguir : undefined} ocupado={ocupado} />
-          {anadiendo && <AnadirEquivalente repuestoId={repuesto.id} enlazados={datos.equivalentes.map((r) => r.id)} ocupado={ocupado} enlazar={enlazar} />}
-        </>
-      )}
+      <div className="flex flex-col gap-3 p-4">
+        {error ? <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} /> : !datos && <Cargando />}
+        {datos && (
+          <>
+            <AvisoSustitutos repuesto={repuesto} equivalentes={datos.equivalentes} />
+            <ListaEquivalentes equivalentes={datos.equivalentes} quitar={editor ? quitarYSeguir : undefined} ocupado={ocupado} />
+            {anadiendo && <AnadirEquivalente repuestoId={repuesto.id} enlazados={datos.equivalentes.map((r) => r.id)} ocupado={ocupado} enlazar={enlazar} />}
+          </>
+        )}
+      </div>
     </section>
   )
 }
