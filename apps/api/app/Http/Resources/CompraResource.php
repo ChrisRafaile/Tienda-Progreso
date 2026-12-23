@@ -34,6 +34,9 @@ class CompraResource extends JsonResource
             'precio_unitario' => $linea->precio_unitario ?? $linea->costo_unitario,
             'costo_unitario' => $linea->costo_unitario,
             'total' => $linea->total,
+            'costo_soles' => (string) $linea->costoSoles($this->tipo_cambio),
+            'precio_venta' => $linea->repuesto->precio_venta,
+            'alerta' => $linea->alerta($this->tipo_cambio),
         ];
     }
 }
