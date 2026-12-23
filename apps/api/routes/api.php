@@ -50,6 +50,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // Mueve stock: exige Idempotency-Key.
         Route::post('/repuestos/{repuesto}/ingresos-rapidos', [IngresoRapidoController::class, 'store'])
             ->middleware('idempotente')->whereNumber('repuesto');
+        Route::post('/ingresos-rapidos/{ingreso}/anulacion', [IngresoRapidoController::class, 'anular'])
+            ->middleware('idempotente')->whereNumber('ingreso');
 
         Route::get('/usuarios', [UsuarioController::class, 'index']);
         Route::post('/usuarios', [UsuarioController::class, 'store']);
