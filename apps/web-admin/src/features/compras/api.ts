@@ -20,3 +20,6 @@ export const listarIngresos = (pagina: number) => pedir<PaginaIngresos>(`/ingres
 
 export const registrarIngreso = (repuestoId: number, datos: { cantidad: string; motivo: string }, clave: string) =>
   pedir<{ ingreso: Ingreso; stock_actual: string }>(`/repuestos/${repuestoId}/ingresos-rapidos`, { metodo: 'POST', cuerpo: datos, clave })
+
+export const anularIngreso = (id: number, motivo: string, clave: string) =>
+  pedir<{ stock_actual: string }>(`/ingresos-rapidos/${id}/anulacion`, { metodo: 'POST', cuerpo: { motivo }, clave })
