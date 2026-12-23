@@ -17,7 +17,8 @@ class BuscarRepuestos
 
     private const SKU_NORMALIZADO = "regexp_replace(upper(sku), '[^A-Z0-9]', '', 'g')";
 
-    public function __invoke(string $texto, bool $inactivos, int $pagina): LengthAwarePaginator
+    /** `$auto` lleva lo que se sepa de auto_marca, auto_modelo, auto_motor y anio. */
+    public function __invoke(string $texto, bool $inactivos, int $pagina, array $auto = []): LengthAwarePaginator
     {
         $consulta = Repuesto::with(['marca', 'categoria', 'codigos']);
 
@@ -26,6 +27,9 @@ class BuscarRepuestos
         }
         if ($texto !== '') {
             $this->filtrar($consulta, $texto);
+        }
+        if ($auto = array_filter($auto)) {
+            $consulta->whereHas('vehiculos', fn (Builder $vehiculo) => $this->queSeaDe($vehiculo, $auto));
         }
 
         return $consulta->orderBy('nombre')->orderBy('id')->paginate(self::POR_PAGINA, ['*'], 'pagina', $pagina);
@@ -60,6 +64,24 @@ class BuscarRepuestos
 
             $consulta->where(fn (Builder $una) => $una->whereRaw(self::SIN_TILDES, [$patron])
                 ->orWhereHas('marca', fn (Builder $m) => $m->whereRaw(self::SIN_TILDES, [$patron])));
+        }
+    }
+
+    private function queSeaDe(Builder $vehiculo, array $auto): void
+    {
+        foreach (['auto_marca' => 'marca', 'auto_modelo' => 'modelo'] as $campo => $columna) {
+            if (isset($auto[$campo])) {
+                $vehiculo->whereRaw("lower(vehiculos.{$columna}) = ?", [Str::lower($auto[$campo])]);
+            }
+        }
+        if (isset($auto['anio'])) {
+            $vehiculo->where('anio_desde', '<=', $auto['anio'])
+                ->where(fn (Builder $q) => $q->whereNull('anio_hasta')->orWhere('anio_hasta', '>=', $auto['anio']));
+        }
+        if (isset($auto['auto_motor'])) {
+            // El motor es texto libre («1.3L / 1.5L»); vacío vale para cualquiera.
+            $patron = '%'.addcslashes($auto['auto_motor'], '%_\\').'%';
+            $vehiculo->where(fn (Builder $q) => $q->where('motor', '')->orWhere('motor', 'ilike', $patron));
         }
     }
 

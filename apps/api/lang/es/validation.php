@@ -3,6 +3,7 @@
 // Solo las reglas que se usan. Al añadir una regla nueva, traducirla aquí.
 return [
     'array' => 'El campo :attribute debe ser una lista.',
+    'between' => ['numeric' => 'El campo :attribute debe estar entre :min y :max.'],
     'boolean' => 'El campo :attribute debe ser sí o no.',
     'decimal' => 'El campo :attribute tiene demasiados decimales.',
     'enum' => 'El valor de :attribute no es válido.',
@@ -30,6 +31,9 @@ return [
         'usuario' => [
             'regex' => 'El usuario lleva de 3 a 30 letras, números, puntos o guiones, sin espacios.',
         ],
+        'anio_hasta' => [
+            'gte' => 'El año final no puede ser menor que el inicial.',
+        ],
         'repuesto_id' => [
             'not_in' => 'Un repuesto no puede ser equivalente de sí mismo.',
         ],
@@ -45,6 +49,10 @@ return [
     ],
 
     'attributes' => [
+        'anio' => 'año',
+        'anio_desde' => 'año inicial',
+        'anio_hasta' => 'año final',
+        'auto_marca' => 'marca del auto',
         'codigos.*.codigo' => 'código',
         'codigos.*.tipo' => 'tipo de código',
         'password' => 'contraseña',

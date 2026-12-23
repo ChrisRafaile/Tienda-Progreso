@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +47,12 @@ class Repuesto extends Model
     public function codigos(): HasMany
     {
         return $this->hasMany(RepuestoCodigo::class)->orderBy('id');
+    }
+
+    /** Autos a los que les sirve. */
+    public function vehiculos(): BelongsToMany
+    {
+        return $this->belongsToMany(Vehiculo::class, 'compatibilidades')->withPivot('nota');
     }
 
     /** Cada par se guarda una sola vez, con el id menor primero. */
