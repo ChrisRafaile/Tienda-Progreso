@@ -1,13 +1,13 @@
-import { type KeyboardEvent, useState } from 'react'
+import { useState } from 'react'
 import { aDecimal, cantidad } from '@/features/catalogo/formato'
 import type { Repuesto } from '@/features/catalogo/tipos'
 import { registrarIngreso } from '@/features/compras/api'
-import { ErrorApi, nuevaClave } from '@/shared/api'
+import { enterAlSiguiente } from '@/shared/enterAlSiguiente'
 import { useAvisar } from '@/shared/ui/avisos'
 import { Button } from '@/shared/ui/button'
 import { Campo } from '@/shared/ui/campo'
 import { Seccion } from '@/shared/ui/seccion'
-import { useEnvio } from '@/shared/useEnvio'
+import { useEnvioUnico } from '@/shared/useEnvioUnico'
 
 interface Props {
   repuesto: Repuesto
@@ -15,34 +15,13 @@ interface Props {
   onCancelar: () => void
 }
 
-/** Sin respuesta no se sabe si llegó: hay que decir que reintentar es seguro. */
-const sinConfirmar = (error: unknown) =>
-  error instanceof ErrorApi && error.estado === 0
-    ? new ErrorApi(0, `${error.message} Reintenta desde este formulario: no se duplicará.`)
-    : error
-
-/** El Enter del lector nunca confirma: pasa al campo siguiente, y el último, al botón. */
-function alSiguiente(evento: KeyboardEvent<HTMLFormElement>) {
-  if (evento.key !== 'Enter' || !(evento.target instanceof HTMLInputElement)) return
-
-  evento.preventDefault()
-  const paradas = [...evento.currentTarget.querySelectorAll<HTMLElement>('input, button[type=submit]')]
-  paradas[paradas.indexOf(evento.target) + 1]?.focus()
-}
-
 function useIngreso({ repuesto, onIngresado }: Props) {
   const avisar = useAvisar()
-  // Una clave por formulario: reintentar desde él no duplica el ingreso.
-  const [clave] = useState(nuevaClave)
 
-  return useEnvio(async (campos) => {
+  return useEnvioUnico(async (campos, clave) => {
     const datos = new FormData(campos)
     const texto = (nombre: string) => String(datos.get(nombre) ?? '').trim()
-    try {
-      await registrarIngreso(repuesto.id, { cantidad: aDecimal(texto('cantidad')), motivo: texto('motivo') }, clave)
-    } catch (error) {
-      throw sinConfirmar(error)
-    }
+    await registrarIngreso(repuesto.id, { cantidad: aDecimal(texto('cantidad')), motivo: texto('motivo') }, clave)
     avisar('exito', 'Ingresó al stock. Queda por regularizar con la factura.')
     onIngresado()
   })
@@ -61,7 +40,7 @@ export function FormularioIngreso(props: Props) {
 
   return (
     <Seccion titulo="Ingreso rápido">
-      <form ref={formulario} onSubmit={(e) => void enviar(e)} onKeyDown={alSiguiente} noValidate className="grid gap-4 p-4 md:grid-cols-[12rem_1fr]">
+      <form ref={formulario} onSubmit={(e) => void enviar(e)} onKeyDown={enterAlSiguiente} noValidate className="grid gap-4 p-4 md:grid-cols-[12rem_1fr]">
         <Campo
           name="cantidad"
           etiqueta="Cantidad que llegó"

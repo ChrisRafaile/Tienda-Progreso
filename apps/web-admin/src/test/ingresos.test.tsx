@@ -1,18 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { Ingreso } from '@/features/compras/tipos'
 import { catalogo, escribir, pulsar, repuesto } from '@/test/repuestos'
-import { abrir, persona, servidor } from '@/test/servidor'
-
-const INGRESO: Ingreso = {
-  id: 12,
-  // 04:30 en UTC todavía es la noche anterior en Lima.
-  fecha: '2026-12-23T04:30:00.000000Z',
-  cantidad: '5.000',
-  motivo: 'Llegó hoy, falta la factura',
-  usuario: 'Rosa Quispe',
-  repuesto: { id: 7, sku: 'PRG-BUJ-001', nombre: 'Bujía de iridio', unidad_medida: 'NIU' },
-}
+import { INGRESO, pagina, regularizar } from '@/test/ingresos'
+import { abrir, servidor } from '@/test/servidor'
 
 const ENVIO = 'POST /repuestos/7/ingresos-rapidos'
 type Llamadas = ReturnType<typeof servidor>
@@ -117,14 +107,6 @@ describe('ingreso rápido en la ficha', () => {
     expect(screen.queryByLabelText('Motivo')).not.toBeInTheDocument()
   })
 })
-
-function regularizar(rol: 'admin' | 'almacenero' | 'vendedor', rutas: Parameters<typeof servidor>[0]) {
-  localStorage.setItem('progreso.token', '1|abc')
-
-  return servidor({ 'GET /sesion': () => [200, { usuario: persona(rol) }], ...rutas })
-}
-
-const pagina = (ingresos: Ingreso[]) => ({ ingresos, total: ingresos.length, pagina: 1, por_pagina: 25 })
 
 describe('ingresos por regularizar', () => {
   it('muestra qué entró, por qué, quién, la hora de Lima y lleva a la ficha', async () => {

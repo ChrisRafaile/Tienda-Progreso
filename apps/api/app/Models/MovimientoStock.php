@@ -13,7 +13,7 @@ class MovimientoStock extends Model
 
     protected $table = 'movimientos_stock';
 
-    protected $fillable = ['repuesto_id', 'tipo', 'cantidad', 'motivo', 'usuario_id'];
+    protected $fillable = ['repuesto_id', 'tipo', 'cantidad', 'motivo', 'regulariza_id', 'usuario_id'];
 
     protected function casts(): array
     {
@@ -30,7 +30,7 @@ class MovimientoStock extends Model
         return $this->belongsTo(Usuario::class);
     }
 
-    /** Ingresos rápidos que ninguna factura ha descontado todavía. */
+    /** Ingresos rápidos sin anular y que ninguna factura ha descontado todavía. */
     public function scopePorRegularizar(Builder $consulta): void
     {
         $consulta->where('tipo', 'ingreso_rapido')->whereNotExists(fn ($q) => $q->selectRaw('1')

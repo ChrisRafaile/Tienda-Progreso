@@ -82,7 +82,7 @@ export function App() {
       <Routes>
         <Route index element={<PantallaInicio usuario={usuario} />} />
         <Route path="catalogo/*" element={<RutasCatalogo rol={usuario.rol} />} />
-        {puedeComprar(usuario.rol) && <Route path="ingresos" element={<PantallaIngresos />} />}
+        {puedeComprar(usuario.rol) && <Route path="ingresos" element={<PantallaIngresos rol={usuario.rol} />} />}
         {puedeComprar(usuario.rol) && <Route path="proveedores/*" element={<RutasProveedores />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />

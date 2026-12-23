@@ -20,6 +20,7 @@ decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 | `POST /api/repuestos/{id}/compatibilidades` · `DELETE …/{vehiculo}` | admin, almacenero | agregar · quitar |
 | `POST /api/repuestos/{id}/ingresos-rapidos` | admin | ingresar sin factura; exige `Idempotency-Key` |
 | `GET /api/ingresos-rapidos?pagina=` | admin, almacenero | ingresos por regularizar |
+| `POST /api/ingresos-rapidos/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
 | `GET /api/proveedores?q=&pagina=&inactivos=` · `GET /api/proveedores/{id}` | admin, almacenero | buscar por RUC o nombre · ficha |
 | `POST /api/proveedores` · `PATCH /api/proveedores/{id}` | admin, almacenero | alta · edición y baja |
 | `GET /api/repuestos/{id}/equivalencias` | con token | sustitutos directos, primero los que tienen stock |

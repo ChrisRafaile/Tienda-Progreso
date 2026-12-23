@@ -26,6 +26,12 @@ class MigracionesTest extends TestCase
         $this->artisan('migrate')->assertSuccessful();
     }
 
+    public function test_la_ultima_se_puede_deshacer_y_repetir(): void
+    {
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->artisan('migrate')->assertSuccessful();
+    }
+
     public function test_nada_queda_en_public_y_todas_las_tablas_tienen_rls(): void
     {
         $enPublic = DB::scalar("select count(*) from pg_tables where schemaname = 'public'");
