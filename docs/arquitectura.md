@@ -1,0 +1,88 @@
+# Arquitectura
+
+Sistema administrativo y de caja para **una** tienda física de repuestos en San Juan de
+Miraflores (Lima). Fuera de alcance: taller, mano de obra, instalaciones, multi-sucursal y
+venta en línea.
+
+```mermaid
+flowchart LR
+  W["apps/web-admin<br/>React PWA · Vercel"] -->|HTTPS + token| A["apps/api<br/>Laravel · Render"]
+  A --> DB[("Supabase PostgreSQL<br/>esquema progreso")]
+  A --> S[("Supabase Storage")]
+  A -->|Greenter · SOAP| SU["SUNAT"]
+  BS["Better Stack"] -->|GET /api/vivo| A
+  W & A -.-> SE["Sentry"]
+```
+
+El navegador **no** habla con Supabase: toda regla de negocio y permiso vive en la API.
+
+## Organización
+
+| Ruta | Criterio |
+|---|---|
+| `apps/api/app/Actions/<Dominio>/` | un caso de uso por clase; aquí va la transacción |
+| `apps/api/app/Http/` | controladores delgados y `FormRequest` |
+| `apps/web-admin/src/features/<dominio>/` | pantallas, hooks y llamadas de un módulo |
+| `apps/web-admin/src/shared/` | componentes y utilidades usados por dos o más módulos |
+
+Dominios: `acceso`, `catalogo`, `compras`, `inventario`, `caja`, `facturacion`, `reportes`.
+Las carpetas se crean con su primer archivo.
+
+## Decisiones (ADR)
+
+Estado: *propuesto* hasta que se apruebe el esquema.
+
+### ADR-01 · Monorepo sin orquestador
+Dos aplicaciones con su propio lockfile y CI. Turborepo o Nx no aportan con un solo paquete JS.
+
+### ADR-02 · Greenter dentro de la API
+`greenter/lite` en `apps/api`, no un microservicio aparte como en la referencia: un solo
+despliegue para una sola tienda. El certificado y la Clave SOL llegan como secretos del
+hosting. *Coste:* la API custodia el certificado. *Revisar si:* otro sistema debe emitir.
+
+### ADR-03 · Sesiones con Laravel Sanctum
+Los usuarios viven en `progreso.usuarios`. Supabase se usa como base y almacenamiento, no
+como proveedor de identidad.
+
+### ADR-04 · Esquema privado y pooler
+Tablas en `progreso`, invisible para la Data API. Migraciones por Session Pooler (5432);
+producción por Transaction Pooler (6543) con `DB_DISABLE_PREPARES=true`.
+
+### ADR-05 · UTC en la base, Lima en pantalla
+Columnas `timestamptz` en UTC. `config('negocio.zona_horaria')` se usa para mostrar y para
+cortar el día de caja. No depende del `SET timezone`, que un pooler transaccional no conserva.
+
+### ADR-06 · Dinero sin coma flotante
+`numeric` en la base y aritmética en céntimos o `BCMath` en PHP. El IGV se extrae del precio:
+`base = total / 1.18`, `igv = total − base`.
+
+### ADR-07 · Idempotencia obligatoria
+Ventas, pagos, compras, ajustes y emisión exigen `Idempotency-Key`. Sin cabecera: `400`.
+
+### ADR-08 · Envío a SUNAT fuera de la venta
+La venta y su correlativo se confirman en una transacción corta; firmar y enviar es un
+trabajo en cola con reintentos. Si SUNAT no responde, se sigue vendiendo.
+
+### ADR-09 · PWA ahora, Tauri después
+Fase 1: PWA que precachea solo la interfaz. Fase 2: Tauri 2.0 + SQLite. Para no cerrar la
+puerta, el frontend accede a los datos a través de un módulo por dominio, nunca con `fetch`
+suelto en componentes.
+
+### ADR-10 · Vite, no Vite+
+Vite 8 cubre lo necesario. Vite+ se evaluará en una rama aparte si unificar lint y tests
+compensa el cambio.
+
+### ADR-11 · TypeScript 6.0
+`typescript-eslint` aún no admite TypeScript 7. Subir cuando lo haga.
+
+## Disponibilidad
+
+`GET /api/vivo` responde `200` si la API y la base contestan, `503` si no. Better Stack lo
+vigila de **07:00 a 23:00 America/Lima**; fuera de esa ventana no alerta. En el plan gratuito
+de Render el servicio se duerme: el monitor debe tolerar el primer arranque o usarse un plan
+sin suspensión en horario de tienda.
+
+## Pendiente de fases posteriores
+
+Sentry, `render.yaml`, `vercel.json`, cabeceras de seguridad, respaldo de la base y
+representación impresa del comprobante.
