@@ -38,6 +38,7 @@ La tabla de tokens de sesión la crea Sanctum al implementar el acceso.
 | Regla | Mecanismo |
 |---|---|
 | El stock solo cambia a través del kardex y nunca queda negativo | disparadores + `CHECK` |
+| Un ingreso rápido se anula o se regulariza entero, y una sola vez | disparadores + índice único |
 | El kardex y la auditoría no se editan, borran ni vacían | disparadores |
 | No entran ventas ni movimientos a una caja cerrada; una sola caja abierta | disparador + índice único parcial |
 | Los totales cuadran (bases + IGV = total) | `CHECK` |
@@ -82,7 +83,10 @@ Para mercadería que acaba de llegar y aún no está cargada, sin salir de la ve
 
 La base exige que la regularización anule un ingreso rápido completo del mismo repuesto, una sola
 vez. Si la factura trae menos de lo ya vendido, primero se corrige con un `ajuste` con motivo.
-La aplicación ya cubre los pasos 1 y 2; el 3 llega con las compras.
+Mientras no tenga factura, el admin puede anularlo con un motivo: un movimiento
+`anulacion_ingreso` descuenta el ingreso completo, salvo que el stock quede negativo, y queda en
+la auditoría. Un ingreso se anula o se factura, una sola vez. La aplicación ya cubre todo menos
+el paso 3, que llega con las compras.
 
 ## Compras (decisiones aprobadas)
 
