@@ -14,13 +14,15 @@ import { EstadoError } from '@/shared/ui/estado-error'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useConsulta } from '@/shared/useConsulta'
 
-const REJILLA = 'grid grid-cols-2 gap-4 rounded-lg border bg-surface p-4 sm:grid-cols-3'
+const REJILLA = 'grid grid-cols-2 divide-y rounded-lg border bg-surface sm:grid-cols-3'
 
 function Dato({ nombre, mono, children }: { nombre: string; mono?: boolean; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{nombre}</dt>
-      <dd className={mono ? 'dato break-words' : 'break-words'}>{children}</dd>
+    <div className="flex flex-col gap-1 border-r p-4">
+      <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{nombre}</dt>
+      <dd className={mono ? 'dato text-sm font-medium break-words text-foreground' : 'text-sm font-medium break-words text-foreground'}>
+        {children}
+      </dd>
     </div>
   )
 }
@@ -47,19 +49,24 @@ function Datos({ repuesto: r }: { repuesto: Repuesto }) {
 
 function Codigos({ codigos }: { codigos: Repuesto['codigos'] }) {
   return (
-    <section aria-labelledby="titulo-codigos" className="rounded-lg border bg-surface p-4">
-      <h2 id="titulo-codigos" className="text-base font-semibold">
-        Códigos
-      </h2>
-      {codigos.length === 0 && <p className="text-sm text-muted-foreground">Sin códigos registrados.</p>}
-      <ul className="mt-2 flex flex-col gap-1 text-sm">
-        {codigos.map((c) => (
-          <li key={`${c.tipo}-${c.codigo}`} className="flex gap-3">
-            <span className="w-28 text-muted-foreground">{TIPOS_CODIGO[c.tipo]}</span>
-            <span className="dato break-all">{c.codigo}</span>
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="titulo-codigos" className="overflow-hidden rounded-lg border bg-surface">
+      <div className="border-b bg-canvas/50 px-4 py-2.5">
+        <h2 id="titulo-codigos" className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          Códigos
+        </h2>
+      </div>
+      {codigos.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">Sin códigos registrados.</p>
+      ) : (
+        <ul className="divide-y text-sm">
+          {codigos.map((c) => (
+            <li key={`${c.tipo}-${c.codigo}`} className="flex items-center gap-3 px-4 py-2.5">
+              <span className="w-28 shrink-0 text-muted-foreground">{TIPOS_CODIGO[c.tipo]}</span>
+              <span className="dato font-medium break-all text-foreground">{c.codigo}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -67,8 +74,8 @@ function Codigos({ codigos }: { codigos: Repuesto['codigos'] }) {
 function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{repuesto.nombre}</h1>
+      <div className="flex flex-wrap items-center gap-3 border-b pb-4">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{repuesto.nombre}</h1>
         {!repuesto.activo && <DeBaja />}
         {editor && (
           <Link to={`/catalogo/${repuesto.id}/editar`} className={`${buttonVariants()} ml-auto`}>
@@ -79,7 +86,11 @@ function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
       </div>
       <Datos repuesto={repuesto} />
       <Codigos codigos={repuesto.codigos} />
-      {repuesto.descripcion && <p className="text-sm whitespace-pre-line">{repuesto.descripcion}</p>}
+      {repuesto.descripcion && (
+        <section aria-label="Descripción" className="rounded-lg border bg-surface p-4 text-sm whitespace-pre-line text-foreground">
+          {repuesto.descripcion}
+        </section>
+      )}
     </>
   )
 }
@@ -87,10 +98,10 @@ function Ficha({ repuesto, editor }: { repuesto: Repuesto; editor: boolean }) {
 function Cargando() {
   return (
     <div aria-busy="true" aria-label="Cargando repuesto" className="flex flex-col gap-4">
-      <Skeleton className="h-6 w-64" />
+      <Skeleton className="h-7 w-64" />
       <div className={REJILLA}>
         {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-          <div key={n} className="flex flex-col gap-1">
+          <div key={n} className="flex flex-col gap-1.5 border-r p-4">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="w-24" />
           </div>

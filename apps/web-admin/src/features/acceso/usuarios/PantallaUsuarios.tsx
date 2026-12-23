@@ -1,4 +1,4 @@
-import { UserPlus } from 'lucide-react'
+import { UserPlus, Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSesion } from '@/features/acceso/sesion'
 import type { DatosUsuario, Usuario } from '@/features/acceso/tipos'
@@ -32,11 +32,14 @@ export function PantallaUsuarios() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 ref={titulo} tabIndex={-1} className="text-xl font-semibold">
-          Usuarios
-        </h1>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <div>
+          <h1 ref={titulo} tabIndex={-1} className="text-xl font-semibold tracking-tight text-foreground">
+            Usuarios
+          </h1>
+          <p className="text-sm text-muted-foreground">Cuentas del personal, roles y estado de acceso.</p>
+        </div>
         {!edicion && (
           <Button onClick={() => setEdicion('nuevo')}>
             <UserPlus aria-hidden className="size-4" />
@@ -53,7 +56,10 @@ export function PantallaUsuarios() {
         (lista.usuarios.length > 0 ? (
           <TablaUsuarios usuarios={lista.usuarios} onEditar={setEdicion} />
         ) : (
-          <p className="text-muted-foreground">Aún no hay usuarios. Crea el primero con «Nuevo usuario».</p>
+          <div className="flex flex-col items-start gap-3 rounded-lg border bg-surface p-6">
+            <Users aria-hidden className="size-6 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Aún no hay usuarios. Crea el primero con «Nuevo usuario».</p>
+          </div>
         ))}
     </div>
   )

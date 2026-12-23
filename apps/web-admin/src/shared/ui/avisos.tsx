@@ -3,9 +3,9 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useS
 import { cn } from '@/shared/cn'
 
 const TIPOS = {
-  exito: { Icono: CircleCheck, clase: 'bg-success-soft text-success', ms: 5000 },
-  advertencia: { Icono: TriangleAlert, clase: 'bg-warning-soft text-warning', ms: 8000 },
-  error: { Icono: TriangleAlert, clase: 'bg-danger-soft text-destructive', ms: 10000 },
+  exito: { Icono: CircleCheck, clase: 'border-success/35 bg-success-soft text-success', ms: 5000 },
+  advertencia: { Icono: TriangleAlert, clase: 'border-warning/35 bg-warning-soft text-warning', ms: 8000 },
+  error: { Icono: TriangleAlert, clase: 'border-destructive/35 bg-danger-soft text-destructive', ms: 10000 },
 }
 
 interface DatosAviso {
@@ -30,7 +30,7 @@ export function Avisos({ children }: { children: ReactNode }) {
   return (
     <Contexto value={avisar}>
       {children}
-      <div aria-live="polite" className="fixed inset-x-4 bottom-20 z-20 flex flex-col items-end gap-2 sm:bottom-4">
+      <div aria-live="polite" className="fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2">
         {avisos.map((aviso) => (
           <Aviso key={aviso.id} {...aviso} cerrar={cerrar} />
         ))}
@@ -48,10 +48,20 @@ function Aviso({ id, tipo, mensaje, cerrar }: DatosAviso & { cerrar: (id: number
   }, [id, ms, cerrar])
 
   return (
-    <div className={cn('flex max-w-sm items-center gap-2 rounded-lg border border-input py-1 pr-1 pl-3 text-sm', clase)}>
+    <div
+      className={cn(
+        'flex max-w-sm items-center gap-2.5 rounded-lg border py-1 pr-1 pl-3.5 text-sm font-medium shadow-md',
+        clase,
+      )}
+    >
       <Icono aria-hidden className="size-5 shrink-0" />
       <p>{mensaje}</p>
-      <button type="button" aria-label="Cerrar aviso" onClick={() => cerrar(id)} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md">
+      <button
+        type="button"
+        aria-label="Cerrar aviso"
+        onClick={() => cerrar(id)}
+        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md transition-colors duration-150 hover:bg-elevated/60 motion-reduce:transition-none"
+      >
         <X aria-hidden className="size-4" />
       </button>
     </div>

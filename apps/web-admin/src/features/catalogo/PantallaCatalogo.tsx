@@ -1,4 +1,4 @@
-import { PackagePlus } from 'lucide-react'
+import { Package, PackagePlus } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
@@ -34,9 +34,10 @@ function useFiltros() {
 
 function Vacio({ q, limpiar, editor }: { q: string; limpiar: () => void; editor: boolean }) {
   return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="text-muted-foreground">{q ? `Nada coincide con «${q}».` : 'El catálogo está vacío.'}</p>
-      {!q && editor && <p className="text-muted-foreground">Crea el primero con «Nuevo repuesto».</p>}
+    <div className="flex flex-col items-start gap-3 rounded-lg border bg-surface p-6">
+      <Package aria-hidden className="size-6 text-muted-foreground" />
+      <p className="text-sm font-medium text-foreground">{q ? `Nada coincide con «${q}».` : 'El catálogo está vacío.'}</p>
+      {!q && editor && <p className="text-sm text-muted-foreground">Crea el primero con «Nuevo repuesto».</p>}
       {q && (
         <Button variant="outline" onClick={limpiar}>
           Limpiar búsqueda
@@ -60,9 +61,12 @@ export function PantallaCatalogo({ rol }: { rol: Rol }) {
   }
 
   return (
-    <div ref={inicio} className="flex flex-col gap-4" onKeyDown={moverEntreResultados}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Catálogo</h1>
+    <div ref={inicio} className="flex flex-col gap-5" onKeyDown={moverEntreResultados}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Catálogo</h1>
+          <p className="text-sm text-muted-foreground">Búsqueda por nombre, SKU, código OEM o de barras.</p>
+        </div>
         {editor && (
           <Link to="/catalogo/nuevo" className={buttonVariants()}>
             <PackagePlus aria-hidden className="size-4" />
@@ -70,11 +74,20 @@ export function PantallaCatalogo({ rol }: { rol: Rol }) {
           </Link>
         )}
       </div>
-      <Buscador inicial={q} onCambio={(texto) => filtrar({ q: texto })} onEnviar={(texto) => void abrir(texto)} />
-      <label className="flex min-h-11 items-center gap-2 self-start text-sm">
-        <input type="checkbox" checked={inactivos} onChange={(e) => filtrar({ inactivos: e.target.checked })} className="size-5 accent-primary" />
-        Incluir dados de baja
-      </label>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Buscador inicial={q} onCambio={(texto) => filtrar({ q: texto })} onEnviar={(texto) => void abrir(texto)} />
+        <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-surface px-3 text-sm text-foreground transition-colors duration-150 hover:bg-elevated motion-reduce:transition-none">
+          <input
+            type="checkbox"
+            checked={inactivos}
+            onChange={(e) => filtrar({ inactivos: e.target.checked })}
+            className="size-4 accent-primary"
+          />
+          Incluir dados de baja
+        </label>
+      </div>
+
       <Resultados {...consulta} q={q} editor={editor} limpiar={() => filtrar({ q: '' })} irA={irA} />
     </div>
   )
@@ -94,7 +107,7 @@ function Resultados({ datos, error, cargando, recargar, q, editor, limpiar, irA 
 
   // Mientras llega la búsqueda nueva, la anterior queda atenuada.
   return (
-    <div aria-busy={cargando} className={cn('flex flex-col gap-3', cargando && 'opacity-60')}>
+    <div aria-busy={cargando} className={cn('flex flex-col gap-3 transition-opacity duration-150 motion-reduce:transition-none', cargando && 'opacity-60')}>
       <TablaRepuestos repuestos={datos.repuestos} />
       <Paginacion {...datos} irA={irA} />
     </div>

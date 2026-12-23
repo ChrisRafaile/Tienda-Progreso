@@ -1,36 +1,52 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { Armazon } from '@/app/Armazon'
+import { MarcaProgreso } from '@/app/MarcaProgreso'
 import { PantallaInicio } from '@/app/PantallaInicio'
 import { SelectorTema } from '@/app/SelectorTema'
 import { PantallaIngreso } from '@/features/acceso/PantallaIngreso'
 import { useSesion } from '@/features/acceso/sesion'
 import { PantallaUsuarios } from '@/features/acceso/usuarios/PantallaUsuarios'
 import { RutasCatalogo } from '@/features/catalogo/RutasCatalogo'
-import { Skeleton } from '@/shared/ui/skeleton'
 import { EstadoError } from '@/shared/ui/estado-error'
+import { Skeleton } from '@/shared/ui/skeleton'
 
 /** Lo que se ve mientras no hay sesión, con el selector de tema a mano. */
 function SinSesion({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh">
-      <div className="flex justify-end p-3">
-        <SelectorTema />
+    <div className="flex min-h-dvh flex-col bg-canvas">
+      <div className="flex items-center justify-between border-b bg-surface px-4 py-2 sm:px-6">
+        <MarcaProgreso />
+        <div className="w-36">
+          <SelectorTema />
+        </div>
       </div>
-      {children}
+      <div className="flex flex-1 items-center justify-center px-4 py-10">{children}</div>
+      <p className="dato pb-5 text-center text-xs text-muted-foreground">Av. Los Héroes N° 413 · San Juan de Miraflores, Lima</p>
     </div>
   )
 }
 
 function Cargando() {
   return (
-    <div aria-busy="true" aria-label="Cargando tu sesión" className="flex min-h-dvh flex-col">
-      <div className="flex items-center justify-between border-b bg-surface px-4 py-5">
-        <Skeleton className="w-24" />
-        <Skeleton className="w-40" />
+    <div aria-busy="true" aria-label="Cargando tu sesión" className="flex min-h-dvh bg-canvas">
+      <div className="hidden w-[4.5rem] flex-col gap-4 border-r bg-surface p-3 sm:flex lg:w-60">
+        <Skeleton className="h-8 w-full" />
+        <div className="flex flex-col gap-2 pt-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
       </div>
-      <div className="flex flex-col gap-3 px-4 py-6 sm:pl-20 lg:pl-56">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="w-full max-w-md" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-14 items-center justify-between border-b bg-surface px-4 sm:px-6">
+          <Skeleton className="w-28" />
+          <Skeleton className="hidden w-40 md:block" />
+        </div>
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6">
+          <Skeleton className="h-7 w-52" />
+          <Skeleton className="h-4 w-full max-w-md" />
+          <Skeleton className="h-40 w-full rounded-lg" />
+        </div>
       </div>
     </div>
   )
@@ -50,7 +66,7 @@ export function App() {
   if (estado.tipo === 'sin-conexion') {
     return (
       <SinSesion>
-        <main className="mx-auto max-w-sm px-4 py-10">
+        <main className="w-full max-w-sm">
           <EstadoError mensaje={estado.mensaje} reintentar={() => void cargar()} />
         </main>
       </SinSesion>
