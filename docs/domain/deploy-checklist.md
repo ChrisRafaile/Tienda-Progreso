@@ -20,7 +20,7 @@
 | Bucket | Visibilidad | Contenido | Reglas clave |
 | --- | --- | --- | --- |
 | **`repuestos-media`** | **Público** | Fotos de repuestos para catálogo/POS | Solo lectura pública. Escritura únicamente vía backend (`service_role`). Validar MIME (`image/webp`, `image/jpeg`, `image/png`) y límite **2 MB** (`2097152` bytes). |
-| **`sunat-comprobantes`** | **Privado** | XML firmados, CDR `.zip` y PDFs tributarios | **Nunca** hacer público. Descarga solo mediante backend o URLs firmadas temporales (`createSignedUrl` con expiración corta). Límite **1 MB** (`1048576` bytes; evaluar 2 MB si se guardan PDFs A4 con logo sin comprimir). |
+| **`sunat-comprobantes`** | **Privado** | XML firmados, CDR `.zip` y PDFs tributarios | **Nunca** hacer público. Descarga solo mediante backend o URLs firmadas temporales (`createSignedUrl` con expiración corta). Límite **2 MB** (`2097152` bytes). |
 
 ---
 
