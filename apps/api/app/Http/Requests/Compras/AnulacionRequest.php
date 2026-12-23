@@ -4,7 +4,7 @@ namespace App\Http\Requests\Compras;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class AnularIngresoRequest extends FormRequest
+class AnulacionRequest extends FormRequest
 {
     public function rules(): array
     {

@@ -23,6 +23,10 @@ decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 | `POST /api/ingresos-rapidos/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
 | `GET /api/proveedores?q=&pagina=&inactivos=` · `GET /api/proveedores/{id}` | admin, almacenero | buscar por RUC o nombre · ficha |
 | `POST /api/proveedores` · `PATCH /api/proveedores/{id}` | admin, almacenero | alta · edición y baja |
+| `GET /api/compras?q=&estado=&pagina=` · `GET /api/compras/{id}` | admin, almacenero | lista · ficha con ingresos rápidos pendientes |
+| `POST /api/compras` · `PUT /api/compras/{id}` · `DELETE …/{id}` | admin, almacenero | borrador; crearlo exige `Idempotency-Key` |
+| `POST /api/compras/{id}/registro` | admin, almacenero | mueve stock y costo; `regularizar` y `dejar_pendientes`; exige `Idempotency-Key` |
+| `POST /api/compras/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
 | `GET /api/repuestos/{id}/equivalencias` | con token | sustitutos directos, primero los que tienen stock |
 | `POST /api/repuestos/{id}/equivalencias` · `DELETE …/{otro}` | admin, almacenero | enlazar · quitar |
 

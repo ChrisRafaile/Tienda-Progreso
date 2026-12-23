@@ -49,6 +49,16 @@ class Repuesto extends Model
         return $this->hasMany(RepuestoCodigo::class)->orderBy('id');
     }
 
+    /**
+     * Bloqueados siempre en el mismo orden, para que dos operaciones no se traben entre sí.
+     *
+     * @return Collection<int, self>
+     */
+    public static function bloquearVarios(iterable $ids): Collection
+    {
+        return static::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+    }
+
     /** Autos a los que les sirve. */
     public function vehiculos(): BelongsToMany
     {

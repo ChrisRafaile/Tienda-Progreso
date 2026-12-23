@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Compras\AnularIngresoRapido;
 use App\Actions\Compras\RegistrarIngresoRapido;
-use App\Http\Requests\Compras\AnularIngresoRequest;
+use App\Http\Requests\Compras\AnulacionRequest;
 use App\Http\Requests\Compras\IngresoRapidoRequest;
 use App\Http\Resources\IngresoResource;
 use App\Models\MovimientoStock;
@@ -40,7 +40,7 @@ class IngresoRapidoController
         ], 201);
     }
 
-    public function anular(AnularIngresoRequest $request, MovimientoStock $ingreso, AnularIngresoRapido $anular): JsonResponse
+    public function anular(AnulacionRequest $request, MovimientoStock $ingreso, AnularIngresoRapido $anular): JsonResponse
     {
         abort_unless($ingreso->tipo === 'ingreso_rapido', 404);
         $anulacion = $anular($ingreso, $request->validated('motivo'), $request->user()->id);
