@@ -29,7 +29,8 @@ erDiagram
   repuestos ||--o{ movimientos_stock : kardex
 ```
 
-Además: `usuarios`, `configuracion_empresa`, `categorias`, `claves_idempotencia` y `auditoria`.
+Además: `usuarios`, `configuracion_empresa`, `categorias`, `claves_idempotencia`, `auditoria` y
+`personal_access_tokens` (sesiones, con su propia migración).
 La tabla de tokens de sesión la crea Sanctum al implementar el acceso.
 
 ## Lo que garantiza la base, no la aplicación
@@ -85,6 +86,9 @@ El rol y la pantalla se implementan en la aplicación.
 
 ## Pendiente de confirmar
 
-- **Régimen tributario.** El esquema asume un régimen con IGV (RER, MYPE Tributario o General).
-  En el Nuevo RUS no se emiten facturas.
-- **Stock inicial.** ¿Excel, cuaderno o sistema previo, o conteo físico desde cero?
+Mientras no se confirmen, se trabaja con estos supuestos:
+
+- **Régimen tributario:** MYPE Tributario, con IGV, boletas, facturas y notas de crédito. Si
+  resultara Nuevo RUS, no se emiten facturas y cambian la emisión y los precios.
+- **Stock inicial:** no hay Excel previo. Se carga por conteo físico; la importación CSV/Excel
+  queda como opción posterior.

@@ -30,7 +30,7 @@ Las carpetas se crean con su primer archivo.
 
 ## Decisiones (ADR)
 
-Estado: *propuesto* hasta que se apruebe el esquema.
+Estado: aprobadas.
 
 ### ADR-01 · Monorepo sin orquestador
 Dos aplicaciones con su propio lockfile y CI. Turborepo o Nx no aportan con un solo paquete JS.
@@ -43,6 +43,24 @@ hosting. *Coste:* la API custodia el certificado. *Revisar si:* otro sistema deb
 ### ADR-03 · Sesiones con Laravel Sanctum
 Los usuarios viven en `progreso.usuarios`. Supabase se usa como base y almacenamiento, no
 como proveedor de identidad.
+
+Solo tokens en la cabecera `Authorization`, sin cookies ni sesiones. Duran 16 horas (un día de
+tienda) y se revocan al salir, al cambiar la contraseña o al dar de baja al usuario. Cinco
+intentos fallidos por usuario e IP frenan un minuto. No hay contraseñas por defecto: el primer
+administrador se crea con `php artisan usuario:crear`. Siempre queda al menos un admin activo.
+
+El permiso lo decide la API (`rol:…` en las rutas); la web solo oculta lo que no toca.
+
+| Módulo | admin | almacenero | vendedor | contador |
+|---|---|---|---|---|
+| Ventas y caja | sí | | sí | |
+| Catálogo | sí | sí | solo ver | solo ver |
+| Compras e inventario | sí | sí | | |
+| Comprobantes | sí | | sí | sí |
+| Reportes | sí | | | sí |
+| Usuarios | sí | | | |
+
+Hoy solo existe Usuarios; cada módulo aplicará su fila al construirse.
 
 ### ADR-04 · Esquema privado y pooler
 Tablas en `progreso`, invisible para la Data API. Migraciones por Session Pooler (5432);

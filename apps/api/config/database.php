@@ -98,6 +98,8 @@ return [
             // Esquema propio: la Data API de Supabase solo expone `public`.
             'search_path' => env('DB_SCHEMA', 'progreso'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Laravel escribe las fechas sin zona: la sesión debe estar en UTC.
+            'timezone' => 'UTC',
             // El Transaction Pooler de Supabase (6543) no admite sentencias
             // preparadas con nombre; en el Session Pooler (5432) se deja en false.
             'options' => extension_loaded('pdo_pgsql') ? [
