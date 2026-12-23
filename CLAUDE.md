@@ -19,8 +19,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 composer install && cp .env.example .env && php artisan key:generate
 composer lint && composer test
 
-# reglas del esquema, en una base PostgreSQL desechable
-psql -v ON_ERROR_STOP=1 -f docs/database/schema.sql -f docs/database/pruebas.sql
+# las pruebas BORRAN su base: PostgreSQL local, base progreso_test (ver apps/api/README.md)
 ```
 
 ## Código

@@ -1,10 +1,9 @@
--- Esquema aprobado. Todavía no aplicado a Supabase.
--- Al traducirse a migraciones de Laravel, estas pasan a ser la fuente de verdad.
+-- Esquema inicial. Lo ejecuta la migración crear_esquema, dentro de su transacción.
+-- Los cambios posteriores van en migraciones nuevas (con RLS en cada tabla nueva).
 --
 -- Convenciones: dinero numeric(12,2), costos numeric(12,4), cantidades numeric(12,3),
 -- instantes timestamptz (UTC). Los precios de venta INCLUYEN IGV.
 
-begin;
 
 create schema if not exists progreso;          -- fuera de `public`: la Data API no lo expone
 create schema if not exists extensions;
@@ -399,7 +398,7 @@ create table auditoria (
 -- ── Reglas que la base garantiza ──────────────────────────────────────────
 -- El stock solo se mueve insertando en el kardex. El UPDATE bloquea la fila del
 -- repuesto (dos ventas simultáneas se encolan) y el CHECK impide el negativo.
-create function aplicar_movimiento_stock() returns trigger
+create or replace function aplicar_movimiento_stock() returns trigger
 language plpgsql set search_path = progreso as $$
 begin
   update repuestos
@@ -414,7 +413,7 @@ create trigger movimientos_stock_aplica before insert on movimientos_stock
 
 -- El ingreso rápido es mercadería sin factura cargada. Al registrar la compra entra la
 -- cantidad facturada y se descuenta el ingreso provisional, para no contarla dos veces.
-create function validar_regularizacion() returns trigger
+create or replace function validar_regularizacion() returns trigger
 language plpgsql set search_path = progreso as $$
 begin
   perform 1 from movimientos_stock m join compra_detalles d on d.id = new.compra_detalle_id
@@ -445,7 +444,7 @@ end $$;
 create trigger comprobantes_nota_credito before insert or update of referencia_id, serie on comprobantes
   for each row when (new.tipo = '07') execute function validar_nota_credito();
 
-create function prohibir_cambios() returns trigger language plpgsql as $$
+create or replace function prohibir_cambios() returns trigger language plpgsql as $$
 begin
   raise exception 'La tabla % solo admite inserciones', tg_table_name;
 end $$;
@@ -461,7 +460,7 @@ create trigger auditoria_sin_vaciar before truncate on auditoria
   for each statement execute function prohibir_cambios();
 
 -- stock_actual solo lo escribe el disparador del kardex (profundidad > 1).
-create function proteger_stock() returns trigger language plpgsql as $$
+create or replace function proteger_stock() returns trigger language plpgsql as $$
 begin
   if pg_trigger_depth() = 1 then
     raise exception 'El stock se mueve desde el kardex, no escribiendo en repuestos';
@@ -475,7 +474,7 @@ create trigger repuestos_stock_cambio before update of stock_actual on repuestos
   for each row when (new.stock_actual is distinct from old.stock_actual) execute function proteger_stock();
 
 -- Nada entra en una caja cerrada. El FOR SHARE hace que venta y cierre se esperen.
-create function exigir_caja_abierta() returns trigger
+create or replace function exigir_caja_abierta() returns trigger
 language plpgsql set search_path = progreso as $$
 begin
   perform 1 from sesiones_caja where id = new.sesion_caja_id and cerrada_en is null for share;
@@ -506,4 +505,3 @@ begin
   end loop;
 end $$;
 
-commit;

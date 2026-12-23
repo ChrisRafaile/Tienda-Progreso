@@ -1,5 +1,5 @@
--- Comprueba las reglas del esquema propuesto. Todo se deshace al final.
---   psql -v ON_ERROR_STOP=1 -f schema.sql -f pruebas.sql
+-- Comprueba las reglas del esquema sobre una base recién migrada. Todo se deshace al final.
+--   (en apps/api)  php artisan migrate:fresh && psql -v ON_ERROR_STOP=1 -f ../../docs/database/pruebas.sql
 begin;
 set local search_path = progreso, extensions;
 
