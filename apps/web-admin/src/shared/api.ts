@@ -30,13 +30,20 @@ export function alExpirar(accion: () => void): () => void {
 interface Opciones {
   metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   cuerpo?: unknown
+  /** Las escrituras de dinero o stock: repetir la misma clave no las duplica. */
+  clave?: string
 }
 
-export async function pedir<T>(ruta: string, { metodo = 'GET', cuerpo }: Opciones = {}): Promise<T> {
+/** `getRandomValues` también funciona sin HTTPS, al probar desde otro equipo de la red. */
+export const nuevaClave = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+
+export async function pedir<T>(ruta: string, { metodo = 'GET', cuerpo, clave }: Opciones = {}): Promise<T> {
   const token = leerToken()
   const cabeceras: Record<string, string> = { Accept: 'application/json' }
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
   if (token) cabeceras.Authorization = `Bearer ${token}`
+  if (clave) cabeceras['Idempotency-Key'] = clave
 
   let respuesta: Response
   try {

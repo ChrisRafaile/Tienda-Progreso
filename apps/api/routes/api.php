@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\EquivalenciaController;
+use App\Http\Controllers\IngresoRapidoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
@@ -37,7 +38,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/repuestos', [RepuestoController::class, 'store']);
         Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
 
-        // Compras: proveedores.
+        // Compras: mercadería por regularizar y proveedores.
+        Route::get('/ingresos-rapidos', [IngresoRapidoController::class, 'index']);
         Route::get('/proveedores', [ProveedorController::class, 'index']);
         Route::get('/proveedores/{proveedor}', [ProveedorController::class, 'show'])->whereNumber('proveedor');
         Route::post('/proveedores', [ProveedorController::class, 'store']);
@@ -45,6 +47,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('rol:admin')->group(function () {
+        // Mueve stock: exige Idempotency-Key.
+        Route::post('/repuestos/{repuesto}/ingresos-rapidos', [IngresoRapidoController::class, 'store'])
+            ->middleware('idempotente')->whereNumber('repuesto');
+
         Route::get('/usuarios', [UsuarioController::class, 'index']);
         Route::post('/usuarios', [UsuarioController::class, 'store']);
         Route::patch('/usuarios/{usuario}', [UsuarioController::class, 'update'])->whereNumber('usuario');

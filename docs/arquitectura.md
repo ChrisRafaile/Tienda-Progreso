@@ -82,6 +82,10 @@ cortar el día de caja. No depende del `SET timezone`, que un pooler transaccion
 ### ADR-07 · Idempotencia obligatoria
 Ventas, pagos, compras, ajustes y emisión exigen `Idempotency-Key`. Sin cabecera: `400`.
 
+Lo hace el middleware `idempotente`: la clave se guarda en la misma transacción que la escritura,
+por usuario y ruta, durante 24 horas. Repetirla devuelve la respuesta guardada; con otros datos,
+`422`. Un envío rechazado no gasta la clave. La web usa una clave por formulario.
+
 ### ADR-08 · Envío a SUNAT fuera de la venta
 La venta y su correlativo se confirman en una transacción corta; firmar y enviar es un
 trabajo en cola con reintentos. Si SUNAT no responde, se sigue vendiendo.
@@ -125,6 +129,9 @@ vigente los plazos de envío y el umbral para identificar al comprador.
 ## Pendiente de fases posteriores
 
 Sentry, `render.yaml`, respaldo de la base y representación impresa del comprobante.
+
+**Ingreso rápido:** falta poder anular uno mal digitado. El esquema solo permite descontarlo al
+registrar su factura, así que hará falta una migración.
 
 **Módulo de Ventas:** rechazar la venta de un repuesto con precio 0 («sin precio»).
 

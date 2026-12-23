@@ -82,7 +82,7 @@ Para mercadería que acaba de llegar y aún no está cargada, sin salir de la ve
 
 La base exige que la regularización anule un ingreso rápido completo del mismo repuesto, una sola
 vez. Si la factura trae menos de lo ya vendido, primero se corrige con un `ajuste` con motivo.
-El rol y la pantalla se implementan en la aplicación.
+La aplicación ya cubre los pasos 1 y 2; el 3 llega con las compras.
 
 ## Compras (decisiones aprobadas)
 
