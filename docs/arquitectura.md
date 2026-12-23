@@ -128,6 +128,9 @@ Sentry, `render.yaml`, respaldo de la base y representación impresa del comprob
 
 **Módulo de Ventas:** rechazar la venta de un repuesto con precio 0 («sin precio»).
 
+**Mejora menor del catálogo:** poder corregir cómo se escribió una marca o un modelo de vehículo
+(mayúsculas y minúsculas). Hoy queda la primera forma y no hay pantalla para cambiarla.
+
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
