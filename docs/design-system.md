@@ -32,7 +32,7 @@ El estado nunca se comunica solo con color: icono o texto siempre.
 |---|---|---|
 | ≥ 1024 px | barra lateral fija | densas, fila de 36 px |
 | 640–1023 px | barra lateral plegada | primera columna fija, desplazamiento horizontal |
-| < 640 px | barra inferior | cada fila pasa a tarjeta |
+| < 640 px | menú lateral que se abre desde la cabecera | cada fila pasa a tarjeta |
 
 Controles táctiles de 44 px como mínimo. La venta se completa solo con teclado.
 

@@ -127,7 +127,7 @@ export function BarraLateral({ usuario, abierto, plegado, botonCerrar, onCerrar,
     <aside
       className={cn(
         'fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col border-r bg-surface transition-[transform,width] duration-200 ease-out motion-reduce:transition-none',
-        abierto ? 'translate-x-0 shadow-lg' : 'max-sm:-translate-x-full',
+        abierto ? 'translate-x-0 shadow-lg' : 'max-sm:invisible max-sm:-translate-x-full max-sm:transition-[transform,visibility]',
         'sm:sticky sm:top-0 sm:z-10 sm:h-dvh sm:w-[4.5rem] sm:shrink-0 sm:translate-x-0 sm:shadow-none',
         plegado ? 'lg:w-[4.5rem]' : 'lg:w-60',
       )}

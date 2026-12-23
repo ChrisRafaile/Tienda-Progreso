@@ -1,4 +1,4 @@
-import { CircleCheck, Plus, X } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { AnadirEquivalente } from '@/features/catalogo/equivalencias/AnadirEquivalente'
 import { ListaEquivalentes } from '@/features/catalogo/equivalencias/ListaEquivalentes'
@@ -6,8 +6,9 @@ import { useEquivalencias } from '@/features/catalogo/equivalencias/useEquivalen
 import { hayStock } from '@/features/catalogo/formato'
 import type { Repuesto } from '@/features/catalogo/tipos'
 import { mensajeDe } from '@/shared/api'
-import { Button } from '@/shared/ui/button'
+import { BotonAlta } from '@/shared/ui/boton-alta'
 import { EstadoError } from '@/shared/ui/estado-error'
+import { Seccion } from '@/shared/ui/seccion'
 import { Skeleton } from '@/shared/ui/skeleton'
 
 function Cargando() {
@@ -45,18 +46,11 @@ export function Equivalencias({ repuesto, editor }: { repuesto: Repuesto; editor
   }
 
   return (
-    <section aria-labelledby="titulo-equivalencias" className="overflow-hidden rounded-lg border bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-canvas/50 px-4 py-2.5">
-        <h2 id="titulo-equivalencias" ref={titulo} tabIndex={-1} className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Equivalencias
-        </h2>
-        {editor && datos && (
-          <Button variant="outline" onClick={() => setAnadiendo(!anadiendo)} className="min-h-9 px-3 text-xs">
-            {anadiendo ? <X aria-hidden className="size-3.5" /> : <Plus aria-hidden className="size-3.5" />}
-            {anadiendo ? 'Cerrar' : 'Añadir equivalente'}
-          </Button>
-        )}
-      </div>
+    <Seccion
+      titulo="Equivalencias"
+      tituloRef={titulo}
+      accion={editor && datos && <BotonAlta abierto={anadiendo} etiqueta="Añadir equivalente" onClick={() => setAnadiendo(!anadiendo)} />}
+    >
       <div className="flex flex-col gap-3 p-4">
         {error ? <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} /> : !datos && <Cargando />}
         {datos && (
@@ -67,6 +61,6 @@ export function Equivalencias({ repuesto, editor }: { repuesto: Repuesto; editor
           </>
         )}
       </div>
-    </section>
+    </Seccion>
   )
 }

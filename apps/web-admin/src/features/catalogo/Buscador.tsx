@@ -1,8 +1,7 @@
 import { Search, X } from 'lucide-react'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useTextoDiferido } from '@/features/catalogo/useTextoDiferido'
 import { Input } from '@/shared/ui/input'
-
-const ESPERA_MS = 250
 
 interface Props {
   inicial: string
@@ -17,30 +16,8 @@ interface Props {
   autoFocus?: boolean
 }
 
-function useTexto({ inicial, onCambio }: Props) {
-  const [texto, setTexto] = useState(inicial)
-  const [previo, setPrevio] = useState(inicial)
-  const reloj = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  // La búsqueda cambió desde fuera (botón «Limpiar», atrás del navegador).
-  if (inicial !== previo) {
-    setPrevio(inicial)
-    if (inicial !== texto.trim()) setTexto(inicial)
-  }
-
-  useEffect(() => () => clearTimeout(reloj.current), [])
-
-  function escribir(valor: string, espera = ESPERA_MS) {
-    setTexto(valor)
-    clearTimeout(reloj.current)
-    if (onCambio) reloj.current = setTimeout(() => onCambio(valor.trim()), espera)
-  }
-
-  return { texto, escribir, detener: () => clearTimeout(reloj.current) }
-}
-
 export function Buscador(props: Props) {
-  const { texto, escribir, detener } = useTexto(props)
+  const { texto, escribir, detener } = useTextoDiferido(props.inicial, props.onCambio)
   const { etiqueta = 'Buscar repuesto', region } = props
   // En pantallas táctiles no se enfoca solo, para no abrir el teclado encima de los datos.
   const enfocar = props.autoFocus ?? !window.matchMedia?.('(pointer: coarse)').matches
@@ -71,7 +48,7 @@ export function Buscador(props: Props) {
         autoComplete="off"
         spellCheck={false}
         data-parada
-        className="pr-11 pl-9"
+        className="pr-11 pl-9 [&::-webkit-search-cancel-button]:appearance-none"
       />
       {texto && (
         <button
