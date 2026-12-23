@@ -89,16 +89,15 @@ construido, manda esto:
 
 | En `docs/domain` | En el proyecto |
 |---|---|
-| `GET /api/health` | `GET /api/vivo` |
 | `PDO::ATTR_EMULATE_PREPARES` | `DB_DISABLE_PREPARES=true` (`config/database.php`) |
 | `npm run build` | `pnpm build` |
 | `SUNAT_MODE`, `SUNAT_SOL_USER`, `SUNAT_SOL_PASS`, `SUNAT_CERT_BASE64` | nombres de `apps/api/.env.example`; se cierran al implementar |
 | Estados `ACCEPTED`, `OBSERVED`, `REJECTED` | `aceptado`, `observado`, `rechazado` |
-| Resumen diario y comunicación de baja | fuera del MVP: boletas una por una y anulación con nota de crédito |
+| Resumen diario | fuera del MVP: boletas una por una, se anulan con nota de crédito |
+| Comunicación de baja | el esquema ya la admite para facturas; el envío aún no está implementado |
 
 Al implementar la facturación: leer las notas del CDR además del código, confirmar en la norma
-vigente los plazos de envío y el umbral para identificar al comprador, y validar que la serie de
-la nota de crédito corresponda al tipo de comprobante que modifica.
+vigente los plazos de envío y el umbral para identificar al comprador.
 
 ## Pendiente de fases posteriores
 
