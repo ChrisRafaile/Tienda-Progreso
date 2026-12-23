@@ -76,7 +76,7 @@ export interface DatosCompra {
   lineas: { repuesto_id: number; cantidad: string; precio_unitario: string }[]
 }
 
-export const nombreDocumento = (c: ResumenCompra) => `${DOCUMENTOS[c.tipo_documento]} ${c.serie}-${c.numero}`
+export const nombreDocumento = (c: Pick<ResumenCompra, 'tipo_documento' | 'serie' | 'numero'>) => `${DOCUMENTOS[c.tipo_documento]} ${c.serie}-${c.numero}`
 
 const MONTO = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
 

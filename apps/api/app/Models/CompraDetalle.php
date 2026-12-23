@@ -29,6 +29,11 @@ class CompraDetalle extends Model
         ];
     }
 
+    public function compra(): BelongsTo
+    {
+        return $this->belongsTo(Compra::class);
+    }
+
     public function repuesto(): BelongsTo
     {
         return $this->belongsTo(Repuesto::class);

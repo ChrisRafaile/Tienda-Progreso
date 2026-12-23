@@ -27,6 +27,7 @@ decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 | `POST /api/compras` · `PUT /api/compras/{id}` · `DELETE …/{id}` | admin, almacenero | borrador; crearlo exige `Idempotency-Key` |
 | `POST /api/compras/{id}/registro` | admin, almacenero | mueve stock y costo; `regularizar` y `dejar_pendientes`; exige `Idempotency-Key` |
 | `POST /api/compras/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
+| `GET /api/repuestos/{id}/costos?pagina=` | admin, almacenero, contador | compras registradas del repuesto, con costo en soles |
 | `GET /api/repuestos/{id}/equivalencias` | con token | sustitutos directos, primero los que tienen stock |
 | `POST /api/repuestos/{id}/equivalencias` · `DELETE …/{otro}` | admin, almacenero | enlazar · quitar |
 

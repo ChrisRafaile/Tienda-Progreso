@@ -135,6 +135,10 @@ Sentry, `render.yaml`, respaldo de la base y representación impresa del comprob
 **Mejora menor del catálogo:** poder corregir cómo se escribió una marca o un modelo de vehículo
 (mayúsculas y minúsculas). Hoy queda la primera forma y no hay pantalla para cambiarla.
 
+**Mejora menor de compras:** si falta crear un proveedor o un repuesto a media factura, avisar de
+los cambios sin guardar (o guardar el borrador solo). Hoy, al salir del formulario se pierde lo
+no guardado.
+
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.

@@ -16,7 +16,7 @@ class CompraResource extends JsonResource
             'id' => $this->id,
             'proveedor' => [
                 'id' => $this->proveedor->id,
-                'nombre' => $this->proveedor->nombre_comercial ?? $this->proveedor->razon_social,
+                'nombre' => $this->proveedor->nombre(),
             ],
             ...$this->only(['tipo_documento', 'serie', 'numero']),
             'fecha_emision' => $this->fecha_emision->format('Y-m-d'),

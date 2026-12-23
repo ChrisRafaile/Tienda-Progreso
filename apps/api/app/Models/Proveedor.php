@@ -24,4 +24,10 @@ class Proveedor extends Model
     {
         return ['dias_credito' => 'integer', 'dias_entrega' => 'integer', 'activo' => 'boolean'];
     }
+
+    /** El nombre con que se le conoce en la tienda. */
+    public function nombre(): string
+    {
+        return $this->nombre_comercial ?? $this->razon_social;
+    }
 }
