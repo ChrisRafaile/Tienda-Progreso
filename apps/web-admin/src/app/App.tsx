@@ -1,50 +1,69 @@
-import { useState } from 'react'
-import { aplicarTema, leerTema, type Tema } from '@/shared/tema'
+import { Navigate, Route, Routes } from 'react-router'
+import { Armazon } from '@/app/Armazon'
+import { PantallaInicio } from '@/app/PantallaInicio'
+import { SelectorTema } from '@/app/SelectorTema'
+import { PantallaIngreso } from '@/features/acceso/PantallaIngreso'
+import { useSesion } from '@/features/acceso/sesion'
+import { PantallaUsuarios } from '@/features/acceso/usuarios/PantallaUsuarios'
+import { Esqueleto } from '@/shared/ui/esqueleto'
+import { EstadoError } from '@/shared/ui/estado-error'
 
-const OPCIONES: { valor: Tema; etiqueta: string }[] = [
-  { valor: 'sistema', etiqueta: 'Sistema' },
-  { valor: 'light', etiqueta: 'Claro' },
-  { valor: 'dark', etiqueta: 'Oscuro' },
-]
-
-/** Armazón inicial. Las pantallas llegan después de aprobar el esquema de datos. */
-export function App() {
-  const [tema, setTema] = useState<Tema>(leerTema)
-
-  function elegir(nuevo: Tema) {
-    aplicarTema(nuevo)
-    setTema(nuevo)
-  }
-
+/** Lo que se ve mientras no hay sesión, con el selector de tema a mano. */
+function SinSesion({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface px-4 py-3">
-        <p className="text-lg font-semibold">Progreso</p>
-        <fieldset className="flex rounded-md border border-input">
-          <legend className="sr-only">Tema de color</legend>
-          {OPCIONES.map(({ valor, etiqueta }) => (
-            <label
-              key={valor}
-              className="flex min-h-11 cursor-pointer items-center px-3 text-sm has-checked:bg-accent has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-ring"
-            >
-              <input
-                type="radio"
-                name="tema"
-                className="sr-only"
-                checked={tema === valor}
-                onChange={() => elegir(valor)}
-              />
-              {etiqueta}
-            </label>
-          ))}
-        </fieldset>
-      </header>
-      <main className="mx-auto max-w-2xl px-4 py-10">
-        <h1 className="text-xl font-semibold">Administración y caja</h1>
-        <p className="mt-2 text-muted-foreground">
-          La base del sistema está instalada. Todavía no hay módulos disponibles.
-        </p>
-      </main>
+      <div className="flex justify-end p-3">
+        <SelectorTema />
+      </div>
+      {children}
     </div>
+  )
+}
+
+function Cargando() {
+  return (
+    <div aria-busy="true" aria-label="Cargando tu sesión" className="flex min-h-dvh flex-col">
+      <div className="flex items-center justify-between border-b bg-surface px-4 py-5">
+        <Esqueleto className="w-24" />
+        <Esqueleto className="w-40" />
+      </div>
+      <div className="flex flex-col gap-3 px-4 py-6 sm:pl-20 lg:pl-56">
+        <Esqueleto className="h-6 w-48" />
+        <Esqueleto className="w-full max-w-md" />
+      </div>
+    </div>
+  )
+}
+
+export function App() {
+  const { estado, cargar } = useSesion()
+
+  if (estado.tipo === 'cargando') return <Cargando />
+  if (estado.tipo === 'anonimo') {
+    return (
+      <SinSesion>
+        <PantallaIngreso aviso={estado.aviso} />
+      </SinSesion>
+    )
+  }
+  if (estado.tipo === 'sin-conexion') {
+    return (
+      <SinSesion>
+        <main className="mx-auto max-w-sm px-4 py-10">
+          <EstadoError mensaje={estado.mensaje} reintentar={() => void cargar()} />
+        </main>
+      </SinSesion>
+    )
+  }
+
+  const { usuario } = estado
+  return (
+    <Armazon usuario={usuario}>
+      <Routes>
+        <Route index element={<PantallaInicio usuario={usuario} />} />
+        {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Armazon>
   )
 }

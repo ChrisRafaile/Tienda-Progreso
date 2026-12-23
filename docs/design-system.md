@@ -47,7 +47,8 @@ Controles táctiles de 44 px como mínimo. La venta se completa solo con teclado
 
 ## Componentes
 
-shadcn/ui copiado en `src/shared/ui/` y vestido con los tokens. Un solo botón primario por
+En `src/shared/ui/`, con la forma de shadcn/ui y vestidos con los tokens. Botón, campo, selector,
+esqueleto y avisos son propios; lo complejo (diálogo, buscador desplegable) se copia de shadcn/ui. Un solo botón primario por
 vista. Sin modales si cabe en la misma pantalla. Iconos Lucide, un solo grosor.
 
 ## Evitar

@@ -1,14 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, expect, it } from 'vitest'
-import { App } from '@/app/App'
-
-beforeEach(() => {
-  localStorage.clear()
-  delete document.documentElement.dataset.theme
-})
+import { fireEvent, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { abrir } from '@/test/servidor'
 
 it('fuerza el tema elegido y vuelve a seguir al sistema', () => {
-  render(<App />)
+  abrir()
 
   fireEvent.click(screen.getByLabelText('Oscuro'))
   expect(document.documentElement.dataset.theme).toBe('dark')
