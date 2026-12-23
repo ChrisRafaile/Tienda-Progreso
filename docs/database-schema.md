@@ -25,6 +25,7 @@ erDiagram
   ventas ||--o{ comprobantes : ""
   series_comprobante ||--o{ comprobantes : numera
   comprobantes ||--o{ nota_credito_detalles : ""
+  comunicaciones_baja |o--o{ comprobantes : "baja (RA)"
   repuestos ||--o{ movimientos_stock : kardex
 ```
 
@@ -40,7 +41,10 @@ La tabla de tokens de sesión la crea Sanctum al implementar el acceso.
 | No entran ventas ni movimientos a una caja cerrada; una sola caja abierta | disparador + índice único parcial |
 | Los totales cuadran (bases + IGV = total) | `CHECK` |
 | Correlativo sin duplicados; un comprobante vigente por venta | índices únicos |
-| Factura solo a RUC, con serie `F`; boleta con serie `B` | `CHECK` |
+| Factura solo a RUC, con serie `F`; boleta con serie `B`; notas de crédito `FC` o `BC` | `CHECK` |
+| Cada nota de crédito corrige un comprobante de su mismo tipo | disparador |
+| DNI de 8 dígitos y RUC de 11 en clientes y comprobantes (módulo 11 en la API) | `CHECK` |
+| Solo las facturas y sus notas se dan de baja por RA, con motivo | `CHECK` |
 | La Data API de Supabase no ve las tablas | esquema `progreso` + RLS sin políticas |
 
 Quedan a cargo de la aplicación (con tests): suma de pagos = total de la venta, costo promedio,
@@ -51,7 +55,7 @@ cálculo del IGV y que la devolución no supere lo vendido.
 | Bucket | Acceso | Contenido |
 |---|---|---|
 | `repuestos-media` | lectura pública | fotos (webp/jpeg/png, máx. 2 MB) |
-| `sunat-comprobantes` | privado, URL firmada | XML, CDR y PDF |
+| `sunat-comprobantes` | privado, URL firmada | XML, CDR y PDF (máx. 2 MB) |
 
 ## Decisiones aprobadas
 

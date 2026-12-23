@@ -63,7 +63,7 @@ select pg_temp.debe_fallar('execute boleta(2)', 'dos comprobantes vigentes para 
 update comprobantes set estado_sunat = 'rechazado';
 execute boleta(2);
 select pg_temp.afirmar((select count(*) from comprobantes) = 2, 'tras un rechazo se emite con número nuevo');
-select pg_temp.debe_fallar($q$insert into comprobantes (venta_id,ambiente,tipo,serie,numero,cliente_tipo_documento,cliente_nombre,op_gravada,op_exonerada,op_inafecta,igv,total) values ((select id from ventas),'beta','01','F001',1,'1','X',21.19,0,0,3.81,25)$q$, 'factura a un DNI');
+select pg_temp.debe_fallar($q$insert into comprobantes (venta_id,ambiente,tipo,serie,numero,cliente_tipo_documento,cliente_documento,cliente_nombre,op_gravada,op_exonerada,op_inafecta,igv,total) values ((select id from ventas),'beta','01','F001',1,'1','12345678','X',21.19,0,0,3.81,25)$q$, 'factura a un DNI');
 select pg_temp.debe_fallar($q$insert into clientes (tipo_documento, nombre) values ('6', 'Sin RUC')$q$, 'cliente RUC sin número');
 
 -- Ingreso rápido: mercadería que llegó y todavía no tiene factura cargada.
@@ -88,6 +88,37 @@ select pg_temp.debe_fallar('execute regularizar(-4)', 'regularizar otra cantidad
 execute regularizar(-5);
 select pg_temp.afirmar((select stock_actual from repuestos where sku = 'BUJ-001') = 8, 'la factura no duplica el ingreso rápido');
 select pg_temp.debe_fallar('execute regularizar(-5)', 'regularizar dos veces el mismo ingreso');
+
+-- Documento del cliente en el comprobante, notas de crédito y comunicación de baja.
+insert into ventas (sesion_caja_id, vendedor_id, total) select id, 1, 0 from sesiones_caja where cerrada_en is null;
+create temp view venta2 as select max(id) as id from progreso.ventas;
+prepare emitir(text, text, bigint, text, text, bigint) as
+  insert into comprobantes (venta_id, ambiente, tipo, serie, numero, cliente_tipo_documento, cliente_documento, cliente_nombre,
+                            referencia_id, motivo_nc, op_gravada, op_exonerada, op_inafecta, igv, total)
+  select id, 'beta', $1, $2, $3, $4, $5, 'Cliente', $6, case when $6 is not null then '01' end, 0, 0, 0, 0, 0 from venta2;
+select pg_temp.debe_fallar($q$execute emitir('03','B001',10,'1','1234567',null)$q$, 'comprobante con DNI de 7 dígitos');
+select pg_temp.debe_fallar($q$execute emitir('03','B001',10,'1',null,null)$q$, 'comprobante con DNI vacío');
+select pg_temp.debe_fallar($q$execute emitir('01','F001',1,'6','2000000101',null)$q$, 'factura con RUC de 10 dígitos');
+select pg_temp.debe_fallar($q$execute emitir('03','B001',10,'9','1',null)$q$, 'tipo de documento desconocido');
+execute emitir('01', 'F001', 1, '6', '20000001016', null);
+
+select pg_temp.debe_fallar($q$insert into series_comprobante (ambiente,tipo,serie) values ('beta','07','F002')$q$, 'nota de crédito con serie de factura');
+insert into series_comprobante (ambiente, tipo, serie) values ('beta', '07', 'FC01'), ('beta', '07', 'BC01');
+create temp view factura as select id from progreso.comprobantes where serie = 'F001';
+create temp view boleta_vigente as select id from progreso.comprobantes where serie = 'B001' and numero = 2;
+select pg_temp.debe_fallar(format($q$execute emitir('07','FC01',1,'6','20000001016',%s)$q$, (select id from boleta_vigente)), 'nota FC sobre una boleta');
+select pg_temp.debe_fallar(format($q$execute emitir('07','BC01',1,'6','20000001016',%s)$q$, (select id from factura)), 'nota BC sobre una factura');
+select format($q$execute emitir('07','FC01',1,'6','20000001016',%s)$q$, id) from factura \gexec
+
+update comprobantes set pdf_path = 'beta/F001-1.pdf' where serie = 'F001';
+select pg_temp.afirmar((select pdf_path from comprobantes where serie = 'F001') is not null, 'se guarda la ruta del PDF');
+select pg_temp.debe_fallar($q$update comprobantes set estado_sunat = 'baja' where serie = 'F001'$q$, 'baja sin comunicación');
+insert into comunicaciones_baja (ambiente, fecha_generacion, correlativo) values ('beta', current_date, 1);
+select pg_temp.debe_fallar($q$update comprobantes set baja_id = (select id from comunicaciones_baja), baja_motivo = 'error' where serie = 'B001' and numero = 2$q$, 'comunicación de baja de una boleta');
+select pg_temp.debe_fallar($q$update comprobantes set baja_id = (select id from comunicaciones_baja) where serie = 'F001'$q$, 'baja sin motivo');
+update comprobantes set baja_id = (select id from comunicaciones_baja), baja_motivo = 'error en el RUC', estado_sunat = 'baja' where serie = 'F001';
+execute emitir('01', 'F001', 2, '6', '20000001016', null);
+select pg_temp.afirmar((select count(*) from comprobantes where serie = 'F001') = 2, 'tras la baja se emite con número nuevo');
 
 select pg_temp.afirmar(not exists (select 1 from pg_tables where schemaname = 'progreso' and not rowsecurity), 'RLS activo en todas las tablas');
 rollback;
