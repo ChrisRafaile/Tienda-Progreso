@@ -74,6 +74,20 @@ describe('ficha de una compra', () => {
     expect(screen.queryByRole('columnheader', { name: /sin IGV/ })).not.toBeInTheDocument()
   })
 
+  it('solo en una factura dice cómo se digitaron los precios', async () => {
+    sesion('admin', {
+      'GET /compras/5': () => [200, ficha()],
+      'GET /compras/6': () => [200, ficha({ id: 6, tipo_documento: '03', igv: '0.00', precios_con_igv: true })],
+    })
+    const factura = abrir('/compras/5')
+    expect(await screen.findByText('Precios digitados')).toBeInTheDocument()
+    factura.unmount()
+
+    abrir('/compras/6')
+    expect(await screen.findByRole('heading', { name: 'Boleta F001-123' })).toBeInTheDocument()
+    expect(screen.queryByText('Precios digitados')).not.toBeInTheDocument()
+  })
+
   it('pide decidir cada ingreso pendiente y registra con clave', async () => {
     const otro = { ...INGRESO, id: 13, cantidad: '2.000' }
     let registrada = false

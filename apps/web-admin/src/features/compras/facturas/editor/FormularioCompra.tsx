@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
 import { CamposDocumento } from '@/features/compras/facturas/editor/CamposDocumento'
-import { leerCompra, lineasDe } from '@/features/compras/facturas/editor/datos'
+import { leerCompra, lineasDe, notaIgv } from '@/features/compras/facturas/editor/datos'
 import { Lineas } from '@/features/compras/facturas/editor/Lineas'
 import { type Elegido, SelectorProveedor } from '@/features/compras/facturas/editor/SelectorProveedor'
 import type { Compra, DatosCompra, Moneda, TipoDocumento } from '@/features/compras/facturas/tipos'
@@ -52,7 +52,7 @@ export function FormularioCompra({ compra, onGuardar }: Props) {
         </div>
       </Seccion>
       <Seccion titulo="Repuestos">
-        <Lineas lineas={lineas} cambiar={elegido.setLineas} moneda={moneda} errores={errores} />
+        <Lineas lineas={lineas} cambiar={elegido.setLineas} moneda={moneda} igv={notaIgv(tipo, conIgv)} errores={errores} />
       </Seccion>
       {general && (
         <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-destructive">

@@ -11,6 +11,13 @@ export interface Linea {
 export const lineasDe = (compra: Compra | undefined): Linea[] =>
   compra?.lineas.map((l) => ({ repuesto: l.repuesto, cantidad: cantidad(l.cantidad), precio: cantidad(l.precio_unitario) })) ?? []
 
+/** Qué incluye el precio que se digita. En «otro documento» no se sabe si hay IGV. */
+export function notaIgv(tipo: TipoDocumento, conIgv: boolean) {
+  if (tipo === '00') return ''
+
+  return tipo === '01' && !conIgv ? ' (sin\u00a0IGV)' : ' (con\u00a0IGV)'
+}
+
 /** Lo que dicen los campos del documento, más lo que se eligió fuera de ellos. */
 export function leerCompra(
   formulario: HTMLFormElement,

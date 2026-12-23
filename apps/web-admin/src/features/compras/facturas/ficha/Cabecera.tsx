@@ -26,7 +26,8 @@ export function Cabecera({ compra: c, tituloRef }: { compra: Compra; tituloRef: 
         <Dato nombre="Proveedor" valor={c.proveedor.nombre} />
         <Dato nombre="Emisión" valor={fechaCorta(c.fecha_emision)} />
         <Dato nombre="Moneda" valor={c.moneda === 'USD' ? `Dólares a ${cantidad(c.tipo_cambio)}` : 'Soles'} />
-        <Dato nombre="Precios digitados" valor={c.precios_con_igv ? 'Con IGV' : 'Sin IGV'} />
+        {/* Solo en la factura se elige: en los demás no hay IGV que separar. */}
+        {c.tipo_documento === '01' && <Dato nombre="Precios digitados" valor={c.precios_con_igv ? 'Con IGV' : 'Sin IGV'} />}
       </dl>
     </div>
   )
