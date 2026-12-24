@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AjusteController;
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConteoController;
@@ -73,6 +74,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('idempotente')->whereNumber('repuesto');
         Route::post('/ingresos-rapidos/{ingreso}/anulacion', [IngresoRapidoController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('ingreso');
+        Route::post('/repuestos/{repuesto}/ajustes', AjusteController::class)
+            ->middleware('idempotente')->whereNumber('repuesto');
         Route::post('/compras/{compra}/anulacion', [CompraController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('compra');
 

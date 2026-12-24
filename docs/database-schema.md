@@ -130,6 +130,12 @@ inicial (con inventario).
 - El costo es opcional, en soles sin IGV, solo lo anota el admin y nunca pisa el de una compra.
 - Los ingresos rápidos pendientes ya están en el anaquel: se cuentan y siguen esperando factura.
 
+### Ajustes
+
+- Solo el admin, con motivo: entrada o salida desde la ficha, también de un repuesto de baja.
+- Una salida no puede dejar el stock en negativo. Exigen `Idempotency-Key`.
+- No cambian el costo promedio ni se editan: un ajuste equivocado se corrige con otro.
+
 **El día del conteo:** registrar primero las facturas de la mercadería que ya está en el anaquel.
 Si se registran después, esas unidades entran dos veces.
 
