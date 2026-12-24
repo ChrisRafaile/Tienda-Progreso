@@ -126,6 +126,7 @@ Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja,
 | Historial de costos | sí | el repuesto | menos de 1 ms |
 | Faltan contar | sí | ninguno | 10 ms |
 | Kardex de la ficha | sí | fechas y tipo | 10 ms con 20 000 movimientos en un repuesto |
+| Stock mínimo | sí | texto, categoría y anaquel | 1 ms con 8 000 repuestos (4 ms por texto) |
 | Usuarios | sí, desde esta revisión | ninguno | son pocas cuentas |
 
 Pendiente, anotado y sin urgencia:
@@ -174,6 +175,9 @@ Sentry, `render.yaml`, respaldo de la base y representación impresa del comprob
 **Mejora menor de compras:** si falta crear un proveedor o un repuesto a media factura, avisar de
 los cambios sin guardar (o guardar el borrador solo). Hoy, al salir del formulario se pierde lo
 no guardado.
+
+**Mejora futura de inventario:** fijar el stock mínimo de muchos repuestos a la vez. Hoy se pone uno
+por uno al editar cada repuesto, y sin mínimo no hay aviso.
 
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa

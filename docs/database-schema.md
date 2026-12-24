@@ -119,7 +119,9 @@ inicial (con inventario).
 ## Inventario (decisiones aprobadas)
 
 - Cuentan el admin y el almacenero; **ajusta solo el admin**. El kardex y las alertas los ven ambos.
-- Las alertas de stock mínimo avisan solo si el mínimo es mayor que 0.
+- Las alertas de stock mínimo avisan solo si el mínimo es mayor que 0: repuestos activos con el stock
+  en el mínimo o por debajo. Primero lo agotado y lo más lejos de su mínimo. Se ven en su lista, en
+  Inicio y en la ficha; el índice `repuestos_criticos` guarda solo esas filas.
 
 ### Conteo inicial
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,12 @@ class Repuesto extends Model
             'stock_minimo' => 'decimal:3',
             'activo' => 'boolean',
         ];
+    }
+
+    /** Lo que avisa stock mínimo: sin un mínimo puesto no se avisa. Coincide con el índice `repuestos_criticos`. */
+    public function scopeBajoMinimo(Builder $consulta): void
+    {
+        $consulta->where('activo', true)->where('stock_minimo', '>', 0)->whereColumn('stock_actual', '<=', 'stock_minimo');
     }
 
     public function marca(): BelongsTo
