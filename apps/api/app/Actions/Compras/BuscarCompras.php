@@ -3,6 +3,7 @@
 namespace App\Actions\Compras;
 
 use App\Models\Compra;
+use App\Support\Pagina;
 use App\Support\Palabras;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,9 +12,7 @@ use Illuminate\Support\Str;
 /** Por proveedor o por el número del documento, las más recientes primero. */
 class BuscarCompras
 {
-    private const POR_PAGINA = 25;
-
-    public function __invoke(string $texto, string $estado, int $pagina): LengthAwarePaginator
+    public function __invoke(string $texto, string $estado, Pagina $pagina): LengthAwarePaginator
     {
         $consulta = Compra::with('proveedor');
 
@@ -25,7 +24,7 @@ class BuscarCompras
         }
 
         return $consulta->orderByDesc('fecha_emision')->orderByDesc('id')
-            ->paginate(self::POR_PAGINA, ['*'], 'pagina', $pagina);
+            ->paginate($pagina->tamano, ['*'], 'page', $pagina->numero);
     }
 
     private function filtrar(Builder $consulta, string $texto): void

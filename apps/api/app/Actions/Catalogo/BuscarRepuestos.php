@@ -4,6 +4,7 @@ namespace App\Actions\Catalogo;
 
 use App\Models\Repuesto;
 use App\Models\RepuestoCodigo;
+use App\Support\Pagina;
 use App\Support\Palabras;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,12 +13,10 @@ use Illuminate\Support\Str;
 /** Por palabras del nombre o la marca (sin tildes), o por SKU y códigos (sin guiones). */
 class BuscarRepuestos
 {
-    private const POR_PAGINA = 25;
-
     private const SKU_NORMALIZADO = "regexp_replace(upper(sku), '[^A-Z0-9]', '', 'g')";
 
     /** `$auto` lleva lo que se sepa de auto_marca, auto_modelo, auto_motor y anio. */
-    public function __invoke(string $texto, bool $inactivos, int $pagina, array $auto = []): LengthAwarePaginator
+    public function __invoke(string $texto, bool $inactivos, Pagina $pagina, array $auto = []): LengthAwarePaginator
     {
         $consulta = Repuesto::with(['marca', 'categoria', 'codigos']);
 
@@ -31,7 +30,7 @@ class BuscarRepuestos
             $consulta->whereHas('vehiculos', fn (Builder $vehiculo) => $this->queSeaDe($vehiculo, $auto));
         }
 
-        return $consulta->orderBy('nombre')->orderBy('id')->paginate(self::POR_PAGINA, ['*'], 'pagina', $pagina);
+        return $consulta->orderBy('nombre')->orderBy('id')->paginate($pagina->tamano, ['*'], 'page', $pagina->numero);
     }
 
     private function filtrar(Builder $consulta, string $texto): void

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { FichaConteo } from '@/features/inventario/conteo/tipos'
 import { sesion } from '@/test/compras'
@@ -122,7 +122,7 @@ describe('conteo inicial', () => {
     await pulsar('Guardar conteo')
 
     expect(await screen.findByText('La cantidad es demasiado grande.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Cantidad en anaquel')).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText('Cantidad en anaquel')).toHaveFocus())
   })
 
   it('un código desconocido lo dice y lleva a crear el repuesto', async () => {
@@ -163,5 +163,26 @@ describe('conteo inicial', () => {
 
     expect(await screen.findByRole('heading', { name: /Hola/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Conteo inicial' })).not.toBeInTheDocument()
+  })
+
+  it('si una lectura anterior responde tarde, no reemplaza a la última', async () => {
+    const OTRA = repuesto({ id: 8, sku: 'PRG-FLT-001', nombre: 'Filtro de aceite' })
+    let responderPrimera = () => {}
+    conteo('almacenero', {
+      'GET /repuestos': (_, consulta) =>
+        consulta.get('q') === 'lenta'
+          ? new Promise((resolver) => (responderPrimera = () => resolver([200, pagina([BUJIA])])))
+          : [200, pagina([OTRA])],
+      'GET /repuestos/8/conteo': () => [200, fichaConteo({ repuesto: { ...PENDIENTE, id: 8, nombre: 'Filtro de aceite', activo: true } })],
+    })
+    abrir('/conteo')
+    await screen.findByText('1 de 2 contados')
+
+    escanear('lenta')
+    escanear('rapida')
+    await screen.findByLabelText('Cantidad en anaquel')
+    await act(async () => responderPrimera())
+
+    expect(screen.getByText('Filtro de aceite')).toBeInTheDocument()
   })
 })

@@ -75,7 +75,7 @@ describe('anular un ingreso', () => {
     escribir('Motivo de la anulación', 'Cantidad equivocada')
     await pulsar('Anular ingreso')
 
-    await waitFor(() => expect(llamadas.filter((l) => l.clave === 'GET /ingresos-rapidos').at(-1)?.consulta.get('pagina')).toBe('1'))
+    await waitFor(() => expect(llamadas.filter((l) => l.clave === 'GET /ingresos-rapidos').at(-1)?.consulta.get('page')).toBe('1'))
   })
 })
 
@@ -84,7 +84,7 @@ async function abrirAnulacionEnPagina2() {
     'GET /ingresos-rapidos': () => [200, { ...pagina([INGRESO]), total: 26, pagina: 2 }],
     [ANULACION]: () => [201, { stock_actual: '4.000' }],
   })
-  abrir('/ingresos?pagina=2')
+  abrir('/ingresos?page=2')
   await pulsar(BOTON)
 
   return llamadas

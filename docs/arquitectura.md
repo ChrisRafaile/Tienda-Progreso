@@ -102,6 +102,41 @@ compensa el cambio.
 ### ADR-11 · TypeScript 6.0
 `typescript-eslint` aún no admite TypeScript 7. Subir cuando lo haga.
 
+### ADR-12 · Listados paginados en el servidor
+
+Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja, comprobantes):
+
+- Todo listado acepta `page` y `per_page` (25 por defecto, 10 en el historial de costos, tope 100)
+  y responde `total`, `pagina` y `por_pagina`. Los filtros se aplican en la API.
+- En las tablas que crecen, filtros y órdenes usan índice; lo que hoy no, está anotado abajo.
+- Lo que se muestra por fila se carga por adelantado:
+  `ListadosTest` falla si traer más filas hace más consultas. En lo que crece rápido se mide con
+  `explain analyze` y volumen antes de darlo por bueno.
+- En la web, los filtros de texto esperan 250 ms, las respuestas atrasadas se descartan y no se
+  vuelve a pedir lo que ya está a la vista.
+
+**Revisión del 2026-12-24** (8 000 repuestos, 6 000 compras, 150 000 movimientos):
+
+| Listado | Paginado | Filtros en la API | Consulta más pesada |
+|---|---|---|---|
+| Catálogo | sí | texto, inactivos, vehículo | 3 ms; con texto o código, hasta 40 ms |
+| Proveedores | sí | RUC o nombre, inactivos | menos de 1 ms |
+| Compras | sí | proveedor o número, estado | menos de 1 ms (antes 2 ms) |
+| Por regularizar | sí | ninguno | menos de 1 ms (antes 25 ms) |
+| Historial de costos | sí | el repuesto | menos de 1 ms |
+| Faltan contar | sí | ninguno | 10 ms |
+| Usuarios | sí, desde esta revisión | ninguno | son pocas cuentas |
+
+Pendiente, anotado y sin urgencia:
+
+- `GET /vehiculos` trae todos los autos con repuestos para llenar el filtro. Cuando pasen de unos
+  cientos, pedir marcas, luego modelos, luego motores.
+- Marcas y categorías (`/catalogo/opciones`), equivalencias y compatibilidades de una ficha van
+  enteras: las acota el catálogo o el repuesto.
+- La búsqueda por texto o código del catálogo recorre los repuestos. Con decenas de miles habrá que
+  partirla en consultas que usen índice.
+- Sin filtros todavía en «Por regularizar» y «Faltan contar» (el conteo busca con el lector).
+
 ## Disponibilidad
 
 `GET /api/vivo` responde `200` si la API y la base contestan, `503` si no. Better Stack lo

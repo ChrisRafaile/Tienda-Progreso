@@ -9,14 +9,14 @@ export interface FiltrosBase {
 
 export const leerBase = (parametros: URLSearchParams): FiltrosBase => ({
   q: parametros.get('q') ?? '',
-  pagina: Number(parametros.get('pagina')) || 1,
+  pagina: Number(parametros.get('page')) || 1,
   inactivos: parametros.has('inactivos'),
 })
 
 export function escribirBase({ q, pagina, inactivos }: FiltrosBase) {
   const parametros = new URLSearchParams()
   if (q) parametros.set('q', q)
-  if (pagina > 1) parametros.set('pagina', String(pagina))
+  if (pagina > 1) parametros.set('page', String(pagina))
   if (inactivos) parametros.set('inactivos', '1')
 
   return parametros

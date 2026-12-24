@@ -9,24 +9,22 @@ use App\Http\Requests\Compras\IngresoRapidoRequest;
 use App\Http\Resources\IngresoResource;
 use App\Models\MovimientoStock;
 use App\Models\Repuesto;
+use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class IngresoRapidoController
 {
-    private const POR_PAGINA = 25;
-
     /** Los que esperan factura, primero los más antiguos. */
     public function index(Request $request): JsonResponse
     {
+        $pedida = Pagina::de($request);
         $pagina = MovimientoStock::porRegularizar()->with(['repuesto', 'usuario'])->orderBy('id')
-            ->paginate(self::POR_PAGINA, ['*'], 'pagina', max(1, min($request->integer('pagina', 1), 100000)));
+            ->paginate($pedida->tamano, ['*'], 'page', $pedida->numero);
 
         return response()->json([
             'ingresos' => IngresoResource::collection($pagina->items()),
-            'total' => $pagina->total(),
-            'pagina' => $pagina->currentPage(),
-            'por_pagina' => $pagina->perPage(),
+            ...Pagina::datos($pagina),
         ]);
     }
 

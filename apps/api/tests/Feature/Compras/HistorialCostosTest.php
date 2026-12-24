@@ -13,7 +13,7 @@ class HistorialCostosTest extends TestCase
 
     private function historial(int $repuesto, string $rol = 'admin', int $pagina = 1): TestResponse
     {
-        return $this->con($this->token($this->usuario($rol)))->getJson("/api/repuestos/{$repuesto}/costos?pagina={$pagina}");
+        return $this->con($this->token($this->usuario($rol)))->getJson("/api/repuestos/{$repuesto}/costos?page={$pagina}");
     }
 
     private function comprado(array $lineas, array $datos = []): int

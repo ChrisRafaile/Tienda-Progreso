@@ -5,30 +5,32 @@ decisiones en [`../../docs/arquitectura.md`](../../docs/arquitectura.md).
 
 ## Rutas
 
+Todo listado acepta además `per_page` (tope 100) y responde `total`, `pagina` y `por_pagina`.
+
 | Ruta | Quién | Qué hace |
 |---|---|---|
 | `GET /api/vivo` | cualquiera | chequeo de vida |
 | `POST /api/sesion` | cualquiera | ingresa y entrega el token |
 | `GET` · `DELETE /api/sesion` | con token | quién soy · salir |
-| `GET` · `POST /api/usuarios` | admin | listar · crear |
+| `GET /api/usuarios?page=` · `POST /api/usuarios` | admin | listar · crear |
 | `PATCH /api/usuarios/{id}` | admin | nombre, rol, contraseña, alta o baja |
-| `GET /api/repuestos?q=&pagina=&inactivos=` | con token | buscar y listar (25 por página) |
+| `GET /api/repuestos?q=&page=&inactivos=` | con token | buscar y listar (25 por página) |
 | `GET /api/repuestos/{id}` · `GET /api/catalogo/opciones` | con token | ficha · marcas y categorías |
 | `POST /api/repuestos` · `PATCH /api/repuestos/{id}` | admin, almacenero | alta · edición y baja |
 | `GET /api/repuestos?auto_marca=&auto_modelo=&anio=&auto_motor=` | con token | los que le sirven a un auto (se combina con `q`) |
 | `GET /api/vehiculos` · `GET /api/repuestos/{id}/compatibilidades` | con token | autos con repuestos · autos de un repuesto |
 | `POST /api/repuestos/{id}/compatibilidades` · `DELETE …/{vehiculo}` | admin, almacenero | agregar · quitar |
 | `POST /api/repuestos/{id}/ingresos-rapidos` | admin | ingresar sin factura; exige `Idempotency-Key` |
-| `GET /api/ingresos-rapidos?pagina=` | admin, almacenero | ingresos por regularizar |
+| `GET /api/ingresos-rapidos?page=` | admin, almacenero | ingresos por regularizar |
 | `POST /api/ingresos-rapidos/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
-| `GET /api/proveedores?q=&pagina=&inactivos=` · `GET /api/proveedores/{id}` | admin, almacenero | buscar por RUC o nombre · ficha |
+| `GET /api/proveedores?q=&page=&inactivos=` · `GET /api/proveedores/{id}` | admin, almacenero | buscar por RUC o nombre · ficha |
 | `POST /api/proveedores` · `PATCH /api/proveedores/{id}` | admin, almacenero | alta · edición y baja |
-| `GET /api/compras?q=&estado=&pagina=` · `GET /api/compras/{id}` | admin, almacenero | lista · ficha con ingresos pendientes y alertas de precio |
+| `GET /api/compras?q=&estado=&page=` · `GET /api/compras/{id}` | admin, almacenero | lista · ficha con ingresos pendientes y alertas de precio |
 | `POST /api/compras` · `PUT /api/compras/{id}` · `DELETE …/{id}` | admin, almacenero | borrador; crearlo exige `Idempotency-Key` |
 | `POST /api/compras/{id}/registro` | admin, almacenero | mueve stock y costo; `regularizar` y `dejar_pendientes`; exige `Idempotency-Key` |
 | `POST /api/compras/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
-| `GET /api/repuestos/{id}/costos?pagina=` | admin, almacenero, contador | compras registradas del repuesto, con costo en soles |
-| `GET /api/conteo?pagina=` · `GET /api/repuestos/{id}/conteo` | admin, almacenero | avance y lo que falta · qué hay antes de contar |
+| `GET /api/repuestos/{id}/costos?page=` | admin, almacenero, contador | compras registradas del repuesto, con costo en soles |
+| `GET /api/conteo?page=` · `GET /api/repuestos/{id}/conteo` | admin, almacenero | avance y lo que falta · qué hay antes de contar |
 | `POST /api/repuestos/{id}/conteo` | admin, almacenero | conteo inicial, una vez; `costo_unitario` solo admin; exige `Idempotency-Key` |
 | `GET /api/repuestos/{id}/equivalencias` | con token | sustitutos directos, primero los que tienen stock |
 | `POST /api/repuestos/{id}/equivalencias` · `DELETE …/{otro}` | admin, almacenero | enlazar · quitar |

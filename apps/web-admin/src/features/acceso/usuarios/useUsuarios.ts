@@ -1,41 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { actualizarUsuario, crearUsuario, listarUsuarios } from '@/features/acceso/api'
 import type { DatosUsuario, Usuario } from '@/features/acceso/tipos'
-import { mensajeDe } from '@/shared/api'
-
-type Lista = { tipo: 'cargando' } | { tipo: 'error'; mensaje: string } | { tipo: 'lista'; usuarios: Usuario[] }
-
-const porNombre = (a: Usuario, b: Usuario) => a.nombre.localeCompare(b.nombre, 'es')
+import { useConsulta } from '@/shared/useConsulta'
 
 export function useUsuarios() {
-  const [lista, setLista] = useState<Lista>({ tipo: 'cargando' })
+  const [pagina, setPagina] = useState(1)
+  const consultar = useCallback(() => listarUsuarios(pagina), [pagina])
+  const { datos, error, recargar } = useConsulta(consultar)
 
-  const pedirLista = useCallback(
-    () =>
-      listarUsuarios().then(
-        ({ usuarios }) => setLista({ tipo: 'lista', usuarios }),
-        (error: unknown) => setLista({ tipo: 'error', mensaje: mensajeDe(error) }),
-      ),
-    [],
-  )
-
-  useEffect(() => void pedirLista(), [pedirLista])
-
-  const recargar = () => {
-    setLista({ tipo: 'cargando' })
-    void pedirLista()
-  }
-
-  /** Crea o actualiza y deja la lista al día. Los errores los muestra el formulario. */
-  async function guardar(datos: DatosUsuario, id?: number): Promise<Usuario> {
-    const { usuario } = id === undefined ? await crearUsuario(datos) : await actualizarUsuario(id, datos)
-    setLista((previa) =>
-      previa.tipo === 'lista'
-        ? { tipo: 'lista', usuarios: [...previa.usuarios.filter((u) => u.id !== usuario.id), usuario].sort(porNombre) }
-        : previa,
-    )
+  /** Crea o actualiza y vuelve a leer la página. Los errores los muestra el formulario. */
+  async function guardar(cambios: DatosUsuario, id?: number): Promise<Usuario> {
+    const { usuario } = id === undefined ? await crearUsuario(cambios) : await actualizarUsuario(id, cambios)
+    recargar()
     return usuario
   }
 
-  return { lista, recargar, guardar }
+  return { datos, error, recargar, guardar, irA: setPagina }
 }

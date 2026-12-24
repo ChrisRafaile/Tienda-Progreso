@@ -1,7 +1,7 @@
 import type { Avance, FichaConteo } from '@/features/inventario/conteo/tipos'
 import { pedir } from '@/shared/api'
 
-export const pedirAvance = (pagina: number) => pedir<Avance>(`/conteo?pagina=${pagina}`)
+export const pedirAvance = (pagina: number) => pedir<Avance>(`/conteo?page=${pagina}`)
 
 export const pedirFichaConteo = (id: number) => pedir<FichaConteo>(`/repuestos/${id}/conteo`)
 

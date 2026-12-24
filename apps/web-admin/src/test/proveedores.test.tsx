@@ -119,7 +119,7 @@ describe('alta y edición', () => {
     await pulsar('Crear proveedor')
 
     expect(await screen.findByText('Ese RUC no es válido: revisa los dígitos.')).toBeInTheDocument()
-    expect(screen.getByLabelText('RUC')).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText('RUC')).toHaveFocus())
     expect(screen.getByLabelText('Razón social')).toHaveValue('Otra S.A.')
   })
 

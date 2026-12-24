@@ -12,7 +12,7 @@ interface Filtros {
 export function listarRepuestos({ q = '', pagina = 1, inactivos = false, auto = SIN_AUTO }: Filtros) {
   const parametros = new URLSearchParams(puestos(auto))
   if (q) parametros.set('q', q)
-  if (pagina > 1) parametros.set('pagina', String(pagina))
+  if (pagina > 1) parametros.set('page', String(pagina))
   if (inactivos) parametros.set('inactivos', '1')
   const consulta = parametros.toString()
 

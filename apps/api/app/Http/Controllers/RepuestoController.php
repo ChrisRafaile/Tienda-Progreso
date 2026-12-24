@@ -10,6 +10,7 @@ use App\Http\Resources\RepuestoResource;
 use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Repuesto;
+use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
 
 class RepuestoController
@@ -20,15 +21,13 @@ class RepuestoController
         $pagina = $buscar(
             is_string($texto) ? mb_substr($texto, 0, 80) : '',
             $request->boolean('inactivos'),
-            max(1, min($request->integer('pagina', 1), 100000)),
+            Pagina::de($request),
             $request->validated(),
         );
 
         return response()->json([
             'repuestos' => RepuestoResource::collection($pagina->items()),
-            'total' => $pagina->total(),
-            'pagina' => $pagina->currentPage(),
-            'por_pagina' => $pagina->perPage(),
+            ...Pagina::datos($pagina),
         ]);
     }
 

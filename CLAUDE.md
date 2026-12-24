@@ -39,6 +39,17 @@ composer lint && composer test
 - Escrituras de dinero o stock: transacción e `Idempotency-Key`.
 - Color: solo tokens de `tokens.css`.
 
+## Listados (todo módulo, actual y futuro)
+
+Nunca traer una tabla completa. Detalle y excepciones en `docs/arquitectura.md`.
+
+- **API:** `?page=` y `?per_page=` (tope 100) con `App\Support\Pagina`; filtros relevantes en el
+  servidor.
+- **Base:** un índice para cada filtro y orden usado; sin N+1 (`tests/Feature/ListadosTest.php`, y
+  cada listado nuevo se agrega ahí); `explain analyze` con volumen en lo que crece rápido.
+- **Web:** espera al escribir en filtros de texto, descartar respuestas viejas (`useConsulta`) y no
+  volver a pedir lo que ya está en pantalla.
+
 ## Repositorio público
 
 Nunca versionar `.env`, `service_role`, Clave SOL, certificados (`.pfx`, `.p12`, `.pem`),
