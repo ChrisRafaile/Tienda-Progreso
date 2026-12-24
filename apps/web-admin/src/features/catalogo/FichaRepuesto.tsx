@@ -14,6 +14,8 @@ import { IngresoRapido } from '@/features/compras/ingresos/IngresoRapido'
 import { HistorialCostos } from '@/features/compras/costos/HistorialCostos'
 import { puedeComprar, puedeIngresar } from '@/features/compras/tipos'
 import { AjusteStock } from '@/features/inventario/ajustes/AjusteStock'
+import { Kardex } from '@/features/inventario/kardex/Kardex'
+import { puedeVerKardex } from '@/features/inventario/kardex/tipos'
 import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/catalogo/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { buttonVariants } from '@/shared/ui/button'
@@ -112,6 +114,7 @@ function Ficha({ repuesto, rol, onCambio }: PropsFicha) {
       {repuesto.costo_promedio !== undefined && (
         <HistorialCostos key={`costos-${repuesto.id}`} repuestoId={repuesto.id} comprador={puedeComprar(rol)} />
       )}
+      {puedeVerKardex(rol) && <Kardex key={`kardex-${repuesto.id}`} repuestoId={repuesto.id} stock={repuesto.stock_actual} />}
       {repuesto.descripcion && (
         <section aria-label="Descripción" className="rounded-lg border bg-surface p-4 text-sm whitespace-pre-line text-foreground">
           {repuesto.descripcion}
