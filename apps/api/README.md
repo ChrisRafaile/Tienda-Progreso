@@ -30,6 +30,7 @@ Todo listado acepta además `per_page` (tope 100) y responde `total`, `pagina` y
 | `POST /api/compras/{id}/registro` | admin, almacenero | mueve stock y costo; `regularizar` y `dejar_pendientes`; exige `Idempotency-Key` |
 | `POST /api/compras/{id}/anulacion` | admin | anular con motivo; exige `Idempotency-Key` |
 | `GET /api/repuestos/{id}/costos?page=` | admin, almacenero, contador | compras registradas del repuesto, con costo en soles |
+| `GET /api/repuestos/{id}/kardex?tipo=&desde=&hasta=&page=` | admin, almacenero | movimientos con stock resultante y documento; 10 por página |
 | `POST /api/repuestos/{id}/ajustes` | admin | `sentido` (entrada o salida), `cantidad` y `motivo`; exige `Idempotency-Key` |
 | `GET /api/conteo?page=` · `GET /api/repuestos/{id}/conteo` | admin, almacenero | avance y lo que falta · qué hay antes de contar |
 | `POST /api/repuestos/{id}/conteo` | admin, almacenero | conteo inicial, una vez; `costo_unitario` solo admin; exige `Idempotency-Key` |

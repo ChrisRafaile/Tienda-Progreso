@@ -24,7 +24,7 @@ class AnularCompra
                 ->orderBy('id')->get()->groupBy('repuesto_id');
 
             foreach ($lineas as $id => $suyas) {
-                $this->revertir($compra, $repuestos[$id], $suyas, $movimientos[$id], $autorId);
+                $this->revertir($compra, $repuestos[$id], $suyas, $movimientos[$id], $motivo, $autorId);
             }
             $compra->update(['estado' => 'anulada']);
             Auditoria::registrar('compra.anulada', 'compra', $compra->id, $autorId, [
@@ -35,7 +35,7 @@ class AnularCompra
         });
     }
 
-    private function revertir(Compra $compra, Repuesto $repuesto, Collection $lineas, Collection $movimientos, int $autorId): void
+    private function revertir(Compra $compra, Repuesto $repuesto, Collection $lineas, Collection $movimientos, string $motivo, int $autorId): void
     {
         $entradas = $movimientos->where('tipo', 'compra');
         $cubiertos = $movimientos->where('tipo', 'regularizacion');
@@ -59,7 +59,7 @@ class AnularCompra
         }
         foreach ($entradas as $entrada) {
             MovimientoStock::create([
-                ...$fila, 'tipo' => 'anulacion_compra', 'cantidad' => "-{$entrada->cantidad}",
+                ...$fila, 'tipo' => 'anulacion_compra', 'cantidad' => "-{$entrada->cantidad}", 'motivo' => $motivo,
                 'costo_unitario' => $entrada->costo_unitario, 'compra_detalle_id' => $entrada->compra_detalle_id,
             ]);
         }

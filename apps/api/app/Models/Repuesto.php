@@ -59,6 +59,11 @@ class Repuesto extends Model
         return static::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
     }
 
+    public function movimientos(): HasMany
+    {
+        return $this->hasMany(MovimientoStock::class);
+    }
+
     /** Autos a los que les sirve. */
     public function vehiculos(): BelongsToMany
     {

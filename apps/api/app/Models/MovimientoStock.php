@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Kardex: solo se inserta. El stock del repuesto lo actualiza la base. */
 class MovimientoStock extends Model
 {
+    /** Los que admite la base. */
+    public const TIPOS = [
+        'saldo_inicial', 'compra', 'venta', 'ajuste', 'devolucion', 'anulacion_compra', 'anulacion_venta',
+        'ingreso_rapido', 'regularizacion', 'anulacion_ingreso',
+    ];
+
     public $timestamps = false;
 
     protected $table = 'movimientos_stock';
@@ -30,6 +36,11 @@ class MovimientoStock extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class);
+    }
+
+    public function compraDetalle(): BelongsTo
+    {
+        return $this->belongsTo(CompraDetalle::class);
     }
 
     /** Ingresos rápidos sin anular y que ninguna factura ha descontado todavía. */
