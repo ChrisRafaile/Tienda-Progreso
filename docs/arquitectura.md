@@ -176,6 +176,9 @@ Sentry, `render.yaml`, respaldo de la base y representación impresa del comprob
 los cambios sin guardar (o guardar el borrador solo). Hoy, al salir del formulario se pierde lo
 no guardado.
 
+**Mejora futura de inventario:** fijar el stock mínimo de muchos repuestos a la vez. Hoy se pone uno
+por uno al editar cada repuesto, y sin mínimo no hay aviso.
+
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
