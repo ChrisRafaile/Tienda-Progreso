@@ -146,7 +146,7 @@ describe('lista del catálogo', () => {
 
   it('pasa de página', async () => {
     const llamadas = catalogo('vendedor', [repuesto()], {
-      'GET /repuestos': (_, consulta) => [200, pagina([repuesto()], { total: 27, pagina: Number(consulta.get('pagina') ?? 1) })],
+      'GET /repuestos': (_, consulta) => [200, pagina([repuesto()], { total: 27, pagina: Number(consulta.get('page') ?? 1) })],
     })
     abrir('/catalogo')
     expect(await screen.findByText('1–25 de 27')).toBeInTheDocument()
@@ -154,7 +154,7 @@ describe('lista del catálogo', () => {
     await pulsar('Siguiente')
 
     expect(await screen.findByText('26–27 de 27')).toBeInTheDocument()
-    expect(llamadas.at(-1)?.consulta.get('pagina')).toBe('2')
+    expect(llamadas.at(-1)?.consulta.get('page')).toBe('2')
   })
 })
 

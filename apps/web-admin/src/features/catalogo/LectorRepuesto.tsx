@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { type ReactNode, useCallback, useState } from 'react'
+import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { listarRepuestos } from '@/features/catalogo/api'
 import type { Repuesto } from '@/features/catalogo/tipos'
 import { mensajeDe } from '@/shared/api'
@@ -56,25 +56,35 @@ function Candidatos({ q, verbo, Icono, elegir, sinResultados }: Eleccion & { q: 
   )
 }
 
-type Props = Eleccion & { etiqueta: string; region: string; autoFocus?: boolean }
+type Props = Eleccion & {
+  etiqueta: string
+  region: string
+  autoFocus?: boolean
+  /** Para quien solo puede tener un repuesto abierto: vale la última lectura o elección. */
+  soloUltima?: boolean
+}
 
 /**
  * Elegir un repuesto con lector o teclado. El lector envía Enter: con un solo resultado lo
  * elige y el texto queda seleccionado para la siguiente lectura. Elegir no guarda nada.
  */
-export function LectorRepuesto({ etiqueta, region, autoFocus, ...eleccion }: Props) {
+export function LectorRepuesto({ etiqueta, region, autoFocus, soloUltima, ...eleccion }: Props) {
   const [q, setQ] = useState('')
+  const turno = useRef(0)
 
   function elegido(repuesto: Repuesto) {
+    turno.current++
     setQ('')
     eleccion.elegir(repuesto)
   }
 
   async function leido(texto: string) {
     const buscado = texto.trim()
+    const esta = ++turno.current
     if (!buscado) return setQ('')
-    // Sin «solo lo último»: dos lecturas seguidas son dos repuestos.
     const hallado = await listarRepuestos({ q: buscado }).catch(() => undefined)
+    // En compras dos lecturas seguidas son dos líneas; donde solo cabe uno, la atrasada sobra.
+    if (soloUltima && esta !== turno.current) return
     const unico = hallado?.total === 1 ? hallado.repuestos[0] : undefined
     if (unico) eleccion.elegir(unico)
     setQ(unico ? '' : buscado)

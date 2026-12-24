@@ -5,12 +5,36 @@ import type { DatosUsuario, Usuario } from '@/features/acceso/tipos'
 import { FormularioUsuario } from '@/features/acceso/usuarios/FormularioUsuario'
 import { TablaCargando, TablaUsuarios } from '@/features/acceso/usuarios/TablaUsuarios'
 import { useUsuarios } from '@/features/acceso/usuarios/useUsuarios'
+import { mensajeDe } from '@/shared/api'
 import { useAvisar } from '@/shared/ui/avisos'
 import { Button } from '@/shared/ui/button'
 import { EstadoError } from '@/shared/ui/estado-error'
+import { Paginacion } from '@/shared/ui/paginacion'
+
+type PropsLista = Pick<ReturnType<typeof useUsuarios>, 'datos' | 'error' | 'recargar' | 'irA'> & { editar: (usuario: Usuario) => void }
+
+function Lista({ datos, error, recargar, irA, editar }: PropsLista) {
+  if (error) return <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} />
+  if (!datos) return <TablaCargando />
+  if (datos.total === 0) {
+    return (
+      <div className="flex flex-col items-start gap-3 rounded-lg border bg-surface p-6">
+        <Users aria-hidden className="size-6 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">Aún no hay usuarios. Crea el primero con «Nuevo usuario».</p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <TablaUsuarios usuarios={datos.usuarios} onEditar={editar} />
+      <Paginacion {...datos} irA={irA} />
+    </>
+  )
+}
 
 export function PantallaUsuarios() {
-  const { lista, recargar, guardar } = useUsuarios()
+  const { datos, error, recargar, guardar, irA } = useUsuarios()
   const { estado, cargar } = useSesion()
   const avisar = useAvisar()
   const [edicion, setEdicion] = useState<Usuario | 'nuevo'>()
@@ -50,17 +74,7 @@ export function PantallaUsuarios() {
       {edicion && (
         <FormularioUsuario key={usuario?.id ?? 'nuevo'} usuario={usuario} onGuardar={alGuardar} onCancelar={cerrar} />
       )}
-      {lista.tipo === 'cargando' && <TablaCargando />}
-      {lista.tipo === 'error' && <EstadoError mensaje={lista.mensaje} reintentar={recargar} />}
-      {lista.tipo === 'lista' &&
-        (lista.usuarios.length > 0 ? (
-          <TablaUsuarios usuarios={lista.usuarios} onEditar={setEdicion} />
-        ) : (
-          <div className="flex flex-col items-start gap-3 rounded-lg border bg-surface p-6">
-            <Users aria-hidden className="size-6 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Aún no hay usuarios. Crea el primero con «Nuevo usuario».</p>
-          </div>
-        ))}
+      <Lista datos={datos} error={error} recargar={recargar} irA={irA} editar={setEdicion} />
     </div>
   )
 }

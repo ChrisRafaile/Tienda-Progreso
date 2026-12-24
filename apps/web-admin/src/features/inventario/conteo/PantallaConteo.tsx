@@ -67,6 +67,7 @@ export function PantallaConteo() {
           region="Contar repuesto"
           verbo="Contar"
           Icono={ClipboardCheck}
+          soloUltima
           elegir={(r) => setElegido(r.id)}
           sinResultados={
             <Link to="/catalogo/nuevo" className={buttonVariants({ variant: 'outline' })}>

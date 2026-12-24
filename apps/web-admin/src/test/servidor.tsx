@@ -6,7 +6,7 @@ import { Proveedores } from '@/app/Proveedores'
 import type { Rol, Usuario } from '@/features/acceso/tipos'
 
 type Respuesta = [estado: number, datos?: unknown]
-type Rutas = Record<string, (cuerpo: unknown, consulta: URLSearchParams) => Respuesta>
+type Rutas = Record<string, (cuerpo: unknown, consulta: URLSearchParams) => Respuesta | Promise<Respuesta>>
 
 export function persona(rol: Rol = 'admin', datos: Partial<Usuario> = {}): Usuario {
   return { id: 1, nombre: 'Rosa Quispe', usuario: 'rosa', rol, activo: true, ...datos }
@@ -25,7 +25,7 @@ export function servidor(rutas: Rutas) {
     llamadas.push({ clave, cuerpo, consulta, autorizacion, clave_envio: cabeceras.get('Idempotency-Key') })
     const manejar = rutas[clave]
     if (!manejar) throw new TypeError('Failed to fetch')
-    const [estado, datos] = manejar(cuerpo, consulta)
+    const [estado, datos] = await manejar(cuerpo, consulta)
     return new Response(estado === 204 ? null : JSON.stringify(datos), { status: estado })
   })
 

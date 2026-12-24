@@ -81,7 +81,7 @@ describe('historial de costos en la ficha', () => {
   it('pasa de página', async () => {
     const llamadas = catalogo('admin', [repuesto()], {
       'GET /repuestos/7/costos': (_, consulta) => {
-        const pagina = Number(consulta.get('pagina') ?? 1)
+        const pagina = Number(consulta.get('page') ?? 1)
         return [200, historial([{ ...COSTO, numero: String(pagina) }], { total: 11, pagina })]
       },
     })
@@ -91,6 +91,6 @@ describe('historial de costos en la ficha', () => {
     await pulsar('Siguiente')
 
     expect(await within(await seccion()).findByRole('link', { name: 'Factura F001-2' })).toBeInTheDocument()
-    await waitFor(() => expect(llamadas.filter((l) => l.clave === 'GET /repuestos/7/costos').at(-1)?.consulta.get('pagina')).toBe('2'))
+    await waitFor(() => expect(llamadas.filter((l) => l.clave === 'GET /repuestos/7/costos').at(-1)?.consulta.get('page')).toBe('2'))
   })
 })

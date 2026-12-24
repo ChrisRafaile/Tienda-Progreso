@@ -8,7 +8,8 @@ export const sesionActual = () => pedir<{ usuario: Usuario }>('/sesion')
 
 export const cerrarSesion = () => pedir<undefined>('/sesion', { metodo: 'DELETE' })
 
-export const listarUsuarios = () => pedir<{ usuarios: Usuario[] }>('/usuarios')
+export const listarUsuarios = (pagina: number) =>
+  pedir<{ usuarios: Usuario[]; total: number; pagina: number; por_pagina: number }>(`/usuarios?page=${pagina}`)
 
 export const crearUsuario = (datos: DatosUsuario) =>
   pedir<{ usuario: Usuario }>('/usuarios', { metodo: 'POST', cuerpo: datos })

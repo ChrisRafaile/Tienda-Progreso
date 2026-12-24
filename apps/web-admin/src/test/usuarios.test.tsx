@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { abrir, persona, servidor } from '@/test/servidor'
 
@@ -7,7 +7,7 @@ const luis = persona('vendedor', { id: 2, nombre: 'Luis Ramos', usuario: 'lramos
 function api(extra: Parameters<typeof servidor>[0] = {}) {
   return servidor({
     'GET /sesion': () => [200, { usuario: persona() }],
-    'GET /usuarios': () => [200, { usuarios: [luis, persona()] }],
+    'GET /usuarios': () => [200, { usuarios: [luis, persona()], total: 2, pagina: 1, por_pagina: 25 }],
     ...extra,
   })
 }
@@ -92,5 +92,16 @@ describe('usuarios', () => {
 
     expect(await screen.findByText('Cambios guardados.')).toBeInTheDocument()
     expect(llamadas.find((l) => l.clave === 'PATCH /usuarios/2')?.cuerpo).toEqual({ activo: false })
+  })
+
+  it('con muchas cuentas pide la página al servidor', async () => {
+    const llamadas = api({
+      'GET /usuarios': (_, consulta) => [200, { usuarios: [luis], total: 27, pagina: Number(consulta.get('page') ?? 1), por_pagina: 25 }],
+    })
+    abrir('/usuarios')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Siguiente' }))
+
+    await waitFor(() => expect(llamadas.filter((l) => l.clave === 'GET /usuarios').at(-1)?.consulta.get('page')).toBe('2'))
   })
 })
