@@ -64,6 +64,7 @@ return [
         'lineas.*.cantidad' => 'cantidad',
         'lineas.*.precio_unitario' => 'precio',
         'numero' => 'número',
+        'costo_unitario' => 'costo',
         'proveedor_id' => 'proveedor',
         'tipo_cambio' => 'tipo de cambio',
         'total_documento' => 'total del documento',

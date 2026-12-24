@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\CompraController;
+use App\Http\Controllers\ConteoController;
 use App\Http\Controllers\EquivalenciaController;
 use App\Http\Controllers\HistorialCostosController;
 use App\Http\Controllers\IngresoRapidoController;
@@ -43,6 +44,12 @@ Route::middleware('auth:sanctum')->group(function () {
             ->whereNumber(['repuesto', 'otro']);
         Route::post('/repuestos', [RepuestoController::class, 'store']);
         Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
+
+        // Conteo inicial: fija el stock de cada repuesto, una sola vez.
+        Route::get('/conteo', [ConteoController::class, 'index']);
+        Route::get('/repuestos/{repuesto}/conteo', [ConteoController::class, 'show'])->whereNumber('repuesto');
+        Route::post('/repuestos/{repuesto}/conteo', [ConteoController::class, 'store'])
+            ->middleware('idempotente')->whereNumber('repuesto');
 
         // Compras: mercadería por regularizar, proveedores y facturas.
         Route::get('/ingresos-rapidos', [IngresoRapidoController::class, 'index']);
