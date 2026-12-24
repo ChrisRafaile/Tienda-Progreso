@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { catalogo, escribir, pulsar, repuesto } from '@/test/repuestos'
 import { abrir, type servidor } from '@/test/servidor'
@@ -69,7 +69,8 @@ describe('ajuste de stock en la ficha', () => {
 
     expect(await screen.findByText('No alcanza: en el sistema hay 4.')).toBeInTheDocument()
     expect(screen.queryByText('No alcanza: hay 4.')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Cantidad')).toHaveFocus()
+    // El foco salta después de pintar el error.
+    await waitFor(() => expect(screen.getByLabelText('Cantidad')).toHaveFocus())
   })
 
   it('el Enter del lector no guarda', async () => {
