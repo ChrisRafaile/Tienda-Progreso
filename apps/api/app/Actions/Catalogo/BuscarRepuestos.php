@@ -33,7 +33,8 @@ class BuscarRepuestos
         return $consulta->orderBy('nombre')->orderBy('id')->paginate($pagina->tamano, ['*'], 'page', $pagina->numero);
     }
 
-    private function filtrar(Builder $consulta, string $texto): void
+    /** Deja en la consulta solo lo que coincide; lo que coincide exacto, primero. */
+    public function filtrar(Builder $consulta, string $texto): void
     {
         $palabras = Palabras::patrones($texto);
         $codigo = RepuestoCodigo::normalizar($texto);

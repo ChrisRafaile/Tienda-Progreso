@@ -26,6 +26,8 @@ class ListadosTest extends TestCase
         foreach ([$repuestos[1], $repuestos[2], $repuestos[1]] as $repuesto) {
             $this->ingresar($repuesto, clave: $this->clave())->assertCreated();
         }
+        // Los tres quedan por debajo de su mínimo.
+        DB::table('repuestos')->whereIn('id', $repuestos)->update(['stock_minimo' => 1000]);
         $this->usuario('vendedor');
         $this->usuario('almacenero');
 
@@ -37,6 +39,7 @@ class ListadosTest extends TestCase
             "/api/repuestos/{$repuestos[0]}/costos" => 'costos',
             "/api/repuestos/{$repuestos[0]}/kardex" => 'movimientos',
             '/api/conteo' => 'pendientes',
+            '/api/stock-minimo' => 'repuestos',
             '/api/usuarios' => 'usuarios',
         ];
     }

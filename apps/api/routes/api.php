@@ -11,6 +11,7 @@ use App\Http\Controllers\KardexController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
+use App\Http\Controllers\StockMinimoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VivoController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/repuestos/{repuesto}', [RepuestoController::class, 'update'])->whereNumber('repuesto');
 
         // Conteo inicial: fija el stock de cada repuesto, una sola vez.
+        Route::get('/stock-minimo', StockMinimoController::class);
         Route::get('/conteo', [ConteoController::class, 'index']);
         Route::get('/repuestos/{repuesto}/conteo', [ConteoController::class, 'show'])->whereNumber('repuesto');
         Route::post('/repuestos/{repuesto}/conteo', [ConteoController::class, 'store'])
