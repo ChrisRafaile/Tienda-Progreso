@@ -13,6 +13,8 @@ import { RutasProveedores } from '@/features/compras/proveedores/RutasProveedore
 import { puedeComprar } from '@/features/compras/tipos'
 import { PantallaConteo } from '@/features/inventario/conteo/PantallaConteo'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
+import { PantallaStockMinimo } from '@/features/inventario/minimo/PantallaStockMinimo'
+import { puedeVerMinimo } from '@/features/inventario/minimo/tipos'
 import { EstadoError } from '@/shared/ui/estado-error'
 import { Skeleton } from '@/shared/ui/skeleton'
 
@@ -89,6 +91,7 @@ export function App() {
         {puedeComprar(usuario.rol) && <Route path="ingresos" element={<PantallaIngresos rol={usuario.rol} />} />}
         {puedeComprar(usuario.rol) && <Route path="proveedores/*" element={<RutasProveedores />} />}
         {puedeContar(usuario.rol) && <Route path="conteo" element={<PantallaConteo />} />}
+        {puedeVerMinimo(usuario.rol) && <Route path="stock-minimo" element={<PantallaStockMinimo />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

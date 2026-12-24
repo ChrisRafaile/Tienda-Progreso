@@ -16,6 +16,7 @@ import { puedeComprar, puedeIngresar } from '@/features/compras/tipos'
 import { AjusteStock } from '@/features/inventario/ajustes/AjusteStock'
 import { Kardex } from '@/features/inventario/kardex/Kardex'
 import { puedeVerKardex } from '@/features/inventario/kardex/tipos'
+import { AvisoMinimo } from '@/features/inventario/minimo/AvisoMinimo'
 import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/catalogo/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { buttonVariants } from '@/shared/ui/button'
@@ -105,6 +106,7 @@ function Ficha({ repuesto, rol, onCambio }: PropsFicha) {
           </Link>
         )}
       </div>
+      <AvisoMinimo repuesto={repuesto} rol={rol} />
       <AccionesStock repuesto={repuesto} rol={rol} onCambio={onCambio} />
       <Datos repuesto={repuesto} />
       <Codigos codigos={repuesto.codigos} />

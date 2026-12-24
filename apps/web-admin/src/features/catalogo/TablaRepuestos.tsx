@@ -3,14 +3,14 @@ import { Link } from 'react-router'
 import { Precio } from '@/features/catalogo/Etiquetas'
 import { DeBaja } from '@/shared/ui/de-baja'
 import { cantidad } from '@/features/catalogo/formato'
-import type { Repuesto } from '@/features/catalogo/tipos'
+import { bajoMinimo, type Repuesto } from '@/features/catalogo/tipos'
 import { cn } from '@/shared/cn'
 import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Repuesto', 'Marca', 'SKU', 'Anaquel', 'Stock', 'Precio']
 
 function Fila({ repuesto: r }: { repuesto: Repuesto }) {
-  const bajo = r.activo && Number(r.stock_actual) <= Number(r.stock_minimo)
+  const bajo = bajoMinimo(r)
 
   return (
     <tr className={FILA}>

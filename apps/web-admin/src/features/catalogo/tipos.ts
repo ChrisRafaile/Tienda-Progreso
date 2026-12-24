@@ -88,5 +88,9 @@ export interface FiltroAuto {
 }
 
 /** Solo para pintar la interfaz: el permiso real lo exige la API. */
+/** Activo, con un mínimo puesto y el stock en él o debajo. Sin mínimo no se avisa. */
+export const bajoMinimo = (r: Pick<Repuesto, 'activo' | 'stock_actual' | 'stock_minimo'>) =>
+  r.activo && Number(r.stock_minimo) > 0 && Number(r.stock_actual) <= Number(r.stock_minimo)
+
 export const puedeEditar = (rol: Rol) => rol === 'admin' || rol === 'almacenero'
 export const fijaPrecio = (rol: Rol) => rol === 'admin'

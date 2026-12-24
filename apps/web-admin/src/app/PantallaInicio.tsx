@@ -1,8 +1,10 @@
-import { ArrowRight, ClipboardCheck, ClipboardList, Package, ReceiptText, ShieldCheck, Truck, Users } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, ClipboardList, Package, PackageMinus, ReceiptText, ShieldCheck, Truck, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
 import { puedeComprar } from '@/features/compras/tipos'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
+import { ResumenMinimo } from '@/features/inventario/minimo/ResumenMinimo'
+import { puedeVerMinimo } from '@/features/inventario/minimo/tipos'
 import { buttonVariants } from '@/shared/ui/button'
 
 interface Modulo {
@@ -35,6 +37,13 @@ const MODULO_CONTEO: Modulo = {
   titulo: 'Conteo inicial',
   detalle: 'Lo que hay en cada anaquel, una sola vez.',
   Icono: ClipboardCheck,
+}
+
+const MODULO_MINIMO: Modulo = {
+  ruta: '/stock-minimo',
+  titulo: 'Stock mínimo',
+  detalle: 'Lo que está por agotarse y hay que reponer.',
+  Icono: PackageMinus,
 }
 
 const MODULO_PROVEEDORES: Modulo = {
@@ -86,6 +95,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
     MODULO_CATALOGO,
     ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
     ...(puedeContar(usuario.rol) ? [MODULO_CONTEO] : []),
+    ...(puedeVerMinimo(usuario.rol) ? [MODULO_MINIMO] : []),
     ...(esAdmin ? MODULOS_ADMIN : []),
   ]
 
@@ -112,6 +122,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
           )}
         </div>
       </div>
+      {puedeVerMinimo(usuario.rol) && <ResumenMinimo />}
       <ListaModulos modulos={modulos} />
     </div>
   )
