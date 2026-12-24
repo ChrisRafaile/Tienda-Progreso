@@ -69,13 +69,13 @@ class BusquedaTest extends TestCase
 
         $this->como('vendedor')->getJson('/api/repuestos')
             ->assertJsonPath('total', 27)->assertJsonPath('por_pagina', 25)->assertJsonCount(25, 'repuestos');
-        $this->como('vendedor')->getJson('/api/repuestos?pagina=2')
+        $this->como('vendedor')->getJson('/api/repuestos?page=2')
             ->assertJsonPath('pagina', 2)->assertJsonCount(2, 'repuestos');
     }
 
     public function test_entradas_raras_no_rompen(): void
     {
-        foreach (['q[]=1', 'pagina=-1', 'pagina=abc', 'pagina=99999999999999999999', 'q='.rawurlencode(str_repeat('a ', 200))] as $consulta) {
+        foreach (['q[]=1', 'page=-1', 'page=abc', 'page=99999999999999999999', 'q='.rawurlencode(str_repeat('a ', 200))] as $consulta) {
             $this->como('vendedor')->getJson("/api/repuestos?{$consulta}")->assertOk();
         }
     }

@@ -14,6 +14,7 @@ use App\Http\Resources\CompraResource;
 use App\Http\Resources\IngresoResource;
 use App\Models\Compra;
 use App\Models\MovimientoStock;
+use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,14 +28,12 @@ class CompraController
         $pagina = $buscar(
             is_string($texto) ? trim(mb_substr($texto, 0, 80)) : '',
             in_array($estado, ['borrador', 'registrada', 'anulada'], true) ? $estado : '',
-            max(1, min($request->integer('pagina', 1), 100000)),
+            Pagina::de($request),
         );
 
         return response()->json([
             'compras' => CompraResource::collection($pagina->items()),
-            'total' => $pagina->total(),
-            'pagina' => $pagina->currentPage(),
-            'por_pagina' => $pagina->perPage(),
+            ...Pagina::datos($pagina),
         ]);
     }
 

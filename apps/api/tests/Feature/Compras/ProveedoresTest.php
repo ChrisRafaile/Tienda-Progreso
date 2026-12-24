@@ -111,7 +111,7 @@ class ProveedoresTest extends TestCase
             DB::table('proveedores')->insert(['ruc' => str_pad((string) $n, 11, '0', STR_PAD_LEFT), 'razon_social' => "Proveedor {$n}"]);
         }
 
-        $this->como('admin')->getJson('/api/proveedores?pagina=2')->assertOk()
+        $this->como('admin')->getJson('/api/proveedores?page=2')->assertOk()
             ->assertJsonPath('total', 26)->assertJsonPath('por_pagina', 25)->assertJsonCount(1, 'proveedores');
     }
 

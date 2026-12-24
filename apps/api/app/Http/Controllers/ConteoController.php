@@ -7,6 +7,7 @@ use App\Actions\Inventario\FichaConteo;
 use App\Actions\Inventario\RegistrarConteo;
 use App\Http\Requests\Inventario\ConteoRequest;
 use App\Models\Repuesto;
+use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class ConteoController
 {
     public function index(Request $request, AvanceConteo $avance): JsonResponse
     {
-        return response()->json($avance(max(1, min($request->integer('pagina', 1), 100000))));
+        return response()->json($avance(Pagina::de($request)));
     }
 
     public function show(Request $request, Repuesto $repuesto, FichaConteo $ficha): JsonResponse

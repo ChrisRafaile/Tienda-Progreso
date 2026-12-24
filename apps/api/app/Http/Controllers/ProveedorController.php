@@ -6,6 +6,7 @@ use App\Actions\Compras\BuscarProveedores;
 use App\Actions\Compras\GuardarProveedor;
 use App\Http\Requests\Compras\GuardarProveedorRequest;
 use App\Models\Proveedor;
+use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,14 +18,12 @@ class ProveedorController
         $pagina = $buscar(
             is_string($texto) ? trim(mb_substr($texto, 0, 80)) : '',
             $request->boolean('inactivos'),
-            max(1, min($request->integer('pagina', 1), 100000)),
+            Pagina::de($request),
         );
 
         return response()->json([
             'proveedores' => $pagina->items(),
-            'total' => $pagina->total(),
-            'pagina' => $pagina->currentPage(),
-            'por_pagina' => $pagina->perPage(),
+            ...Pagina::datos($pagina),
         ]);
     }
 

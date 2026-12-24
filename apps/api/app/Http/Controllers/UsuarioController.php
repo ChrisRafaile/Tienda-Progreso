@@ -7,13 +7,18 @@ use App\Actions\Acceso\CrearUsuario;
 use App\Http\Requests\Acceso\ActualizarUsuarioRequest;
 use App\Http\Requests\Acceso\CrearUsuarioRequest;
 use App\Models\Usuario;
+use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class UsuarioController
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['usuarios' => Usuario::orderBy('nombre')->get()]);
+        $pedida = Pagina::de($request);
+        $pagina = Usuario::orderBy('nombre')->orderBy('id')->paginate($pedida->tamano, ['*'], 'page', $pedida->numero);
+
+        return response()->json(['usuarios' => $pagina->items(), ...Pagina::datos($pagina)]);
     }
 
     public function store(CrearUsuarioRequest $request, CrearUsuario $crear): JsonResponse

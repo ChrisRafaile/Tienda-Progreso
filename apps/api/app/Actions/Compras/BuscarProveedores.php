@@ -3,6 +3,7 @@
 namespace App\Actions\Compras;
 
 use App\Models\Proveedor;
+use App\Support\Pagina;
 use App\Support\Palabras;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,9 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 /** Por el comienzo del RUC, o por palabras de la razón social o el nombre comercial. */
 class BuscarProveedores
 {
-    private const POR_PAGINA = 25;
-
-    public function __invoke(string $texto, bool $inactivos, int $pagina): LengthAwarePaginator
+    public function __invoke(string $texto, bool $inactivos, Pagina $pagina): LengthAwarePaginator
     {
         $consulta = Proveedor::query();
 
@@ -24,7 +23,7 @@ class BuscarProveedores
         }
 
         return $consulta->orderByRaw('lower(coalesce(nombre_comercial, razon_social))')->orderBy('id')
-            ->paginate(self::POR_PAGINA, ['*'], 'pagina', $pagina);
+            ->paginate($pagina->tamano, ['*'], 'page', $pagina->numero);
     }
 
     private function filtrar(Builder $consulta, string $texto): void
