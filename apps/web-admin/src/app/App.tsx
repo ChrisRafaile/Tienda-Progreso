@@ -11,6 +11,8 @@ import { RutasCompras } from '@/features/compras/facturas/RutasCompras'
 import { PantallaIngresos } from '@/features/compras/ingresos/PantallaIngresos'
 import { RutasProveedores } from '@/features/compras/proveedores/RutasProveedores'
 import { puedeComprar } from '@/features/compras/tipos'
+import { PantallaConteo } from '@/features/inventario/conteo/PantallaConteo'
+import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { EstadoError } from '@/shared/ui/estado-error'
 import { Skeleton } from '@/shared/ui/skeleton'
 
@@ -86,6 +88,7 @@ export function App() {
         {puedeComprar(usuario.rol) && <Route path="compras/*" element={<RutasCompras rol={usuario.rol} />} />}
         {puedeComprar(usuario.rol) && <Route path="ingresos" element={<PantallaIngresos rol={usuario.rol} />} />}
         {puedeComprar(usuario.rol) && <Route path="proveedores/*" element={<RutasProveedores />} />}
+        {puedeContar(usuario.rol) && <Route path="conteo" element={<PantallaConteo />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

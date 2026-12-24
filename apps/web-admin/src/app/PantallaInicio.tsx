@@ -1,7 +1,8 @@
-import { ArrowRight, ClipboardList, Package, ReceiptText, ShieldCheck, Truck, Users } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, ClipboardList, Package, ReceiptText, ShieldCheck, Truck, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
 import { puedeComprar } from '@/features/compras/tipos'
+import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { buttonVariants } from '@/shared/ui/button'
 
 interface Modulo {
@@ -27,6 +28,13 @@ const MODULO_INGRESOS: Modulo = {
   titulo: 'Por regularizar',
   detalle: 'Lo que entró sin factura y todavía la espera.',
   Icono: ClipboardList,
+}
+
+const MODULO_CONTEO: Modulo = {
+  ruta: '/conteo',
+  titulo: 'Conteo inicial',
+  detalle: 'Lo que hay en cada anaquel, una sola vez.',
+  Icono: ClipboardCheck,
 }
 
 const MODULO_PROVEEDORES: Modulo = {
@@ -77,6 +85,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   const modulos = [
     MODULO_CATALOGO,
     ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
+    ...(puedeContar(usuario.rol) ? [MODULO_CONTEO] : []),
     ...(esAdmin ? MODULOS_ADMIN : []),
   ]
 
@@ -89,7 +98,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
         </span>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Hola, {usuario.nombre}</h1>
         <p className="max-w-xl text-sm text-muted-foreground">
-          Ingresaste como {ROLES[usuario.rol].toLowerCase()}. Ventas e inventario todavía no están disponibles.
+          Ingresaste como {ROLES[usuario.rol].toLowerCase()}. Las ventas todavía no están disponibles.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <Link to="/catalogo" className={buttonVariants()}>
