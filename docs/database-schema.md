@@ -116,6 +116,23 @@ la auditoría. Un ingreso se anula o se factura, una sola vez.
 Fuera de este módulo: pagos a proveedores, consulta automática de RUC (con facturación) y conteo
 inicial (con inventario).
 
+## Inventario (decisiones aprobadas)
+
+- Cuentan el admin y el almacenero; **ajusta solo el admin**. El kardex y las alertas los ven ambos.
+- Las alertas de stock mínimo avisan solo si el mínimo es mayor que 0.
+
+### Conteo inicial
+
+- Cada repuesto activo se cuenta una vez (`conteos_iniciales`, que no se edita ni se borra).
+  Después, las correcciones son ajustes.
+- Al kardex entra `saldo_inicial` por la diferencia entre lo contado y lo que decía el sistema. Si
+  no hay diferencia, queda contado sin movimiento.
+- El costo es opcional, en soles sin IGV, solo lo anota el admin y nunca pisa el de una compra.
+- Los ingresos rápidos pendientes ya están en el anaquel: se cuentan y siguen esperando factura.
+
+**El día del conteo:** registrar primero las facturas de la mercadería que ya está en el anaquel.
+Si se registran después, esas unidades entran dos veces.
+
 ## Pendiente de confirmar
 
 Mientras no se confirmen, se trabaja con estos supuestos:

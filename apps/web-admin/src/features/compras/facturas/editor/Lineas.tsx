@@ -1,7 +1,7 @@
-import { Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { LectorRepuesto } from '@/features/catalogo/LectorRepuesto'
 import type { Linea } from '@/features/compras/facturas/editor/datos'
-import { SelectorRepuesto } from '@/features/compras/facturas/editor/SelectorRepuesto'
 import type { Moneda, RepuestoDeLinea } from '@/features/compras/facturas/tipos'
 import { enterAlSiguiente } from '@/shared/enterAlSiguiente'
 import { Button } from '@/shared/ui/button'
@@ -89,7 +89,8 @@ export function Lineas({ lineas, cambiar, moneda, igv, errores }: Props) {
 
   return (
     <div ref={contenedor} className="flex flex-col gap-2 p-4">
-      <SelectorRepuesto agregar={agregar} />
+      {/* Agregar no guarda nada: el lector puede seguir leyendo. */}
+      <LectorRepuesto etiqueta="Buscar repuesto para agregar" region="Agregar repuesto" verbo="Agregar" Icono={Plus} elegir={agregar} autoFocus={false} />
       <p role="status" className="text-sm text-muted-foreground">{aviso}</p>
       {errores.lineas && <p className="text-sm text-destructive">{errores.lineas}</p>}
       {lineas.length > 0 && (

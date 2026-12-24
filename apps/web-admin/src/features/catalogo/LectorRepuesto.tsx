@@ -1,7 +1,7 @@
-import { Plus } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { type ReactNode, useCallback, useState } from 'react'
 import { listarRepuestos } from '@/features/catalogo/api'
-import type { RepuestoDeLinea } from '@/features/compras/facturas/tipos'
+import type { Repuesto } from '@/features/catalogo/tipos'
 import { mensajeDe } from '@/shared/api'
 import { moverEntreResultados } from '@/shared/moverEntreResultados'
 import { Buscador } from '@/shared/ui/buscador'
@@ -10,16 +10,30 @@ import { EstadoError } from '@/shared/ui/estado-error'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useConsulta } from '@/shared/useConsulta'
 
-type Agregar = (repuesto: RepuestoDeLinea) => void
+interface Eleccion {
+  /** El botón de cada resultado: «Agregar», «Contar». */
+  verbo: string
+  Icono: LucideIcon
+  elegir: (repuesto: Repuesto) => void
+  /** Qué ofrecer cuando no hay ninguno. */
+  sinResultados?: ReactNode
+}
 
-function Candidatos({ q, agregar }: { q: string; agregar: Agregar }) {
+function Candidatos({ q, verbo, Icono, elegir, sinResultados }: Eleccion & { q: string }) {
   const consultar = useCallback(async () => (q ? listarRepuestos({ q }) : undefined), [q])
   const { datos, error, cargando, recargar } = useConsulta(consultar)
 
   if (!q) return null
   if (error) return <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} />
   if (cargando || !datos) return <Skeleton aria-label="Buscando repuesto" className="h-11" />
-  if (datos.repuestos.length === 0) return <p className="text-sm text-muted-foreground">{`Nada coincide con «${q}».`}</p>
+  if (datos.repuestos.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p className="text-sm text-muted-foreground">{`Nada coincide con «${q}».`}</p>
+        {sinResultados}
+      </div>
+    )
+  }
 
   return (
     <>
@@ -30,9 +44,9 @@ function Candidatos({ q, agregar }: { q: string; agregar: Agregar }) {
               <span className="font-semibold text-foreground">{r.nombre}</span>{' '}
               <span className="dato text-xs text-muted-foreground">{r.sku}</span>
             </span>
-            <Button variant="outline" data-parada aria-label={`Agregar ${r.nombre}`} onClick={() => agregar(r)}>
-              <Plus aria-hidden className="size-4" />
-              Agregar
+            <Button variant="outline" data-parada aria-label={`${verbo} ${r.nombre}`} onClick={() => elegir(r)}>
+              <Icono aria-hidden className="size-4" />
+              {verbo}
             </Button>
           </li>
         ))}
@@ -42,12 +56,19 @@ function Candidatos({ q, agregar }: { q: string; agregar: Agregar }) {
   )
 }
 
+type Props = Eleccion & { etiqueta: string; region: string; autoFocus?: boolean }
+
 /**
- * Para agregar líneas. El lector envía Enter: con un solo resultado lo agrega y el foco sigue
- * aquí para la siguiente lectura. Agregar no guarda nada.
+ * Elegir un repuesto con lector o teclado. El lector envía Enter: con un solo resultado lo
+ * elige y el texto queda seleccionado para la siguiente lectura. Elegir no guarda nada.
  */
-export function SelectorRepuesto({ agregar }: { agregar: Agregar }) {
+export function LectorRepuesto({ etiqueta, region, autoFocus, ...eleccion }: Props) {
   const [q, setQ] = useState('')
+
+  function elegido(repuesto: Repuesto) {
+    setQ('')
+    eleccion.elegir(repuesto)
+  }
 
   async function leido(texto: string) {
     const buscado = texto.trim()
@@ -55,20 +76,22 @@ export function SelectorRepuesto({ agregar }: { agregar: Agregar }) {
     // Sin «solo lo último»: dos lecturas seguidas son dos repuestos.
     const hallado = await listarRepuestos({ q: buscado }).catch(() => undefined)
     const unico = hallado?.total === 1 ? hallado.repuestos[0] : undefined
-    if (unico) agregar(unico)
+    if (unico) eleccion.elegir(unico)
     setQ(unico ? '' : buscado)
   }
 
   return (
     <div onKeyDown={moverEntreResultados} className="flex flex-col gap-2">
-      <Buscador inicial="" etiqueta="Buscar repuesto para agregar" pista="Nombre, SKU o código" region="Agregar repuesto" autoFocus={false} onCambio={setQ} onEnviar={(texto) => void leido(texto)} />
-      <Candidatos
-        q={q}
-        agregar={(repuesto) => {
-          setQ('')
-          agregar(repuesto)
-        }}
+      <Buscador
+        inicial=""
+        etiqueta={etiqueta}
+        pista="Nombre, SKU o código"
+        region={region}
+        {...(autoFocus !== undefined && { autoFocus })}
+        onCambio={setQ}
+        onEnviar={(texto) => void leido(texto)}
       />
+      <Candidatos q={q} {...eleccion} elegir={elegido} />
     </div>
   )
 }
