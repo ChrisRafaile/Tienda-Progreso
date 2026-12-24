@@ -122,7 +122,7 @@ describe('conteo inicial', () => {
     await pulsar('Guardar conteo')
 
     expect(await screen.findByText('La cantidad es demasiado grande.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Cantidad en anaquel')).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText('Cantidad en anaquel')).toHaveFocus())
   })
 
   it('un código desconocido lo dice y lleva a crear el repuesto', async () => {

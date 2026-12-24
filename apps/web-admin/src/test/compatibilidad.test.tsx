@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Compatibilidad } from '@/features/catalogo/tipos'
 import { catalogo, escribir, pulsar, repuesto } from '@/test/repuestos'
@@ -87,7 +87,7 @@ describe('vehículos compatibles en la ficha', () => {
 
     expect(await screen.findByText('El año final no puede ser menor que el inicial.')).toBeInTheDocument()
     expect(screen.getByLabelText('Año hasta')).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByLabelText('Año hasta')).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText('Año hasta')).toHaveFocus())
     expect(screen.getByLabelText('Modelo')).toHaveValue('Yaris')
   })
 

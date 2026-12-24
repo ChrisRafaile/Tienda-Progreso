@@ -102,7 +102,7 @@ describe('ingreso rápido en la ficha', () => {
     await pulsar('Ingresar al stock')
 
     expect(await screen.findByText('El campo motivo necesita al menos 5 caracteres.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Motivo')).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText('Motivo')).toHaveFocus())
     await pulsar('Cancelar')
     expect(screen.queryByLabelText('Motivo')).not.toBeInTheDocument()
   })
