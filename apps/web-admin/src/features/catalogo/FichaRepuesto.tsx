@@ -13,6 +13,7 @@ import { useAbrirBusqueda } from '@/features/catalogo/navegacion'
 import { IngresoRapido } from '@/features/compras/ingresos/IngresoRapido'
 import { HistorialCostos } from '@/features/compras/costos/HistorialCostos'
 import { puedeComprar, puedeIngresar } from '@/features/compras/tipos'
+import { AjusteStock } from '@/features/inventario/ajustes/AjusteStock'
 import { puedeEditar, type Repuesto, TIPOS_CODIGO, UNIDADES } from '@/features/catalogo/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { buttonVariants } from '@/shared/ui/button'
@@ -75,6 +76,18 @@ function Codigos({ codigos }: { codigos: Repuesto['codigos'] }) {
 
 type PropsFicha = { repuesto: Repuesto; rol: Rol; onCambio: () => void }
 
+/** Lo que mueve el stock desde la ficha es solo del admin. Abierto, el formulario ocupa la fila. */
+function AccionesStock({ repuesto, rol, onCambio }: PropsFicha) {
+  if (!puedeIngresar(rol)) return null
+
+  return (
+    <div className="flex flex-wrap items-start gap-2 [&>section]:w-full">
+      {repuesto.activo && <IngresoRapido repuesto={repuesto} onIngresado={onCambio} />}
+      <AjusteStock repuesto={repuesto} onAjustado={onCambio} />
+    </div>
+  )
+}
+
 function Ficha({ repuesto, rol, onCambio }: PropsFicha) {
   const editor = puedeEditar(rol)
 
@@ -90,7 +103,7 @@ function Ficha({ repuesto, rol, onCambio }: PropsFicha) {
           </Link>
         )}
       </div>
-      {puedeIngresar(rol) && repuesto.activo && <IngresoRapido repuesto={repuesto} onIngresado={onCambio} />}
+      <AccionesStock repuesto={repuesto} rol={rol} onCambio={onCambio} />
       <Datos repuesto={repuesto} />
       <Codigos codigos={repuesto.codigos} />
       <Equivalencias key={repuesto.id} repuesto={repuesto} editor={editor} />

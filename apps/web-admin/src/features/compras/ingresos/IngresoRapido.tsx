@@ -11,7 +11,7 @@ export function IngresoRapido({ repuesto, onIngresado }: { repuesto: Repuesto; o
   if (estado !== 'abierto') {
     return (
       // Al cerrarse el formulario, el foco vuelve a quien lo abrió.
-      <Button variant="outline" className="self-start" autoFocus={estado === 'cerrado'} onClick={() => setEstado('abierto')}>
+      <Button variant="outline" autoFocus={estado === 'cerrado'} onClick={() => setEstado('abierto')}>
         <PackagePlus aria-hidden className="size-4" />
         Ingreso rápido
       </Button>
