@@ -136,6 +136,12 @@ inicial (con inventario).
 - Una salida no puede dejar el stock en negativo. Exigen `Idempotency-Key`.
 - No cambian el costo promedio ni se editan: un ajuste equivocado se corrige con otro.
 
+### Kardex
+
+- Lo ven el admin y el almacenero, en la ficha; sin costos.
+- Se muestra en el orden en que se movió el stock, para que el saldo de cada línea cuadre.
+- Los filtros por fecha cortan el día en `America/Lima`.
+
 **El día del conteo:** registrar primero las facturas de la mercadería que ya está en el anaquel.
 Si se registran después, esas unidades entran dos veces.
 

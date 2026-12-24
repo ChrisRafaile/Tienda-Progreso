@@ -125,6 +125,7 @@ Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja,
 | Por regularizar | sí | ninguno | menos de 1 ms (antes 25 ms) |
 | Historial de costos | sí | el repuesto | menos de 1 ms |
 | Faltan contar | sí | ninguno | 10 ms |
+| Kardex de la ficha | sí | fechas y tipo | 10 ms con 20 000 movimientos en un repuesto |
 | Usuarios | sí, desde esta revisión | ninguno | son pocas cuentas |
 
 Pendiente, anotado y sin urgencia:
