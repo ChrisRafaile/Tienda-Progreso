@@ -43,6 +43,7 @@ export function catalogo(rol: Rol, repuestos: Repuesto[] = [repuesto()], extra: 
     ...Object.fromEntries(repuestos.map((r) => [`GET /repuestos/${r.id}/equivalencias`, () => [200, { equivalentes: [] }] as [number, unknown]])),
     ...Object.fromEntries(repuestos.map((r) => [`GET /repuestos/${r.id}/compatibilidades`, () => [200, { compatibilidades: [] }] as [number, unknown]])),
     ...Object.fromEntries(repuestos.map((r) => [`GET /repuestos/${r.id}/costos`, () => [200, { costos: [], total: 0, pagina: 1, por_pagina: 10 }] as [number, unknown]])),
+    ...Object.fromEntries(repuestos.map((r) => [`GET /repuestos/${r.id}/kardex`, () => [200, { movimientos: [], total: 0, pagina: 1, por_pagina: 10 }] as [number, unknown]])),
     'GET /vehiculos': () => [200, { vehiculos: [] }],
     ...extra,
   })

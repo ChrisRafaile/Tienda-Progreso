@@ -23,7 +23,7 @@ class ListadosTest extends TestCase
             $compra = $this->borrador([$this->linea($repuestos[0], 1, 10)], ['numero' => $numero]);
             $this->registrar($compra)->assertOk();
         }
-        foreach ($repuestos as $repuesto) {
+        foreach ([$repuestos[1], $repuestos[2], $repuestos[1]] as $repuesto) {
             $this->ingresar($repuesto, clave: $this->clave())->assertCreated();
         }
         $this->usuario('vendedor');
@@ -35,6 +35,7 @@ class ListadosTest extends TestCase
             '/api/compras' => 'compras',
             '/api/ingresos-rapidos' => 'ingresos',
             "/api/repuestos/{$repuestos[0]}/costos" => 'costos',
+            "/api/repuestos/{$repuestos[0]}/kardex" => 'movimientos',
             '/api/conteo' => 'pendientes',
             '/api/usuarios' => 'usuarios',
         ];

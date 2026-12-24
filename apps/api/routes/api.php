@@ -7,6 +7,7 @@ use App\Http\Controllers\ConteoController;
 use App\Http\Controllers\EquivalenciaController;
 use App\Http\Controllers\HistorialCostosController;
 use App\Http\Controllers\IngresoRapidoController;
+use App\Http\Controllers\KardexController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
@@ -37,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('rol:admin,almacenero,contador')->whereNumber('repuesto');
 
     Route::middleware('rol:admin,almacenero')->group(function () {
+        Route::get('/repuestos/{repuesto}/kardex', KardexController::class)->whereNumber('repuesto');
         Route::post('/repuestos/{repuesto}/compatibilidades', [CompatibilidadController::class, 'store'])->whereNumber('repuesto');
         Route::delete('/repuestos/{repuesto}/compatibilidades/{vehiculo}', [CompatibilidadController::class, 'destroy'])
             ->whereNumber(['repuesto', 'vehiculo']);
