@@ -43,10 +43,10 @@ describe('nueva compra', () => {
     escanear('7501234567890')
     const cantidad = await screen.findByLabelText('Cantidad de Bujía de iridio')
     escribir('Cantidad de Bujía de iridio', '10')
-    escribir('Precio unitario de Bujía de iridio', '12,50')
+    escribir('Precio unitario de Bujía de iridio (sin IGV)', '12,50')
     expect(fireEvent.keyDown(cantidad, { key: 'Enter' })).toBe(false)
-    expect(screen.getByLabelText('Precio unitario de Bujía de iridio')).toHaveFocus()
-    fireEvent.keyDown(screen.getByLabelText('Precio unitario de Bujía de iridio'), { key: 'Enter' })
+    expect(screen.getByLabelText('Precio unitario de Bujía de iridio (sin IGV)')).toHaveFocus()
+    fireEvent.keyDown(screen.getByLabelText('Precio unitario de Bujía de iridio (sin IGV)'), { key: 'Enter' })
     expect(screen.getByLabelText('Buscar repuesto para agregar')).toHaveFocus()
     fireEvent.keyDown(screen.getByLabelText('Número'), { key: 'Enter' })
     expect(escrituras(llamadas)).toHaveLength(0)
@@ -111,6 +111,28 @@ describe('nueva compra', () => {
     expect(screen.queryByLabelText('Los precios ya incluyen IGV')).not.toBeInTheDocument()
   })
 
+  it('el precio de cada línea dice en qué moneda va y si incluye IGV', async () => {
+    editor()
+    abrir('/compras/nueva')
+
+    await screen.findByLabelText('Buscar repuesto para agregar')
+    escanear('90919-01253')
+    expect(await screen.findByText('Precio unit. (S/) (sin IGV)')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByLabelText('Los precios ya incluyen IGV'))
+    expect(screen.getByText('Precio unit. (S/) (con IGV)')).toBeInTheDocument()
+
+    escribir('Moneda', 'USD')
+    escribir('Tipo de documento', '03')
+    expect(screen.getByText('Precio unit. (US$) (con IGV)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Precio unitario de Bujía de iridio (con IGV)')).toBeInTheDocument()
+
+    // En otro documento no se sabe si hay IGV: no se afirma nada.
+    escribir('Tipo de documento', '00')
+    expect(screen.getByText('Precio unit. (US$)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Precio unitario de Bujía de iridio')).toBeInTheDocument()
+  })
+
   it('muestra junto a cada campo lo que la API rechazó', async () => {
     editor({
       'POST /compras': () => [
@@ -138,7 +160,7 @@ describe('corregir un borrador', () => {
 
     expect(await screen.findByLabelText('Serie')).toHaveValue('F001')
     expect(screen.getByLabelText('Cantidad de Bujía de iridio')).toHaveValue('10')
-    expect(screen.getByLabelText('Precio unitario de Bujía de iridio')).toHaveValue('12.5')
+    expect(screen.getByLabelText('Precio unitario de Bujía de iridio (sin IGV)')).toHaveValue('12.5')
     expect(screen.getByLabelText('Total impreso')).toHaveValue('147.50')
     escribir('Cantidad de Bujía de iridio', '8')
     escribir('Total impreso', '')

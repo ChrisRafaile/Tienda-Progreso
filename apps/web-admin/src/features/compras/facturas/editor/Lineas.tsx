@@ -11,6 +11,8 @@ interface Props {
   lineas: Linea[]
   cambiar: (actualizar: (lineas: Linea[]) => Linea[]) => void
   moneda: Moneda
+  /** « (sin IGV)», « (con IGV)» o nada. */
+  igv: string
   errores: Record<string, string>
 }
 
@@ -18,17 +20,19 @@ interface PropsFila {
   linea: Linea
   indice: number
   moneda: Moneda
+  igv: string
   errores: Record<string, string>
   editar: (cambios: Partial<Linea>) => void
   quitar: () => void
 }
 
-function Fila({ linea, indice, moneda, errores, editar, quitar }: PropsFila) {
+function Fila({ linea, indice, moneda, igv, errores, editar, quitar }: PropsFila) {
   const { nombre, sku } = linea.repuesto
   const error = (campo: string) => errores[`lineas.${indice}.${campo}`]
 
+  // En móvil la etiqueta del precio ocupa dos líneas: las dos reservan ese alto.
   return (
-    <li className="grid grid-cols-2 items-start gap-3 py-3 sm:grid-cols-[1fr_7rem_9rem_auto]">
+    <li className="grid grid-cols-2 items-start gap-3 py-3 max-sm:[&_label]:flex max-sm:[&_label]:min-h-10 max-sm:[&_label]:items-end sm:grid-cols-[1fr_7rem_13rem_auto]">
       <p className="text-sm max-sm:col-span-2 sm:self-center">
         <span className="block font-semibold text-foreground">{nombre}</span>
         <span className="dato block text-xs text-muted-foreground">{sku}</span>
@@ -45,8 +49,8 @@ function Fila({ linea, indice, moneda, errores, editar, quitar }: PropsFila) {
         error={error('cantidad')}
       />
       <Campo
-        etiqueta={moneda === 'USD' ? 'Precio unit. (US$)' : 'Precio unit. (S/)'}
-        aria-label={`Precio unitario de ${nombre}`}
+        etiqueta={`Precio unit. (${moneda === 'USD' ? 'US$' : 'S/'})${igv}`}
+        aria-label={`Precio unitario de ${nombre}${igv}`}
         inputMode="decimal"
         autoComplete="off"
         className="dato"
@@ -62,7 +66,7 @@ function Fila({ linea, indice, moneda, errores, editar, quitar }: PropsFila) {
   )
 }
 
-export function Lineas({ lineas, cambiar, moneda, errores }: Props) {
+export function Lineas({ lineas, cambiar, moneda, igv, errores }: Props) {
   const contenedor = useRef<HTMLDivElement>(null)
   const [aviso, setAviso] = useState('')
   const enfocarBuscador = () => contenedor.current?.querySelector<HTMLInputElement>('input[type=search]')?.focus()
@@ -96,6 +100,7 @@ export function Lineas({ lineas, cambiar, moneda, errores }: Props) {
               linea={linea}
               indice={indice}
               moneda={moneda}
+              igv={igv}
               errores={errores}
               editar={(cambios) => cambiar((actuales) => actuales.map((l, i) => (i === indice ? { ...l, ...cambios } : l)))}
               quitar={() => quitar(linea.repuesto.id)}
