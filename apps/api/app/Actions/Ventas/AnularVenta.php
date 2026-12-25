@@ -20,6 +20,8 @@ class AnularVenta
         return DB::transaction(function () use ($venta, $motivo, $autorId) {
             $venta = Venta::lockForUpdate()->findOrFail($venta->id);
             abort_unless($venta->estado === 'completada', 422, 'Esa venta ya está anulada.');
+            // Numerado, el comprobante no se borra: lo corrige una nota de crédito.
+            abort_if($venta->comprobante()->exists(), 422, 'Esta venta ya tiene comprobante: se corrige con nota de crédito.');
             // Cerrada la caja, el arqueo ya contó este cobro.
             $abierta = SesionCaja::whereKey($venta->sesion_caja_id)->whereNull('cerrada_en')->sharedLock()->first();
             abort_unless($abierta !== null, 422, 'La caja de esa venta ya se cerró: se corrige con nota de crédito.');

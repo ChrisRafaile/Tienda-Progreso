@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Un cobro del mostrador. No se edita: a lo sumo se anula, mientras su caja siga abierta. */
 class Venta extends Model
@@ -18,7 +19,7 @@ class Venta extends Model
     protected $attributes = ['estado' => 'completada'];
 
     protected $fillable = [
-        'sesion_caja_id', 'vendedor_id', 'op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total', 'redondeo',
+        'sesion_caja_id', 'vendedor_id', 'cliente_id', 'op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total', 'redondeo',
         'estado', 'anulada_en', 'anulada_motivo',
     ];
 
@@ -45,6 +46,12 @@ class Venta extends Model
     public function caja(): BelongsTo
     {
         return $this->belongsTo(SesionCaja::class, 'sesion_caja_id');
+    }
+
+    /** Su boleta o factura; las notas de crédito la corrigen, no la reemplazan. */
+    public function comprobante(): HasOne
+    {
+        return $this->hasOne(Comprobante::class)->whereIn('tipo', ['01', '03'])->latest('id');
     }
 
     public function vendedor(): BelongsTo

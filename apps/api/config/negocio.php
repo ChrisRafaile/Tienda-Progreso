@@ -7,4 +7,7 @@ return [
 
     // Contra qué SUNAT se emite. Cualquier otro valor deja todo en pruebas.
     'sunat_ambiente' => env('SUNAT_AMBIENTE') === 'produccion' ? 'produccion' : 'beta',
+
+    // PEM con la clave privada y el certificado. Con él las ventas emiten comprobante.
+    'sunat_certificado' => env('SUNAT_CERTIFICADO_RUTA'),
 ];

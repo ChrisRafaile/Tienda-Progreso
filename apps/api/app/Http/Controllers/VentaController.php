@@ -74,6 +74,6 @@ class VentaController
 
     private function detalle(Venta $venta): VentaResource
     {
-        return new VentaResource($venta->load(['vendedor:id,nombre', 'caja:id,cerrada_en', 'detalles.repuesto:id,sku', 'pagos']));
+        return new VentaResource($venta->load(['vendedor:id,nombre', 'caja:id,cerrada_en', 'detalles.repuesto:id,sku', 'pagos', 'comprobante']));
     }
 }
