@@ -1,6 +1,7 @@
-import { ArrowRight, ClipboardCheck, ClipboardList, Package, PackageMinus, ReceiptText, ShieldCheck, Truck, Users } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, ClipboardList, Package, PackageMinus, ReceiptText, ShieldCheck, Truck, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
+import { puedeCobrar } from '@/features/caja/tipos'
 import { puedeComprar } from '@/features/compras/tipos'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { ResumenMinimo } from '@/features/inventario/minimo/ResumenMinimo'
@@ -37,6 +38,13 @@ const MODULO_CONTEO: Modulo = {
   titulo: 'Conteo inicial',
   detalle: 'Lo que hay en cada anaquel, una sola vez.',
   Icono: ClipboardCheck,
+}
+
+const MODULO_CAJA: Modulo = {
+  ruta: '/caja',
+  titulo: 'Caja',
+  detalle: 'Apertura, ingresos, egresos y arqueo del mostrador.',
+  Icono: Wallet,
 }
 
 const MODULO_MINIMO: Modulo = {
@@ -93,6 +101,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   const esAdmin = usuario.rol === 'admin'
   const modulos = [
     MODULO_CATALOGO,
+    ...(puedeCobrar(usuario.rol) ? [MODULO_CAJA] : []),
     ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
     ...(puedeContar(usuario.rol) ? [MODULO_CONTEO] : []),
     ...(puedeVerMinimo(usuario.rol) ? [MODULO_MINIMO] : []),

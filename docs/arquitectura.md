@@ -128,6 +128,8 @@ Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja,
 | Kardex de la ficha | sí | fechas y tipo | 10 ms con 20 000 movimientos en un repuesto |
 | Stock mínimo | sí | texto, categoría y anaquel | 1 ms con 8 000 repuestos (4 ms por texto) |
 | Usuarios | sí, desde esta revisión | ninguno | son pocas cuentas |
+| Historial de cajas | sí | fechas | 1 ms con 3 000 cajas |
+| Movimientos de una caja | sí | ninguno | son los de un turno |
 
 Pendiente, anotado y sin urgencia:
 
