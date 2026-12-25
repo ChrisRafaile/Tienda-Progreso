@@ -89,8 +89,9 @@ por usuario y ruta, durante 24 horas. Repetirla devuelve la respuesta guardada; 
 `422`. Un envío rechazado no gasta la clave. La web usa una clave por formulario.
 
 ### ADR-08 · Envío a SUNAT fuera de la venta
-La venta y su correlativo se confirman en una transacción corta; firmar y enviar es un
-trabajo en cola con reintentos. Si SUNAT no responde, se sigue vendiendo.
+La venta, su correlativo y el XML firmado se confirman en una transacción corta; enviar va
+después y se reintenta. La cola es la propia tabla `comprobantes`. Si SUNAT no responde, se sigue
+vendiendo.
 
 ### ADR-09 · PWA ahora, Tauri después
 Fase 1: PWA que precachea solo la interfaz. Fase 2: Tauri 2.0 + SQLite. Para no cerrar la
@@ -222,7 +223,31 @@ frente a código inyectado.
   sin comprobante; con `SUNAT_AMBIENTE=produccion` no se vende nada que no se pueda emitir.
 - No se factura una línea en S/ 0.00: las transferencias gratuitas no están contempladas.
 - El XML firmado queda en `comprobantes.xml_firmado` hasta que el envío lo guarde como archivo.
-- Una venta con comprobante no se anula: se corrige con nota de crédito, que llega después.
+- Una venta con comprobante no se anula: se corrige con nota de crédito, que llega después. La
+  excepción es un comprobante rechazado por SUNAT, que no vale y no tiene qué corregir.
+
+### El envío
+
+- El primer intento sale al terminar de responder al mostrador. Por eso la API en producción
+  necesita PHP-FPM o FrankenPHP: con `php artisan serve` el cobro espera a SUNAT.
+- `php artisan comprobantes:enviar` atiende lo atrasado, del más antiguo al más nuevo. Quién lo
+  dispara en producción está por decidir.
+- Cada envío lo toma un solo proceso. Los reintentos esperan 5, 15, 60, 180 y luego 360 minutos, y
+  usan el mismo número y el mismo XML.
+- Solo se envía lo del ambiente en uso: un comprobante de pruebas nunca sale hacia producción.
+
+| Respuesta de SUNAT | Estado | ¿Se reintenta? |
+|---|---|---|
+| Constancia (CDR) con código 0 | `aceptado`, u `observado` si trae notas | no |
+| Constancia con código desde 4000 | `observado` | no |
+| Código de 2000 a 3999 | `rechazado` | no |
+| 1033, ya lo tenía registrado | `enviado`: falta su constancia | no |
+| Sin conexión, error del servidor u otra excepción | `pendiente` | sí |
+
+Respondido el envío, el XML y la constancia pasan al bucket privado `sunat-comprobantes`, en
+`ambiente/RUC/año/mes/`, y se borran de la base. Sin Supabase configurado, o si la subida falla, se
+quedan en la base. Los rechazados y los `enviado` todavía no tienen pantalla: llega con la lista de
+comprobantes.
 
 **Certificado de prueba** (solo desarrollo y beta; nunca se versiona):
 

@@ -59,6 +59,9 @@ cálculo del IGV y que la devolución no supere lo vendido.
 | `repuestos-media` | lectura pública | fotos (webp/jpeg/png, máx. 2 MB) |
 | `sunat-comprobantes` | privado, URL firmada | XML, CDR y PDF (máx. 2 MB) |
 
+Hasta que pasan al bucket, el XML y la constancia viven en `comprobantes.xml_firmado` y `cdr_zip`
+(pesan pocos KB). `proximo_intento_en` marca cuándo toca reenviar a SUNAT.
+
 ## Decisiones aprobadas
 
 | # | Decisión |

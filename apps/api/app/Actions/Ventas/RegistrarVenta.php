@@ -3,6 +3,7 @@
 namespace App\Actions\Ventas;
 
 use App\Actions\Comprobantes\EmitirComprobante;
+use App\Actions\Comprobantes\EnviarComprobante;
 use App\Enums\Rol;
 use App\Models\Auditoria;
 use App\Models\MovimientoStock;
@@ -13,6 +14,8 @@ use App\Models\Venta;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+use function Illuminate\Support\defer;
+
 /** Cobra en la caja abierta, saca la mercadería del stock y emite el comprobante: todo o nada. */
 class RegistrarVenta
 {
@@ -20,6 +23,7 @@ class RegistrarVenta
         private readonly ComprobarLineas $comprobar,
         private readonly CalcularVenta $calcular,
         private readonly EmitirComprobante $emitir,
+        private readonly EnviarComprobante $enviar,
     ) {}
 
     /** @return array{Venta, string} la venta y el vuelto */
@@ -47,7 +51,11 @@ class RegistrarVenta
                 'rebajas' => array_column($cuenta['lineas'], 'descuento'),
             ]);
 
-            ($this->emitir)($venta->refresh(), $datos['comprobante'] ?? 'boleta');
+            $comprobante = ($this->emitir)($venta->refresh(), $datos['comprobante'] ?? 'boleta');
+            // SUNAT no frena la venta: el primer envío sale después de responder al mostrador.
+            if ($comprobante !== null) {
+                defer(fn () => ($this->enviar)($comprobante->id));
+            }
 
             return [$venta, $cuenta['vuelto']];
         });

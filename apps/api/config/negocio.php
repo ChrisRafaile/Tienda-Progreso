@@ -10,4 +10,12 @@ return [
 
     // PEM con la clave privada y el certificado. Con él las ventas emiten comprobante.
     'sunat_certificado' => env('SUNAT_CERTIFICADO_RUTA'),
+
+    // Usuario SOL sin el RUC por delante (en beta, el de pruebas). Con usuario y clave se envía.
+    'sunat_usuario' => env('SUNAT_SOL_USUARIO'),
+    'sunat_clave' => env('SUNAT_SOL_CLAVE'),
+
+    // Bucket privado donde quedan el XML y la constancia. La clave nunca sale de la API.
+    'supabase_url' => env('SUPABASE_URL'),
+    'supabase_clave' => env('SUPABASE_SERVICE_ROLE_KEY'),
 ];

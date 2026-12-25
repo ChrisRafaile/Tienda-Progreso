@@ -10,7 +10,7 @@
 ### Configuración base (`See`)
 - Instanciar `Greenter\See` con:
   - Certificado digital en formato `.pem` (llave privada + certificado público) sin contraseña, leído de un archivo secreto (`SUNAT_CERTIFICADO_RUTA`).
-  - Credenciales SOL (`SUNAT_RUC`, `SUNAT_SOL_USUARIO`, `SUNAT_SOL_CLAVE`) desde variables de entorno. En producción usar un **usuario SOL secundario** con permisos mínimos de facturación electrónica.
+  - Credenciales SOL (`SUNAT_SOL_USUARIO` sin el RUC, `SUNAT_SOL_CLAVE`) desde variables de entorno. En producción usar un **usuario SOL secundario** con permisos mínimos de facturación electrónica.
   - Endpoint según `SUNAT_AMBIENTE`: `FE_BETA` (`beta`) o `FE_PRODUCCION` (`produccion`).
 - Verificar extensiones PHP en el contenedor (Render): `intl`, `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
 
@@ -138,6 +138,6 @@ Cada comprobante emitido offline se guarda inmediatamente con:
 - [ ] Pruebas exitosas en **Beta** de: factura, boleta (envío individual), nota de crédito (`FC01` y `BC01`) y comunicación de baja (`RA`). *(Resumen Diario `RC` solo si se habilita en fase futura/contingencia.)*
 - [ ] Lectura y guardado de XML + CDR zip + PDF verificados en bucket privado `sunat-comprobantes`.
 - [ ] Validación de RUC (módulo 11), DNI (8 dígitos) y regla de boleta > S/ 700 probada con casos borde.
-- [ ] CDT real cargado solo en variables de entorno de Render (`SUNAT_CERTIFICADO_RUTA`, `SUNAT_CERTIFICADO_CLAVE`), ausente en Git.
+- [ ] CDT real cargado solo en variables de entorno de Render (`SUNAT_CERTIFICADO_RUTA`), ausente en Git.
 - [ ] Usuario SOL secundario configurado en producción (`SUNAT_AMBIENTE=produccion`).
 - [ ] Correlativos iniciales de producción confirmados antes del primer comprobante real.
