@@ -69,5 +69,5 @@
 - [ ] Abrir la PWA desde Vercel y comprobar carga de activos e instalación PWA.
 - [ ] Confirmar respuesta `200` en `/api/vivo` y lectura de catálogo desde Supabase.
 - [ ] Subir una imagen de prueba a `repuestos-media` y verificar acceso público.
-- [ ] Emitir una **boleta y factura en modo `beta`**, confirmar guardado de XML/CDR en `sunat-comprobantes` (privado) y descarga mediante URL firmada.
+- [ ] Emitir una **boleta y factura en modo `beta`**, confirmar guardado de XML/CDR en `sunat-comprobantes` (privado) y descarga desde la lista de comprobantes.
 - [ ] Verificar que ningún archivo sensible (`.env`, `.pfx`, `.pem`) figure en el repo ni en el bundle `dist/` de Vercel.
