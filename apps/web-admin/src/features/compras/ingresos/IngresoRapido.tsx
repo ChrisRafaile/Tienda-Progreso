@@ -5,7 +5,12 @@ import { FormularioIngreso } from '@/features/compras/ingresos/FormularioIngreso
 import { Button } from '@/shared/ui/button'
 
 /** El botón de la ficha y, al pulsarlo, el formulario en su lugar. */
-export function IngresoRapido({ repuesto, onIngresado }: { repuesto: Repuesto; onIngresado: () => void }) {
+interface Props {
+  repuesto: Pick<Repuesto, 'id' | 'stock_actual'>
+  onIngresado: () => void
+}
+
+export function IngresoRapido({ repuesto, onIngresado }: Props) {
   const [estado, setEstado] = useState<'sin-abrir' | 'abierto' | 'cerrado'>('sin-abrir')
 
   if (estado !== 'abierto') {

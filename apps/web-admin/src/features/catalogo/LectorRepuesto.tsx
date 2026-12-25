@@ -62,13 +62,15 @@ type Props = Eleccion & {
   autoFocus?: boolean
   /** Para quien solo puede tener un repuesto abierto: vale la última lectura o elección. */
   soloUltima?: boolean
+  /** Enter sin texto: nada que leer, se quiere seguir con otra cosa. */
+  alVacio?: () => void
 }
 
 /**
  * Elegir un repuesto con lector o teclado. El lector envía Enter: con un solo resultado lo
  * elige y el texto queda seleccionado para la siguiente lectura. Elegir no guarda nada.
  */
-export function LectorRepuesto({ etiqueta, region, autoFocus, soloUltima, ...eleccion }: Props) {
+export function LectorRepuesto({ etiqueta, region, autoFocus, soloUltima, alVacio, ...eleccion }: Props) {
   const [q, setQ] = useState('')
   const turno = useRef(0)
 
@@ -81,7 +83,10 @@ export function LectorRepuesto({ etiqueta, region, autoFocus, soloUltima, ...ele
   async function leido(texto: string) {
     const buscado = texto.trim()
     const esta = ++turno.current
-    if (!buscado) return setQ('')
+    if (!buscado) {
+      setQ('')
+      return alVacio?.()
+    }
     const hallado = await listarRepuestos({ q: buscado }).catch(() => undefined)
     // En compras dos lecturas seguidas son dos líneas; donde solo cabe uno, la atrasada sobra.
     if (soloUltima && esta !== turno.current) return

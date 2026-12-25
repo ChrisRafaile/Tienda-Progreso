@@ -10,7 +10,7 @@ import { Seccion } from '@/shared/ui/seccion'
 import { useEnvioUnico } from '@/shared/useEnvioUnico'
 
 interface Props {
-  repuesto: Repuesto
+  repuesto: Pick<Repuesto, 'id' | 'stock_actual'>
   onIngresado: () => void
   onCancelar: () => void
 }
