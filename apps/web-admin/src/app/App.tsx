@@ -15,6 +15,8 @@ import { RutasCompras } from '@/features/compras/facturas/RutasCompras'
 import { PantallaIngresos } from '@/features/compras/ingresos/PantallaIngresos'
 import { RutasProveedores } from '@/features/compras/proveedores/RutasProveedores'
 import { puedeComprar } from '@/features/compras/tipos'
+import { PantallaComprobantes } from '@/features/comprobantes/PantallaComprobantes'
+import { puedeVerComprobantes } from '@/features/comprobantes/tipos'
 import { PantallaConteo } from '@/features/inventario/conteo/PantallaConteo'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { PantallaStockMinimo } from '@/features/inventario/minimo/PantallaStockMinimo'
@@ -102,6 +104,7 @@ export function App() {
         {puedeComprar(usuario.rol) && <Route path="proveedores/*" element={<RutasProveedores />} />}
         {puedeContar(usuario.rol) && <Route path="conteo" element={<PantallaConteo />} />}
         {puedeVerMinimo(usuario.rol) && <Route path="stock-minimo" element={<PantallaStockMinimo />} />}
+        {puedeVerComprobantes(usuario.rol) && <Route path="comprobantes" element={<PantallaComprobantes esAdmin={usuario.rol === 'admin'} />} />}
         {puedeVerClientes(usuario.rol) && <Route path="clientes/*" element={<RutasClientes editable={puedeEditarClientes(usuario.rol)} />} />}
         {usuario.rol === 'admin' && <Route path="tienda" element={<PantallaTienda />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
