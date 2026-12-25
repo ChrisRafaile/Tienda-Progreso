@@ -28,7 +28,7 @@ export function PantallaVenta({ esAdmin }: { esAdmin: boolean }) {
     <div className="flex flex-col gap-5">
       <div className="border-b pb-4">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Vender</h1>
-        <p className="text-sm text-muted-foreground">Todavía no emite boleta ni factura.</p>
+        <p className="text-sm text-muted-foreground">Boleta por defecto; factura solo con RUC.</p>
       </div>
       {error ? (
         <EstadoError mensaje={mensajeDe(error)} reintentar={recargar} />

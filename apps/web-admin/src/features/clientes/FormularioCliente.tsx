@@ -5,7 +5,7 @@ import { Button, buttonVariants } from '@/shared/ui/button'
 import { Campo, Selector } from '@/shared/ui/campo'
 import { useEnvio } from '@/shared/useEnvio'
 
-function leer(formulario: HTMLFormElement): DatosCliente {
+export function leerCliente(formulario: HTMLFormElement): DatosCliente {
   const datos = new FormData(formulario)
   const texto = (nombre: string) => String(datos.get(nombre) ?? '').trim()
 
@@ -17,8 +17,15 @@ function leer(formulario: HTMLFormElement): DatosCliente {
   }
 }
 
-function Documento({ cliente, errores }: { cliente: Cliente | undefined; errores: Record<string, string> }) {
-  const [tipo, setTipo] = useState<TipoDocumento>(cliente?.tipo_documento ?? '1')
+interface Campos {
+  cliente: Cliente | undefined
+  errores: Record<string, string>
+  /** Para una factura solo sirve el RUC. */
+  soloRuc?: boolean
+}
+
+function Documento({ cliente, errores, soloRuc }: Campos) {
+  const [tipo, setTipo] = useState<TipoDocumento>(cliente?.tipo_documento ?? (soloRuc ? '6' : '1'))
   const { largo, numerico } = documentoDe(tipo)
 
   return (
@@ -30,7 +37,7 @@ function Documento({ cliente, errores }: { cliente: Cliente | undefined; errores
         onChange={(e) => setTipo(e.target.value as TipoDocumento)}
         error={errores.tipo_documento}
       >
-        {DOCUMENTOS.map((d) => (
+        {DOCUMENTOS.filter((d) => !soloRuc || d.valor === '6').map((d) => (
           <option key={d.valor} value={d.valor}>
             {d.nombre}
           </option>
@@ -51,13 +58,25 @@ function Documento({ cliente, errores }: { cliente: Cliente | undefined; errores
   )
 }
 
+export function CamposCliente(campos: Campos) {
+  const { cliente, errores } = campos
+
+  return (
+    <>
+      <Documento {...campos} />
+      <Campo etiqueta="Nombre o razón social" name="nombre" defaultValue={cliente?.nombre} maxLength={160} autoComplete="off" error={errores.nombre} />
+      <Campo etiqueta="Dirección (opcional)" name="direccion" defaultValue={cliente?.direccion ?? ''} maxLength={200} autoComplete="off" error={errores.direccion} />
+    </>
+  )
+}
+
 interface Props {
   cliente: Cliente | undefined
   onGuardar: (datos: DatosCliente) => Promise<void>
 }
 
 export function FormularioCliente({ cliente, onGuardar }: Props) {
-  const { formulario, enviar, enviando, errores, general } = useEnvio((campos) => onGuardar(leer(campos)))
+  const { formulario, enviar, enviando, errores, general } = useEnvio((campos) => onGuardar(leerCliente(campos)))
 
   return (
     <form
@@ -70,9 +89,7 @@ export function FormularioCliente({ cliente, onGuardar }: Props) {
       <h1 id="titulo-cliente" className="border-b pb-3 text-xl font-semibold tracking-tight text-foreground md:col-span-2">
         {cliente ? 'Editar cliente' : 'Nuevo cliente'}
       </h1>
-      <Documento cliente={cliente} errores={errores} />
-      <Campo etiqueta="Nombre o razón social" name="nombre" defaultValue={cliente?.nombre} maxLength={160} autoComplete="off" error={errores.nombre} />
-      <Campo etiqueta="Dirección (opcional)" name="direccion" defaultValue={cliente?.direccion ?? ''} maxLength={200} autoComplete="off" error={errores.direccion} />
+      <CamposCliente cliente={cliente} errores={errores} />
       {general && (
         <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-destructive md:col-span-2">
           {general}

@@ -26,7 +26,7 @@ class ArchivoTest extends TestCase
         $this->filtro = $this->repuesto('10');
     }
 
-    public function test_respondido_el_envio_se_suben_el_xml_y_la_constancia(): void
+    public function test_respondido_el_envio_se_suben_el_xml_la_constancia_y_el_ticket(): void
     {
         $this->responden();
 
@@ -35,10 +35,11 @@ class ArchivoTest extends TestCase
         $comprobante = $this->comprobante();
         $base = 'beta/20000001016/'.date('Y/m', strtotime($comprobante->emitido_en)).'/';
         $this->assertSame([$base.'20000001016-03-B001-1.xml', $base.'R-20000001016-03-B001-1.zip'], [$comprobante->xml_path, $comprobante->cdr_path]);
+        $this->assertSame($base.'20000001016-03-B001-1.pdf', $comprobante->pdf_path);
         $this->assertNull($comprobante->xml_firmado);
         $this->assertNull($comprobante->cdr_zip);
         $subidas = Http::recorded(fn (Request $envio) => str_starts_with($envio->url(), self::BUCKET));
-        $this->assertSame(['application/xml', 'application/zip'], $subidas->map(fn (array $par) => $par[0]->header('Content-Type')[0])->values()->all());
+        $this->assertSame(['application/xml', 'application/zip', 'application/pdf'], $subidas->map(fn (array $par) => $par[0]->header('Content-Type')[0])->values()->all());
         $primera = $subidas->first()[0];
         $this->assertSame(self::BUCKET.$comprobante->xml_path, $primera->url());
         $this->assertSame(['eyJ-clave-de-prueba', 'Bearer eyJ-clave-de-prueba', 'true'], [
@@ -66,6 +67,7 @@ class ArchivoTest extends TestCase
 
         $this->assertNotNull($this->comprobante()->xml_path);
         $this->assertNull($this->comprobante()->cdr_path);
+        $this->assertNull($this->comprobante()->pdf_path);
         $this->assertNull($this->comprobante()->xml_firmado);
     }
 

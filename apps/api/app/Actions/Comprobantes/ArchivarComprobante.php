@@ -5,11 +5,16 @@ namespace App\Actions\Comprobantes;
 use App\Models\Comprobante;
 use App\Models\ConfiguracionEmpresa;
 use App\Support\AlmacenSunat;
+use App\Support\TicketPdf;
 
-/** Con la respuesta de SUNAT, pasa el XML y la constancia de la base al bucket privado. */
+/** Con la respuesta de SUNAT, pasa el XML y la constancia al bucket privado, con su ticket en PDF. */
 class ArchivarComprobante
 {
-    public function __construct(private readonly AlmacenSunat $almacen) {}
+    public function __construct(
+        private readonly AlmacenSunat $almacen,
+        private readonly ArmarTicket $armar,
+        private readonly TicketPdf $pdf,
+    ) {}
 
     public function __invoke(int $id): void
     {
@@ -29,6 +34,13 @@ class ArchivarComprobante
         if ($constancia !== null && ! $this->almacen->subir($constancia, base64_decode($comprobante->cdr_zip), 'application/zip')) {
             return;
         }
-        $comprobante->update(['xml_path' => $xml, 'cdr_path' => $constancia, 'xml_firmado' => null, 'cdr_zip' => null]);
+        // Lo que SUNAT rechazó no se entrega: no lleva representación impresa.
+        $ticket = $comprobante->estado_sunat === 'rechazado' ? null : "{$carpeta}{$nombre}.pdf";
+        if ($ticket !== null && ! $this->almacen->subir($ticket, ($this->pdf)(($this->armar)($comprobante)), 'application/pdf')) {
+            return;
+        }
+        $comprobante->update([
+            'xml_path' => $xml, 'cdr_path' => $constancia, 'pdf_path' => $ticket, 'xml_firmado' => null, 'cdr_zip' => null,
+        ]);
     }
 }
