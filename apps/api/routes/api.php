@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AjusteController;
 use App\Http\Controllers\CajaController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConteoController;
@@ -12,8 +13,10 @@ use App\Http\Controllers\KardexController;
 use App\Http\Controllers\MovimientoCajaController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
+use App\Http\Controllers\SerieController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\StockMinimoController;
+use App\Http\Controllers\TiendaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VentaController;
 use App\Http\Controllers\VivoController;
@@ -40,6 +43,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // A cuánto se compró: todos menos el vendedor, que no ve costos.
     Route::get('/repuestos/{repuesto}/costos', HistorialCostosController::class)
         ->middleware('rol:admin,almacenero,contador')->whereNumber('repuesto');
+
+    // Clientes de boletas y facturas: el contador solo los consulta.
+    Route::get('/clientes', [ClienteController::class, 'index'])->middleware('rol:admin,vendedor,contador');
+    Route::middleware('rol:admin,vendedor')->group(function () {
+        Route::get('/clientes/{cliente}', [ClienteController::class, 'show'])->whereNumber('cliente');
+        Route::post('/clientes', [ClienteController::class, 'store']);
+        Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->whereNumber('cliente');
+    });
 
     // Caja del mostrador. Todo lo que mueve dinero exige Idempotency-Key.
     Route::middleware('rol:admin,vendedor')->group(function () {
@@ -104,6 +115,12 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('idempotente')->whereNumber('compra');
         Route::post('/ventas/{venta}/anulacion', [VentaController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('venta');
+
+        // Datos del emisor y sus series: deciden qué dice y cómo se numera cada comprobante.
+        Route::get('/tienda', [TiendaController::class, 'show']);
+        Route::put('/tienda', [TiendaController::class, 'update']);
+        Route::get('/tienda/series', [SerieController::class, 'index']);
+        Route::put('/tienda/series', [SerieController::class, 'update']);
 
         Route::get('/usuarios', [UsuarioController::class, 'index']);
         Route::post('/usuarios', [UsuarioController::class, 'store']);
