@@ -213,3 +213,23 @@ frente a código inyectado.
 - Hay una serie por comprobante (factura, boleta y sus notas de crédito) y por ambiente. Una serie
   que ya numeró comprobantes no se cambia.
 - El documento del cliente es único por tipo. La bitácora no guarda nombres ni documentos.
+
+### La emisión
+
+- La boleta (por defecto) o factura nace en la misma transacción que la venta: número, XML UBL 2.1
+  firmado y venta quedan juntos o no queda nada. El correlativo sale de bloquear la fila de la serie.
+- Emite la instalación que tiene `SUNAT_CERTIFICADO_RUTA`. Sin certificado y en pruebas se vende
+  sin comprobante; con `SUNAT_AMBIENTE=produccion` no se vende nada que no se pueda emitir.
+- No se factura una línea en S/ 0.00: las transferencias gratuitas no están contempladas.
+- El XML firmado queda en `comprobantes.xml_firmado` hasta que el envío lo guarde como archivo.
+- Una venta con comprobante no se anula: se corrige con nota de crédito, que llega después.
+
+**Certificado de prueba** (solo desarrollo y beta; nunca se versiona):
+
+```bash
+cd apps/api
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=Prueba" -keyout k.pem -out c.pem
+cat k.pem c.pem > storage/app/private/certificado-prueba.pem && rm k.pem c.pem
+# en .env: SUNAT_CERTIFICADO_RUTA=/ruta/completa/a/certificado-prueba.pem
+```
+
