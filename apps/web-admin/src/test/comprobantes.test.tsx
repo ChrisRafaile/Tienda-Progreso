@@ -177,6 +177,18 @@ describe('lista de comprobantes', () => {
     expect(await screen.findByText('Todavía no hay comprobantes.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir a vender' })).toHaveAttribute('href', '/vender')
   })
+
+  it('si la lista no carga, lo dice y deja reintentar', async () => {
+    let veces = 0
+    entrar('/comprobantes', 'admin', {
+      'GET /comprobantes': () => (veces++ ? [200, paginado('comprobantes', [BOLETA])] : [500, { message: 'x' }]),
+    })
+
+    expect(await screen.findByText('El servidor tuvo un problema.', { exact: false })).toBeInTheDocument()
+    await pulsar('Reintentar')
+
+    expect(await fila('B001-1')).toHaveTextContent('Aceptado')
+  })
 })
 
 describe('comprobantes en Inicio y en el menú', () => {
