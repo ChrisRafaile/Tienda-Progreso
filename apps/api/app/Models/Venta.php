@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Rol;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,6 +29,22 @@ class Venta extends Model
             'igv' => 'decimal:2', 'total' => 'decimal:2', 'redondeo' => 'decimal:2',
             'created_at' => 'datetime', 'anulada_en' => 'datetime',
         ];
+    }
+
+    /**
+     * El admin ve todas. Los demás, solo las de cajas ya cerradas: quien cuenta una caja a ciegas no
+     * debe poder sumar sus ventas.
+     */
+    public function scopeVisiblesPara(Builder $consulta, Usuario $autor): void
+    {
+        if ($autor->rol !== Rol::Admin) {
+            $consulta->whereHas('caja', fn (Builder $caja) => $caja->whereNotNull('cerrada_en'));
+        }
+    }
+
+    public function caja(): BelongsTo
+    {
+        return $this->belongsTo(SesionCaja::class, 'sesion_caja_id');
     }
 
     public function vendedor(): BelongsTo

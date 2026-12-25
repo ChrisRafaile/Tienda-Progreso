@@ -35,7 +35,8 @@ Todo listado acepta además `per_page` (tope 100) y responde `total`, `pagina` y
 | `GET /api/cajas?desde=&hasta=&page=` · `/cajas/actual` · `/cajas/{id}` | admin, vendedor | historial, caja abierta y detalle; abierta no dice el efectivo esperado |
 | `POST /api/cajas` · `/cajas/{id}/cierre` | admin, vendedor | abrir (una sola) y arqueo; exigen `Idempotency-Key` |
 | `POST /api/ventas` | admin, vendedor | cobra en la caja abierta: `lineas` y `pagos`; devuelve el vuelto; exige `Idempotency-Key` |
-| `GET /api/ventas?desde=&hasta=&estado=&medio=&vendedor=&caja=&page=` · `/ventas/{id}` | admin, vendedor | lista y detalle, sin costos |
+| `GET /api/ventas?desde=&hasta=&estado=&medio=&vendedor=&caja=&page=` · `/ventas/{id}` | admin, vendedor | lista y detalle, sin costos; el vendedor, solo las de cajas cerradas |
+| `GET /api/ventas/vendedores` | admin, vendedor | quienes han vendido, para el filtro |
 | `POST /api/ventas/{id}/anulacion` | admin | solo con su caja abierta; con motivo y `Idempotency-Key` |
 | `GET/POST /api/cajas/{id}/movimientos` | admin, vendedor | ingresos y egresos con motivo; el alta exige `Idempotency-Key` |
 | `GET /api/stock-minimo?q=&categoria=&anaquel=&page=` | admin, almacenero | en el mínimo o por debajo, solo con mínimo mayor que 0; `total` y `agotados` |

@@ -53,6 +53,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/cajas/{caja}/cierre', [CajaController::class, 'cerrar'])->middleware('idempotente')->whereNumber('caja');
 
         Route::get('/ventas', [VentaController::class, 'index']);
+        Route::get('/ventas/vendedores', [VentaController::class, 'vendedores']);
         Route::get('/ventas/{venta}', [VentaController::class, 'show'])->whereNumber('venta');
         Route::post('/ventas', [VentaController::class, 'store'])->middleware('idempotente');
     });

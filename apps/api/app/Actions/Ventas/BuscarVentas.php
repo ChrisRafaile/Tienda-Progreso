@@ -2,19 +2,20 @@
 
 namespace App\Actions\Ventas;
 
+use App\Models\Usuario;
 use App\Models\Venta;
 use App\Support\DiaLima;
 use App\Support\Pagina;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
-/** Las ventas, la más reciente primero. */
+/** Las ventas que `$autor` puede ver, la más reciente primero. */
 class BuscarVentas
 {
     /** `$filtros` puede llevar `desde` y `hasta` (días de Lima), `estado`, `medio`, `vendedor` y `caja`. */
-    public function __invoke(array $filtros, Pagina $pagina): LengthAwarePaginator
+    public function __invoke(array $filtros, Pagina $pagina, Usuario $autor): LengthAwarePaginator
     {
-        $consulta = Venta::with(['vendedor:id,nombre', 'pagos:id,venta_id,medio']);
+        $consulta = Venta::with(['vendedor:id,nombre', 'pagos:id,venta_id,medio'])->visiblesPara($autor);
         $this->filtrar($consulta, $filtros);
 
         return $consulta->orderByDesc('created_at')->orderByDesc('id')

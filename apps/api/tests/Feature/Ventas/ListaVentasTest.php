@@ -26,7 +26,7 @@ class ListaVentasTest extends TestCase
         return compact('caja', 'efectivo', 'yape', 'mixta');
     }
 
-    private function ids(string $consulta = '', string $rol = 'vendedor'): array
+    private function ids(string $consulta = '', string $rol = 'admin'): array
     {
         return array_column($this->sesionDe($rol)->getJson("/api/ventas?{$consulta}")->assertOk()->json('ventas'), 'id');
     }
@@ -46,7 +46,8 @@ class ListaVentasTest extends TestCase
 
     public function test_cada_fila_dice_quien_cuanto_y_con_que(): void
     {
-        ['mixta' => $mixta] = $this->sembrar();
+        ['caja' => $caja, 'mixta' => $mixta] = $this->sembrar();
+        $this->cerrar($caja, '115')->assertOk();
 
         $fila = collect($this->sesionDe('vendedor')->getJson('/api/ventas')->json('ventas'))->firstWhere('id', $mixta);
 
@@ -58,7 +59,8 @@ class ListaVentasTest extends TestCase
 
     public function test_el_detalle_trae_lineas_y_pagos_sin_costos(): void
     {
-        ['efectivo' => $efectivo] = $this->sembrar();
+        ['caja' => $caja, 'efectivo' => $efectivo] = $this->sembrar();
+        $this->cerrar($caja, '115')->assertOk();
 
         $this->sesionDe('vendedor')->getJson("/api/ventas/{$efectivo}")->assertOk()
             ->assertJsonPath('venta.lineas.0.cantidad', '1.000')
@@ -73,5 +75,59 @@ class ListaVentasTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors(['medio', 'estado', 'desde']);
         $this->sesionDe('almacenero')->getJson('/api/ventas')->assertForbidden();
         $this->sesionDe('contador')->getJson('/api/ventas')->assertForbidden();
+    }
+
+    public function test_con_la_caja_abierta_el_vendedor_no_ve_sus_ventas(): void
+    {
+        ['caja' => $caja, 'efectivo' => $efectivo, 'mixta' => $mixta] = $this->sembrar();
+
+        foreach (['', 'medio=efectivo', "caja={$caja}", 'estado=completada', 'vendedor='.$this->persona('vendedor')->id] as $consulta) {
+            $this->assertSame([], $this->ids($consulta, 'vendedor'), $consulta);
+        }
+        $this->sesionDe('vendedor')->getJson('/api/ventas')->assertJsonPath('total', 0);
+        $this->sesionDe('vendedor')->getJson("/api/ventas/{$efectivo}")->assertForbidden()
+            ->assertJsonPath('message', 'Las ventas de la caja abierta se ven cuando se cierra.');
+
+        $this->cerrar($caja, '115')->assertOk();
+
+        $this->assertSame([$efectivo, $mixta], $this->ids('medio=efectivo', 'vendedor'));
+        $this->sesionDe('vendedor')->getJson('/api/ventas')->assertJsonPath('total', 3);
+        $this->sesionDe('vendedor')->getJson("/api/ventas/{$efectivo}")->assertOk();
+    }
+
+    public function test_al_abrir_otra_caja_el_vendedor_sigue_viendo_las_cerradas(): void
+    {
+        ['caja' => $caja] = $this->sembrar();
+        $this->cerrar($caja, '115')->assertOk();
+        $this->abrir();
+        $nueva = $this->vender([$this->item($this->repuesto('10'), 1, '10')], [$this->pago('efectivo', '10')])->json('venta.id');
+
+        $this->assertNotContains($nueva, $this->ids('', 'vendedor'));
+        $this->assertCount(3, $this->ids('', 'vendedor'));
+        $this->assertCount(4, $this->ids('', 'admin'));
+    }
+
+    public function test_el_detalle_dice_si_su_caja_sigue_abierta(): void
+    {
+        ['caja' => $caja, 'efectivo' => $efectivo] = $this->sembrar();
+
+        $this->sesionDe('admin')->getJson("/api/ventas/{$efectivo}")->assertOk()->assertJsonPath('venta.caja_abierta', true);
+        $this->cerrar($caja, '115')->assertOk();
+        $this->sesionDe('admin')->getJson("/api/ventas/{$efectivo}")->assertOk()->assertJsonPath('venta.caja_abierta', false);
+    }
+
+    public function test_lista_para_el_filtro_a_quienes_han_vendido(): void
+    {
+        $this->sembrar();
+        $this->usuario('vendedor'); // Nunca vendió.
+
+        $filas = $this->sesionDe('vendedor')->getJson('/api/ventas/vendedores')->assertOk()
+            ->assertJsonPath('total', 2)->json('vendedores');
+
+        $this->assertEqualsCanonicalizing(
+            [$this->persona('admin')->id, $this->persona('vendedor')->id], array_column($filas, 'id'),
+        );
+        $this->assertSame(['id', 'nombre'], array_keys($filas[0]));
+        $this->sesionDe('almacenero')->getJson('/api/ventas/vendedores')->assertForbidden();
     }
 }
