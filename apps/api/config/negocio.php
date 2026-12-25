@@ -18,4 +18,7 @@ return [
     // Bucket privado donde quedan el XML y la constancia. La clave nunca sale de la API.
     'supabase_url' => env('SUPABASE_URL'),
     'supabase_clave' => env('SUPABASE_SERVICE_ROLE_KEY'),
+
+    // Con esta clave el Cron de la base pide los reintentos.
+    'tareas_clave' => env('TAREAS_CLAVE'),
 ];

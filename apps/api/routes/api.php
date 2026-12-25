@@ -16,6 +16,7 @@ use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SerieController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\StockMinimoController;
+use App\Http\Controllers\TareaEnvioController;
 use App\Http\Controllers\TiendaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VentaController;
@@ -26,6 +27,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/vivo', VivoController::class)->middleware('throttle:60,1')->name('vivo');
 
 Route::post('/sesion', [SesionController::class, 'iniciar'])->middleware('throttle:ingreso');
+
+// La llama el Cron de Supabase, no una persona: clave compartida en vez de sesión.
+Route::post('/tareas/enviar-comprobantes', TareaEnvioController::class)->middleware(['throttle:10,1', 'tarea']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/sesion', [SesionController::class, 'ver']);
