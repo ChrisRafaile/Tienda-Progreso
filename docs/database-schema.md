@@ -175,3 +175,18 @@ Mientras no se confirmen, se trabaja con estos supuestos:
 - Un egreso mayor que lo que hay no se impide: rechazarlo delataría el esperado. Se ve en el arqueo.
 - Cerrar bloquea la sesión, así que espera a las ventas en curso. No se reabre.
 
+### La venta
+
+- El precio lo pone el catálogo. La pantalla envía el que mostró y, si cambió, no se cobra.
+- No se vende un repuesto sin precio, dado de baja ni más de lo que hay. Cada repuesto va en una línea.
+- El IGV se saca de cada línea (precio con IGV ÷ 1.18) y la cabecera es la suma.
+- El redondeo se anota como rebaja de la línea más grande; `ventas.redondeo` dice cuánto fue. No
+  cuenta para el 10 % del vendedor.
+- `venta_pagos` guarda lo cobrado; el vuelto se informa al cobrar y no se guarda. El efectivo se
+  recibe en múltiplos de S/ 0.10.
+- Cada línea saca stock con un movimiento `venta`; anular lo devuelve con `anulacion_venta` y el
+  costo de cuando se vendió entra al promedio.
+
+**Por decidir en el historial de ventas:** con la caja abierta, un vendedor que vea las ventas puede
+sumar el efectivo a mano. Se propone ocultárselas hasta el cierre.
+
