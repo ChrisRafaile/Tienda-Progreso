@@ -28,9 +28,9 @@ export function Buscador(props: Props) {
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     detener()
-    props.onEnviar(texto)
-    // Seleccionado, la siguiente lectura reemplaza el texto.
+    // Seleccionado, la siguiente lectura reemplaza el texto. Antes de avisar: seleccionar da el foco.
     evento.currentTarget.querySelector('input')?.select()
+    props.onEnviar(texto)
   }
 
   return (

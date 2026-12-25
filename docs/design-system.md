@@ -49,6 +49,12 @@ la línea y deja el foco en el buscador para la siguiente lectura: agregar no gu
 conteo, una lectura abre el repuesto con el foco en la cantidad, y al guardar el foco vuelve al
 buscador.
 
+En el mostrador cada lectura es una unidad y el foco sigue en el buscador. Lo que se teclea fuera
+de un campo va al buscador, para que una lectura nunca pulse el botón que tenga el foco. Enter con
+el buscador vacío salta al cobro; dentro del cobro avanza de campo en campo y, desde el último,
+solo deja el foco en «Cobrar». En pantallas táctiles el buscador tampoco se enfoca solo después
+de cobrar, para no tapar el vuelto.
+
 ## Estados obligatorios por vista
 
 | Estado | Regla |
