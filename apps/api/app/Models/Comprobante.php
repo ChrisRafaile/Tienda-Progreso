@@ -4,10 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Boleta, factura o nota de crédito. Numerado y firmado, no se edita ni se borra. */
 class Comprobante extends Model
 {
+    /** Cuánto tiempo puede quien cobró reimprimir su ticket con la caja todavía abierta. */
+    private const MINUTOS_PARA_REIMPRIMIR = 15;
+
     public $timestamps = false;
 
     protected $table = 'comprobantes';
@@ -19,7 +23,7 @@ class Comprobante extends Model
         'cliente_tipo_documento', 'cliente_documento', 'cliente_nombre', 'cliente_direccion',
         'op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total', 'hash_firma', 'xml_firmado',
         'estado_sunat', 'cdr_codigo', 'cdr_descripcion', 'cdr_zip', 'xml_path', 'cdr_path',
-        'intentos', 'enviado_en', 'respondido_en', 'proximo_intento_en',
+        'intentos', 'enviado_en', 'respondido_en', 'proximo_intento_en', 'pdf_path',
     ];
 
     protected $hidden = ['xml_firmado', 'cdr_zip'];
@@ -48,6 +52,31 @@ class Comprobante extends Model
     public function scopeRespondidos(Builder $consulta): void
     {
         $consulta->porAtender()->whereIn('estado_sunat', ['aceptado', 'observado', 'rechazado']);
+    }
+
+    public function venta(): BelongsTo
+    {
+        return $this->belongsTo(Venta::class);
+    }
+
+    /** El ticket recién cobrado lo imprime quien vendió; después, quien puede ver la venta. */
+    public function loPuedeImprimir(Usuario $autor): bool
+    {
+        $recienCobrado = $this->venta->vendedor_id === $autor->id
+            && $this->emitido_en->gt(now()->subMinutes(self::MINUTOS_PARA_REIMPRIMIR));
+
+        return $recienCobrado || Venta::whereKey($this->venta_id)->visiblesPara($autor)->exists();
+    }
+
+    /** Lo que lleva el QR impreso, en el orden de SUNAT (RS 113-2018, anexo A, 6.4). */
+    public function textoQr(string $ruc): string
+    {
+        return implode('|', [
+            $ruc, $this->tipo, $this->serie, $this->numero, $this->igv, $this->total,
+            $this->emitido_en->timezone(config('negocio.zona_horaria'))->format('Y-m-d'),
+            // Sin comprador identificado, lo mismo que declara el XML.
+            $this->cliente_tipo_documento, $this->cliente_documento ?? '00000000', $this->hash_firma,
+        ]);
     }
 
     /** El nombre que SUNAT exige para el XML y su ZIP. */

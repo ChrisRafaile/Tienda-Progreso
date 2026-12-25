@@ -17,6 +17,7 @@ use App\Http\Controllers\SerieController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\StockMinimoController;
 use App\Http\Controllers\TareaEnvioController;
+use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TiendaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VentaController;
@@ -54,6 +55,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/clientes/{cliente}', [ClienteController::class, 'show'])->whereNumber('cliente');
         Route::post('/clientes', [ClienteController::class, 'store']);
         Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->whereNumber('cliente');
+    });
+
+    // La representación impresa: quién puede pedirla lo decide cada venta.
+    Route::middleware('rol:admin,vendedor,contador')->group(function () {
+        Route::get('/ventas/{venta}/ticket', [TicketController::class, 'html'])->whereNumber('venta');
+        Route::get('/ventas/{venta}/ticket.pdf', [TicketController::class, 'pdf'])->whereNumber('venta');
     });
 
     // Caja del mostrador. Todo lo que mueve dinero exige Idempotency-Key.

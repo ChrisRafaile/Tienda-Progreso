@@ -37,7 +37,7 @@ class ArmarDocumento
             ->setCompany($this->emisor($tienda))
             ->setClient($this->comprador($comprobante))
             ->setDetails($lineas)
-            ->setLegends([(new Legend)->setCode('1000')->setValue($this->enLetras($venta->total))]);
+            ->setLegends([(new Legend)->setCode('1000')->setValue(self::enLetras($venta->total))]);
 
         return $this->totales($documento, $venta);
     }
@@ -103,7 +103,7 @@ class ArmarDocumento
     }
 
     /** «SON CUARENTA Y SIETE CON 20/100 SOLES». */
-    private function enLetras(string $total): string
+    public static function enLetras(string $total): string
     {
         [$soles, $centimos] = explode('.', $total);
         // ICU parte algunas palabras con un guion invisible.
