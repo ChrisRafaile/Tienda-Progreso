@@ -187,6 +187,7 @@ Mientras no se confirmen, se trabaja con estos supuestos:
 - Cada línea saca stock con un movimiento `venta`; anular lo devuelve con `anulacion_venta` y el
   costo de cuando se vendió entra al promedio.
 
-**Por decidir en el historial de ventas:** con la caja abierta, un vendedor que vea las ventas puede
-sumar el efectivo a mano. Se propone ocultárselas hasta el cierre.
+**Quién ve las ventas:** el admin, todas. El vendedor, solo las de cajas ya cerradas: si viera las de
+la abierta podría sumar el efectivo y el arqueo dejaría de ser a ciegas. La API lo aplica en la lista,
+sus totales y el detalle.
 

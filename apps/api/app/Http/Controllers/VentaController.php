@@ -9,15 +9,17 @@ use App\Http\Requests\Compras\AnulacionRequest;
 use App\Http\Requests\Ventas\ListarVentasRequest;
 use App\Http\Requests\Ventas\RegistrarVentaRequest;
 use App\Http\Resources\VentaResource;
+use App\Models\Usuario;
 use App\Models\Venta;
 use App\Support\Pagina;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class VentaController
 {
     public function index(ListarVentasRequest $request, BuscarVentas $buscar): JsonResponse
     {
-        $ventas = $buscar(array_filter($request->validated()), Pagina::de($request));
+        $ventas = $buscar(array_filter($request->validated()), Pagina::de($request), $request->user());
 
         return response()->json([
             'ventas' => collect($ventas->items())->map(fn (Venta $v) => [
@@ -33,9 +35,27 @@ class VentaController
         ]);
     }
 
-    public function show(Venta $venta): JsonResponse
+    public function show(Request $request, Venta $venta): JsonResponse
     {
+        abort_unless(
+            Venta::whereKey($venta->id)->visiblesPara($request->user())->exists(),
+            403, 'Las ventas de la caja abierta se ven cuando se cierra.',
+        );
+
         return response()->json(['venta' => $this->detalle($venta)]);
+    }
+
+    /** Quienes han vendido, para filtrar la lista. */
+    public function vendedores(Request $request): JsonResponse
+    {
+        $pedida = Pagina::de($request);
+        $pagina = Usuario::whereIn('id', Venta::select('vendedor_id'))->orderBy('nombre')->orderBy('id')
+            ->paginate($pedida->tamano, ['id', 'nombre'], 'page', $pedida->numero);
+
+        return response()->json([
+            'vendedores' => collect($pagina->items())->map->only(['id', 'nombre']),
+            ...Pagina::datos($pagina),
+        ]);
     }
 
     public function store(RegistrarVentaRequest $request, RegistrarVenta $registrar): JsonResponse
@@ -54,6 +74,6 @@ class VentaController
 
     private function detalle(Venta $venta): VentaResource
     {
-        return new VentaResource($venta->load(['vendedor:id,nombre', 'detalles.repuesto:id,sku', 'pagos']));
+        return new VentaResource($venta->load(['vendedor:id,nombre', 'caja:id,cerrada_en', 'detalles.repuesto:id,sku', 'pagos']));
     }
 }

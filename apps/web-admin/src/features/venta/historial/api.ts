@@ -1,0 +1,17 @@
+import type { FiltrosVentas, PaginaVentas, Venta } from '@/features/venta/historial/tipos'
+import { pedir } from '@/shared/api'
+
+export function listarVentas(filtros: FiltrosVentas, pagina: number) {
+  const parametros = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor))
+  parametros.set('page', String(pagina))
+
+  return pedir<PaginaVentas>(`/ventas?${parametros}`)
+}
+
+/** Para el filtro: son las pocas cuentas del mostrador. */
+export const listarVendedores = () => pedir<{ vendedores: { id: number; nombre: string }[] }>('/ventas/vendedores?per_page=100')
+
+export const verVenta = (id: string) => pedir<{ venta: Venta }>(`/ventas/${id}`)
+
+export const anularVenta = (id: number, motivo: string, clave: string) =>
+  pedir(`/ventas/${id}/anulacion`, { metodo: 'POST', cuerpo: { motivo }, clave })

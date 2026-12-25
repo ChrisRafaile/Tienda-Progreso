@@ -131,6 +131,7 @@ Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja,
 | Historial de cajas | sí | fechas | 1 ms con 3 000 cajas |
 | Movimientos de una caja | sí | ninguno | son los de un turno |
 | Ventas | sí | fechas, estado, medio, vendedor, caja | 1 a 50 ms con 150 000; lo que pesa es contar el total |
+| Quienes han vendido | sí | ninguno | 1 ms; son pocas cuentas |
 
 Pendiente, anotado y sin urgencia:
 
@@ -181,6 +182,9 @@ no guardado.
 
 **Mejora futura de inventario:** fijar el stock mínimo de muchos repuestos a la vez. Hoy se pone uno
 por uno al editar cada repuesto, y sin mínimo no hay aviso.
+
+**Mejora futura del mostrador:** avisar antes de salir con una venta a medio armar, o guardarla
+para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa

@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, House, type LucideIcon, Package, PackageMinus, ReceiptText, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
+import { ClipboardCheck, ClipboardList, History, House, type LucideIcon, Package, PackageMinus, ReceiptText, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
 import type { Rol } from '@/features/acceso/tipos'
 
 interface Seccion {
@@ -14,6 +14,7 @@ export const SECCIONES: Seccion[] = [
   { ruta: '/', etiqueta: 'Inicio', Icono: House, grupo: 'Operación' },
   { ruta: '/catalogo', etiqueta: 'Catálogo', Icono: Package, grupo: 'Operación' },
   { ruta: '/vender', etiqueta: 'Vender', Icono: ShoppingCart, grupo: 'Operación', roles: ['admin', 'vendedor'] },
+  { ruta: '/ventas', etiqueta: 'Ventas', Icono: History, grupo: 'Operación', roles: ['admin', 'vendedor'] },
   { ruta: '/caja', etiqueta: 'Caja', Icono: Wallet, grupo: 'Operación', roles: ['admin', 'vendedor'] },
   { ruta: '/compras', etiqueta: 'Compras', Icono: ReceiptText, grupo: 'Operación', roles: ['admin', 'almacenero'] },
   { ruta: '/ingresos', etiqueta: 'Por regularizar', Icono: ClipboardList, grupo: 'Operación', roles: ['admin', 'almacenero'] },

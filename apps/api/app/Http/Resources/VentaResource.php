@@ -21,6 +21,8 @@ class VentaResource extends JsonResource
             'id' => $this->id,
             'fecha' => $this->created_at->toIso8601String(),
             'caja_id' => $this->sesion_caja_id,
+            // Solo mientras siga abierta se puede anular.
+            'caja_abierta' => $this->caja->abierta(),
             'vendedor' => $this->vendedor->nombre,
             ...$this->only(['estado', 'op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total', 'redondeo']),
             'descuento' => (string) $this->detalles->reduce(

@@ -27,7 +27,7 @@ class ListadosTest extends TestCase
         }
         // Los tres quedan por debajo de su mínimo.
         DB::table('repuestos')->whereIn('id', $repuestos)->update(['stock_minimo' => 1000]);
-        $this->usuario('vendedor');
+        $tercero = $this->usuario('vendedor')->id;
         $this->usuario('almacenero');
         // Tres cajas cerradas, la primera con tres movimientos y tres ventas.
         $caja = $this->abrir();
@@ -38,6 +38,8 @@ class ListadosTest extends TestCase
         foreach (['1', '2', '3'] as $monto) {
             $this->mover($caja, 'ingreso', $monto)->assertCreated();
         }
+        // Un tercero con ventas, para que el filtro de vendedores tenga dos páginas.
+        DB::table('ventas')->insert(['sesion_caja_id' => $caja, 'vendedor_id' => $tercero, 'op_gravada' => 1, 'total' => 1]);
         $this->cerrar($caja, '106')->assertOk();
         foreach (['admin', 'vendedor'] as $rol) {
             $this->cerrar($this->abrir('10', $rol), '10')->assertOk();
@@ -56,6 +58,7 @@ class ListadosTest extends TestCase
             '/api/cajas' => 'cajas',
             "/api/cajas/{$caja}/movimientos" => 'movimientos',
             '/api/ventas' => 'ventas',
+            '/api/ventas/vendedores' => 'vendedores',
         ];
     }
 
