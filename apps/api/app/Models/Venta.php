@@ -54,6 +54,11 @@ class Venta extends Model
         return $this->hasOne(Comprobante::class)->whereIn('tipo', ['01', '03'])->latest('id');
     }
 
+    public function notas(): HasMany
+    {
+        return $this->hasMany(Comprobante::class)->where('tipo', '07')->orderBy('id');
+    }
+
     public function vendedor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'vendedor_id');

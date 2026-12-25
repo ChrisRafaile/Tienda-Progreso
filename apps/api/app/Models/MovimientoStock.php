@@ -21,6 +21,7 @@ class MovimientoStock extends Model
 
     protected $fillable = [
         'repuesto_id', 'tipo', 'cantidad', 'costo_unitario', 'motivo', 'compra_detalle_id', 'venta_detalle_id', 'regulariza_id',
+        'comprobante_id',
         'usuario_id',
     ];
 

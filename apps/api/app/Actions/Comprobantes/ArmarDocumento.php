@@ -5,7 +5,6 @@ namespace App\Actions\Comprobantes;
 use App\Actions\Ventas\CalcularVenta;
 use App\Models\Comprobante;
 use App\Models\ConfiguracionEmpresa;
-use App\Models\Venta;
 use App\Models\VentaDetalle;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -15,38 +14,50 @@ use Greenter\Model\Company\Company;
 use Greenter\Model\Sale\FormaPagos\FormaPagoContado;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Legend;
+use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\SaleDetail;
 use NumberFormatter;
 
 /**
- * La boleta o factura como la pide Greenter. La librería trabaja con float: solo se convierten
+ * La boleta, factura o nota de crédito como la pide Greenter. La librería trabaja con float: solo se convierten
  * cifras ya cuadradas con decimales exactos, al entregárselas.
  */
 class ArmarDocumento
 {
-    public function __invoke(Comprobante $comprobante, Venta $venta, ConfiguracionEmpresa $tienda): Invoice
+    public function __invoke(Comprobante $comprobante, ConfiguracionEmpresa $tienda): Invoice|Note
     {
-        $lineas = $venta->detalles()->with('repuesto:id,sku')->get()->map($this->linea(...))->all();
+        $lineas = $comprobante->lineas()->map($this->linea(...))->all();
         $hora = $comprobante->emitido_en->copy()->setTimezone(config('negocio.zona_horaria'));
+        $documento = $comprobante->tipo === '07'
+            ? $this->nota($comprobante)
+            : (new Invoice)->setTipoOperacion('0101')->setFormaPago(new FormaPagoContado);
 
-        $documento = (new Invoice)
-            ->setUblVersion('2.1')->setTipoOperacion('0101')->setTipoMoneda('PEN')
+        $documento
+            ->setUblVersion('2.1')->setTipoMoneda('PEN')
             ->setTipoDoc($comprobante->tipo)->setSerie($comprobante->serie)->setCorrelativo((string) $comprobante->numero)
             ->setFechaEmision($hora->toDateTime())
-            ->setFormaPago(new FormaPagoContado)
             ->setCompany($this->emisor($tienda))
             ->setClient($this->comprador($comprobante))
             ->setDetails($lineas)
-            ->setLegends([(new Legend)->setCode('1000')->setValue(self::enLetras($venta->total))]);
+            ->setLegends([(new Legend)->setCode('1000')->setValue(self::enLetras($comprobante->total))]);
 
-        return $this->totales($documento, $venta);
+        return $this->totales($documento, $comprobante);
     }
 
-    private function totales(Invoice $documento, Venta $venta): Invoice
+    private function nota(Comprobante $comprobante): Note
     {
-        $gravada = BigDecimal::of($venta->op_gravada);
-        $exonerada = BigDecimal::of($venta->op_exonerada);
-        $inafecta = BigDecimal::of($venta->op_inafecta);
+        $original = $comprobante->referencia;
+
+        return (new Note)
+            ->setTipDocAfectado($original->tipo)->setNumDocfectado("{$original->serie}-{$original->numero}")
+            ->setCodMotivo($comprobante->motivo_nc)->setDesMotivo($comprobante->motivo_texto);
+    }
+
+    private function totales(Invoice|Note $documento, Comprobante $comprobante): Invoice|Note
+    {
+        $gravada = BigDecimal::of($comprobante->op_gravada);
+        $exonerada = BigDecimal::of($comprobante->op_exonerada);
+        $inafecta = BigDecimal::of($comprobante->op_inafecta);
 
         // Un total en cero no se declara.
         if ($gravada->isPositive()) {
@@ -60,9 +71,9 @@ class ArmarDocumento
         }
 
         return $documento
-            ->setMtoIGV((float) $venta->igv)->setTotalImpuestos((float) $venta->igv)
+            ->setMtoIGV((float) $comprobante->igv)->setTotalImpuestos((float) $comprobante->igv)
             ->setValorVenta($this->numero($gravada->plus($exonerada)->plus($inafecta)))
-            ->setSubTotal((float) $venta->total)->setMtoImpVenta((float) $venta->total);
+            ->setSubTotal((float) $comprobante->total)->setMtoImpVenta((float) $comprobante->total);
     }
 
     private function linea(VentaDetalle $detalle): SaleDetail
