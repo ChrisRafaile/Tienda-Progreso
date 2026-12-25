@@ -3,8 +3,8 @@
 namespace App\Actions\Inventario;
 
 use App\Models\Repuesto;
+use App\Support\DiaLima;
 use App\Support\Pagina;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /** Lo que entró y salió de un repuesto, lo último primero: en el orden en que se movió el stock. */
@@ -24,17 +24,12 @@ class Kardex
             $consulta->where('tipo', $filtros['tipo']);
         }
         if (isset($filtros['desde'])) {
-            $consulta->where('created_at', '>=', $this->inicioDelDia($filtros['desde'])->toIso8601String());
+            $consulta->where('created_at', '>=', DiaLima::inicio($filtros['desde']));
         }
         if (isset($filtros['hasta'])) {
-            $consulta->where('created_at', '<', $this->inicioDelDia($filtros['hasta'])->addDay()->toIso8601String());
+            $consulta->where('created_at', '<', DiaLima::fin($filtros['hasta']));
         }
 
         return $consulta->orderByDesc('id')->paginate($pagina->tamano, ['*'], 'page', $pagina->numero);
-    }
-
-    private function inicioDelDia(string $dia): CarbonImmutable
-    {
-        return CarbonImmutable::createFromFormat('!Y-m-d', $dia, 'America/Lima');
     }
 }

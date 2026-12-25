@@ -4,14 +4,14 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Tests\Feature\Catalogo\ConRepuestos;
+use Tests\Feature\Caja\ConCaja;
 use Tests\Feature\Compras\ConCompras;
 use Tests\TestCase;
 
 /** La regla de todo listado: paginado en el servidor, con tope y sin una consulta por fila. */
 class ListadosTest extends TestCase
 {
-    use ConCompras, ConRepuestos, RefreshDatabase;
+    use ConCaja, ConCompras, RefreshDatabase;
 
     /** Tres filas en cada listado. Devuelve ruta => dónde vienen las filas. */
     private function sembrar(): array
@@ -30,6 +30,15 @@ class ListadosTest extends TestCase
         DB::table('repuestos')->whereIn('id', $repuestos)->update(['stock_minimo' => 1000]);
         $this->usuario('vendedor');
         $this->usuario('almacenero');
+        // Tres cajas cerradas, la primera con tres movimientos.
+        $caja = $this->abrir();
+        foreach (['1', '2', '3'] as $monto) {
+            $this->mover($caja, 'ingreso', $monto)->assertCreated();
+        }
+        $this->cerrar($caja, '106')->assertOk();
+        foreach (['admin', 'vendedor'] as $rol) {
+            $this->cerrar($this->abrir('10', $rol), '10')->assertOk();
+        }
 
         return [
             '/api/repuestos' => 'repuestos',
@@ -41,6 +50,8 @@ class ListadosTest extends TestCase
             '/api/conteo' => 'pendientes',
             '/api/stock-minimo' => 'repuestos',
             '/api/usuarios' => 'usuarios',
+            '/api/cajas' => 'cajas',
+            "/api/cajas/{$caja}/movimientos" => 'movimientos',
         ];
     }
 

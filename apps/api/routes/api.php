@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AjusteController;
+use App\Http\Controllers\CajaController;
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConteoController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\EquivalenciaController;
 use App\Http\Controllers\HistorialCostosController;
 use App\Http\Controllers\IngresoRapidoController;
 use App\Http\Controllers\KardexController;
+use App\Http\Controllers\MovimientoCajaController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
@@ -37,6 +39,18 @@ Route::middleware('auth:sanctum')->group(function () {
     // A cuánto se compró: todos menos el vendedor, que no ve costos.
     Route::get('/repuestos/{repuesto}/costos', HistorialCostosController::class)
         ->middleware('rol:admin,almacenero,contador')->whereNumber('repuesto');
+
+    // Caja del mostrador. Todo lo que mueve dinero exige Idempotency-Key.
+    Route::middleware('rol:admin,vendedor')->group(function () {
+        Route::get('/cajas', [CajaController::class, 'index']);
+        Route::get('/cajas/actual', [CajaController::class, 'actual']);
+        Route::get('/cajas/{caja}', [CajaController::class, 'show'])->whereNumber('caja');
+        Route::get('/cajas/{caja}/movimientos', [MovimientoCajaController::class, 'index'])->whereNumber('caja');
+        Route::post('/cajas', [CajaController::class, 'store'])->middleware('idempotente');
+        Route::post('/cajas/{caja}/movimientos', [MovimientoCajaController::class, 'store'])
+            ->middleware('idempotente')->whereNumber('caja');
+        Route::post('/cajas/{caja}/cierre', [CajaController::class, 'cerrar'])->middleware('idempotente')->whereNumber('caja');
+    });
 
     Route::middleware('rol:admin,almacenero')->group(function () {
         Route::get('/repuestos/{repuesto}/kardex', KardexController::class)->whereNumber('repuesto');
