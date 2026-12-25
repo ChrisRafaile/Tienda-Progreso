@@ -3,7 +3,7 @@ import { useCallback, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import type { Rol } from '@/features/acceso/tipos'
 import { pedirCompra } from '@/features/compras/facturas/api'
-import { Anulacion } from '@/features/compras/facturas/ficha/Anulacion'
+import { AnulacionCompra } from '@/features/compras/facturas/ficha/Anulacion'
 import { AvisosPrecio } from '@/features/compras/facturas/ficha/AvisosPrecio'
 import { AccionesBorrador } from '@/features/compras/facturas/ficha/Borrador'
 import { Cabecera, Totales } from '@/features/compras/facturas/ficha/Cabecera'
@@ -47,7 +47,7 @@ function Ficha({ ficha, rol, recargar }: { ficha: FichaCompra; rol: Rol; recarga
       <LineasCompra compra={compra} />
       <Totales compra={compra} />
       {compra.estado === 'borrador' && <Registro compra={compra} pendientes={ingresos_pendientes} onHecho={hecho} />}
-      {compra.estado === 'registrada' && rol === 'admin' && <Anulacion compra={compra} onHecho={hecho} />}
+      {compra.estado === 'registrada' && rol === 'admin' && <AnulacionCompra compra={compra} onHecho={hecho} />}
     </div>
   )
 }

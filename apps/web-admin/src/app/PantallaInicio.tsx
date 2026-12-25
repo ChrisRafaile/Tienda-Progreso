@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, ClipboardList, Package, PackageMinus, ReceiptText, ShieldCheck, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, ClipboardList, History, Package, PackageMinus, ReceiptText, ShieldCheck, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
 import { puedeCobrar } from '@/features/caja/tipos'
@@ -45,6 +45,13 @@ const MODULO_VENTA: Modulo = {
   titulo: 'Vender',
   detalle: 'Mostrador: leer o buscar, cobrar y dar el vuelto.',
   Icono: ShoppingCart,
+}
+
+const MODULO_VENTAS: Modulo = {
+  ruta: '/ventas',
+  titulo: 'Ventas',
+  detalle: 'Historial del mostrador, con sus cobros.',
+  Icono: History,
 }
 
 const MODULO_CAJA: Modulo = {
@@ -108,7 +115,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   const esAdmin = usuario.rol === 'admin'
   const modulos = [
     MODULO_CATALOGO,
-    ...(puedeCobrar(usuario.rol) ? [MODULO_VENTA, MODULO_CAJA] : []),
+    ...(puedeCobrar(usuario.rol) ? [MODULO_VENTA, MODULO_VENTAS, MODULO_CAJA] : []),
     ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
     ...(puedeContar(usuario.rol) ? [MODULO_CONTEO] : []),
     ...(puedeVerMinimo(usuario.rol) ? [MODULO_MINIMO] : []),
