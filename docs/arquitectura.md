@@ -174,7 +174,10 @@ umbral para identificar al comprador ya se confirmaron y están en `sunat-greent
 
 ## Pendiente de fases posteriores
 
-Sentry, `render.yaml`, respaldo de la base y representación impresa del comprobante.
+Sentry, `render.yaml` y respaldo de la base.
+
+**Mejora futura de comprobantes:** representación impresa en A4 además del ticket, por si una factura
+la necesita. Hoy solo sale en 80 mm.
 
 **Módulo de Ventas:** rechazar la venta de un repuesto con precio 0 («sin precio»).
 
@@ -247,10 +250,24 @@ frente a código inyectado.
 | 1033, ya lo tenía registrado | `enviado`: falta su constancia | no |
 | Sin conexión, error del servidor u otra excepción | `pendiente` | sí |
 
-Respondido el envío, el XML y la constancia pasan al bucket privado `sunat-comprobantes`, en
-`ambiente/RUC/año/mes/`, y se borran de la base. Sin Supabase configurado, o si la subida falla, se
+Respondido el envío, el XML, la constancia y el ticket en PDF pasan al bucket privado
+`sunat-comprobantes`, en `ambiente/RUC/año/mes/`; el XML y la constancia se borran de la base. Lo
+rechazado no lleva ticket. Sin Supabase configurado, o si la subida falla, se
 quedan en la base. Los rechazados y los `enviado` todavía no tienen pantalla: llega con la lista de
 comprobantes.
+
+### La representación impresa
+
+- Un ticket de 80 mm. La API arma un solo HTML (`resources/views/ticket.blade.php`): el mostrador lo
+  imprime tal cual y el PDF sale de ese mismo HTML (dompdf), del largo de la venta.
+- El QR lleva lo que pide la RS 113-2018 (anexo A, 6.4), separado con `|`: RUC, tipo, serie, número,
+  IGV, total, fecha de Lima, tipo y número de documento del comprador y valor resumen. Sin comprador,
+  `0` y `00000000`, como en el XML. Corrección de errores Q.
+- En pruebas el ticket dice «Documento de prueba · sin valor tributario».
+- `GET /api/ventas/{venta}/ticket` (HTML) y `ticket.pdf`. Quien cobró puede reimprimirlo durante 15
+  minutos aunque la caja siga abierta; fuera de eso, valen las reglas del historial de ventas.
+- El mostrador lo manda a imprimir al cobrar. El navegador muestra su diálogo; para que salga solo,
+  en la PC del mostrador se abre Chrome con `--kiosk-printing` y la ticketera como predeterminada.
 
 **Certificado de prueba** (solo desarrollo y beta; nunca se versiona):
 

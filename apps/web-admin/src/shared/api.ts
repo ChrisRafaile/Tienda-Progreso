@@ -38,7 +38,7 @@ interface Opciones {
 export const nuevaClave = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-export async function pedir<T>(ruta: string, { metodo = 'GET', cuerpo, clave }: Opciones = {}): Promise<T> {
+async function enviar(ruta: string, { metodo = 'GET', cuerpo, clave }: Opciones = {}): Promise<Response> {
   const token = leerToken()
   const cabeceras: Record<string, string> = { Accept: 'application/json' }
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
@@ -53,14 +53,25 @@ export async function pedir<T>(ruta: string, { metodo = 'GET', cuerpo, clave }: 
     throw new ErrorApi(0, 'No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.')
   }
 
-  if (respuesta.status === 204) return undefined as T
-  const datos: unknown = await respuesta.json().catch(() => null)
   if (respuesta.status === 401 && token) {
     borrarToken()
     avisarExpiracion()
   }
+  return respuesta
+}
+
+export async function pedir<T>(ruta: string, opciones: Opciones = {}): Promise<T> {
+  const respuesta = await enviar(ruta, opciones)
+  if (respuesta.status === 204) return undefined as T
+  const datos: unknown = await respuesta.json().catch(() => null)
   if (!respuesta.ok || datos === null) throw fallo(respuesta.status, datos)
   return datos as T
+}
+
+export async function pedirArchivo(ruta: string): Promise<Blob> {
+  const respuesta = await enviar(ruta)
+  if (!respuesta.ok) throw fallo(respuesta.status, await respuesta.json().catch(() => null))
+  return respuesta.blob()
 }
 
 function fallo(estado: number, datos: unknown): ErrorApi {

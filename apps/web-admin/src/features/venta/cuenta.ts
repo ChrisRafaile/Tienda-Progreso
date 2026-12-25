@@ -1,5 +1,6 @@
 import { aDecimal, cantidad, dinero } from '@/features/catalogo/formato'
-import { type LineaVenta, type Medio, MEDIOS, type Pagos } from '@/features/venta/tipos'
+import type { Cliente } from '@/features/clientes/tipos'
+import { type Clase, type LineaVenta, type Medio, MEDIOS, type Pagos } from '@/features/venta/tipos'
 
 /** Las cuentas se hacen con enteros. Manda la API: esto es para verlas antes de cobrar. */
 function enEnteros(texto: string, decimales: number): number | null {
@@ -69,4 +70,15 @@ export function resto(total: number, escritos: Pagos, medio: Medio): string {
   const monto = medio === 'efectivo' ? queda - (queda % 10) : queda
 
   return monto > 0 ? soles(monto) : ''
+}
+
+/** Sobre este importe, en céntimos, una boleta lleva los datos del comprador. */
+export const BOLETA_SIN_DATOS = 70_000
+
+/** Lo que falta saber de quien compra para poder emitir. Manda la API. */
+export function problemaComprador(clase: Clase, cliente: Cliente | undefined, aPagar: number): string | undefined {
+  if (clase === 'factura') return cliente?.tipo_documento === '6' ? undefined : 'La factura necesita un cliente con RUC.'
+  if (!cliente && aPagar > BOLETA_SIN_DATOS) return 'Una boleta de más de S/ 700 lleva los datos del comprador.'
+
+  return undefined
 }

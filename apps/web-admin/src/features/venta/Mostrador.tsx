@@ -1,30 +1,34 @@
-import { CircleCheck, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { LectorRepuesto } from '@/features/catalogo/LectorRepuesto'
-import { dinero } from '@/features/catalogo/formato'
 import type { Repuesto } from '@/features/catalogo/tipos'
+import type { Cliente } from '@/features/clientes/tipos'
 import { Cobro } from '@/features/venta/Cobro'
+import { Comprobante } from '@/features/venta/Comprobante'
 import { cuentaLinea } from '@/features/venta/cuenta'
 import { FilaVenta } from '@/features/venta/FilaVenta'
-import type { VentaCobrada } from '@/features/venta/tipos'
+import type { Clase, VentaCobrada } from '@/features/venta/tipos'
 import { useCarrito } from '@/features/venta/useCarrito'
 import { useLecturaAlBuscador } from '@/features/venta/useLecturaAlBuscador'
+import { VentaHecha } from '@/features/venta/VentaHecha'
 import { Seccion } from '@/shared/ui/seccion'
 
-function VentaHecha({ venta, vuelto }: VentaCobrada) {
-  return (
-    <div ref={(nodo) => nodo?.scrollIntoView?.({ block: 'nearest' })} role="status" className="flex scroll-mt-20 flex-col gap-1 rounded-lg border border-success bg-surface p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <CircleCheck aria-hidden className="size-4 text-success" />
-        {`Venta n.° ${venta.id} cobrada: ${dinero(venta.total)}`}
-      </p>
-      <p className="dato text-3xl font-semibold text-success">{Number(vuelto) > 0 ? `Vuelto ${dinero(vuelto)}` : 'Sin vuelto'}</p>
-    </div>
-  )
+/** Qué se emite y a nombre de quién: se elige antes de cobrar y vuelve a boleta con cada venta. */
+function useComprador() {
+  const [clase, setClase] = useState<Clase>('boleta')
+  const [cliente, setCliente] = useState<Cliente>()
+
+  function limpiar() {
+    setClase('boleta')
+    setCliente(undefined)
+  }
+
+  return { clase, setClase, cliente, setCliente, limpiar }
 }
 
 function useMostrador(esAdmin: boolean) {
   const carrito = useCarrito()
+  const comprador = useComprador()
   const [hecha, setHecha] = useState<VentaCobrada>()
   const [numero, setNumero] = useState(0)
   const raiz = useRef<HTMLDivElement>(null)
@@ -51,10 +55,11 @@ function useMostrador(esAdmin: boolean) {
     setHecha(venta)
     setNumero((n) => n + 1)
     carrito.vaciar()
+    comprador.limpiar()
     volver()
   }
 
-  return { carrito, hecha, numero, raiz, total, bloqueo, agregar, cobrada, volver, alPago: () => enfocar('[name=efectivo]') }
+  return { carrito, comprador, hecha, numero, raiz, total, bloqueo, agregar, cobrada, volver, alPago: () => enfocar('[name=efectivo]') }
 }
 
 function Lineas({ carrito, esAdmin, volver }: { carrito: ReturnType<typeof useCarrito>; esAdmin: boolean; volver: () => void }) {
@@ -82,7 +87,7 @@ function Lineas({ carrito, esAdmin, volver }: { carrito: ReturnType<typeof useCa
 }
 
 export function Mostrador({ esAdmin }: { esAdmin: boolean }) {
-  const { carrito, hecha, numero, raiz, total, bloqueo, agregar, cobrada, volver, alPago } = useMostrador(esAdmin)
+  const { carrito, comprador, hecha, numero, raiz, total, bloqueo, agregar, cobrada, volver, alPago } = useMostrador(esAdmin)
 
   /** Lo rechazado se vuelve a mirar: pudo cambiar el precio o el stock. */
   function rechazar(porRepuesto: Record<number, string>) {
@@ -93,7 +98,7 @@ export function Mostrador({ esAdmin }: { esAdmin: boolean }) {
   return (
     <div ref={raiz} className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-4">
-        {hecha && <VentaHecha {...hecha} />}
+        {hecha && <VentaHecha key={hecha.venta.id} {...hecha} />}
         <Seccion titulo="Repuestos">
           <div className="flex flex-col gap-2 p-4">
             <LectorRepuesto
@@ -111,13 +116,25 @@ export function Mostrador({ esAdmin }: { esAdmin: boolean }) {
           </div>
         </Seccion>
       </div>
-      <Seccion titulo="Cobro">
-        {carrito.lineas.length > 0 ? (
-          <Cobro key={numero} lineas={carrito.lineas} total={total} bloqueo={bloqueo} onCobrada={cobrada} onRechazo={rechazar} />
-        ) : (
-          <p className="p-4 text-sm text-muted-foreground">Lee o busca un repuesto para empezar.</p>
-        )}
-      </Seccion>
+      <div className="flex min-w-0 flex-col gap-4">
+        {carrito.lineas.length > 0 && <Comprobante key={numero} total={total} {...comprador} />}
+        <Seccion titulo="Cobro">
+          {carrito.lineas.length > 0 ? (
+            <Cobro
+              key={numero}
+              lineas={carrito.lineas}
+              total={total}
+              bloqueo={bloqueo}
+              clase={comprador.clase}
+              cliente={comprador.cliente}
+              onCobrada={cobrada}
+              onRechazo={rechazar}
+            />
+          ) : (
+            <p className="p-4 text-sm text-muted-foreground">Lee o busca un repuesto para empezar.</p>
+          )}
+        </Seccion>
+      </div>
     </div>
   )
 }

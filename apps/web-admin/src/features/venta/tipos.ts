@@ -18,12 +18,24 @@ export interface LineaVenta {
   rebaja: string
 }
 
+export type Clase = 'boleta' | 'factura'
+
 export interface DatosVenta {
   lineas: { repuesto_id: number; cantidad: string; precio_unitario: string; descuento: string }[]
   pagos: { medio: Medio; monto: string }[]
+  /** Sin indicarlo, boleta. */
+  comprobante?: 'factura'
+  cliente_id?: number
+}
+
+/** Catálogo 01 de SUNAT: 01 factura, 03 boleta. */
+export interface ComprobanteEmitido {
+  tipo: '01' | '03'
+  serie: string
+  numero: number
 }
 
 export interface VentaCobrada {
-  venta: { id: number; total: string }
+  venta: { id: number; total: string; comprobante?: ComprobanteEmitido | null }
   vuelto: string
 }
