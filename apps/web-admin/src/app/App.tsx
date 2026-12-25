@@ -8,6 +8,8 @@ import { useSesion } from '@/features/acceso/sesion'
 import { PantallaUsuarios } from '@/features/acceso/usuarios/PantallaUsuarios'
 import { RutasCaja } from '@/features/caja/RutasCaja'
 import { puedeCobrar } from '@/features/caja/tipos'
+import { RutasClientes } from '@/features/clientes/RutasClientes'
+import { puedeEditarClientes, puedeVerClientes } from '@/features/clientes/tipos'
 import { RutasCatalogo } from '@/features/catalogo/RutasCatalogo'
 import { RutasCompras } from '@/features/compras/facturas/RutasCompras'
 import { PantallaIngresos } from '@/features/compras/ingresos/PantallaIngresos'
@@ -17,6 +19,7 @@ import { PantallaConteo } from '@/features/inventario/conteo/PantallaConteo'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { PantallaStockMinimo } from '@/features/inventario/minimo/PantallaStockMinimo'
 import { puedeVerMinimo } from '@/features/inventario/minimo/tipos'
+import { PantallaTienda } from '@/features/tienda/PantallaTienda'
 import { RutasVentas } from '@/features/venta/historial/RutasVentas'
 import { PantallaVenta } from '@/features/venta/PantallaVenta'
 import { EstadoError } from '@/shared/ui/estado-error'
@@ -99,6 +102,8 @@ export function App() {
         {puedeComprar(usuario.rol) && <Route path="proveedores/*" element={<RutasProveedores />} />}
         {puedeContar(usuario.rol) && <Route path="conteo" element={<PantallaConteo />} />}
         {puedeVerMinimo(usuario.rol) && <Route path="stock-minimo" element={<PantallaStockMinimo />} />}
+        {puedeVerClientes(usuario.rol) && <Route path="clientes/*" element={<RutasClientes editable={puedeEditarClientes(usuario.rol)} />} />}
+        {usuario.rol === 'admin' && <Route path="tienda" element={<PantallaTienda />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

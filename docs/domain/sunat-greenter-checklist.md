@@ -32,7 +32,7 @@
    - Al recibir CDR aceptado, almacenar `xml`, `cdr.zip` y PDF en el bucket privado `sunat-comprobantes`.
 2. **Boleta (`03`, `B001`)**
    - **En el MVP las boletas se envían una por una a SUNAT** (Decisión 7 del esquema aprobado).
-   - Para montos iguales o mayores a **S/ 700.00**, es obligatorio identificar al comprador (DNI, CE o RUC).
+   - Si el total **supera S/ 700.00**, es obligatorio identificar al comprador (DNI, CE, pasaporte o RUC).
 3. **Nota de crédito (`07`, `FC01` / `BC01`)**
    - Referenciar siempre el comprobante afectado (`tipDocAfectado`, `numDocAfectado`) y el motivo del Catálogo 09 (ej. `01` Anulación de la operación, `06` Devolución total, `07` Devolución por ítem).
    - La serie debe corresponder al tipo de comprobante modificado (`FC01` → facturas, `BC01` → boletas).
@@ -64,7 +64,7 @@
 - **Tipos de documento del cliente (Catálogo 06):**
   - `6` — **RUC**: 11 dígitos numéricos, prefijos válidos (`10`, `20`, `15`, `17`) y validación de dígito verificador (**módulo 11**). Obligatorio para Factura (`01`).
   - `1` — **DNI**: exactamente 8 dígitos numéricos.
-  - `0` — **Sin documento (`00000000`)**: solo permitido en Boleta (`03`) con importe total **< S/ 700.00**.
+  - `0` — **Sin documento (`00000000`)**: solo permitido en Boleta (`03`) con importe total **hasta S/ 700.00**.
 - **IGV 18% (Catálogo 07):**
   - Operación gravada onerosa: `tipAfeIgv = '10'`, `porcentajeIgv = 18.00`.
   - Consistencia matemática por ítem:
@@ -82,8 +82,9 @@
   - Ubigeo emisor: `150133` (San Juan de Miraflores, Lima, Lima — confirmar contra padrón oficial al dar de alta el establecimiento).
 - **Plazos de envío (referencia normativa SUNAT vigente):**
   - **Facturas y notas vinculadas:** hasta **3 días calendario** contados desde el día siguiente a la fecha de emisión.
-  - **Boletas y notas vinculadas / Resumen Diario:** hasta **7 días calendario** contados desde el día siguiente a la fecha de emisión.
-  - **Comunicación de Baja:** dentro de los **7 días calendario** siguientes a la fecha de emisión del comprobante.
+  - **Boletas y notas vinculadas, enviadas una por una:** hasta **5 días calendario** contados desde el día siguiente a la fecha de emisión; pasado ese plazo solo pueden ir en Resumen Diario (R.S. 114-2019/SUNAT).
+  - **Resumen Diario:** hasta **7 días calendario** siguientes a la fecha de emisión.
+  - **Comunicación de Baja:** hasta **7 días calendario** contados desde el día siguiente de recibido el CDR aceptado. Solo para comprobantes no entregados al cliente: en mostrador se corrige con nota de crédito.
   - *Recomendación:* enviar facturas en línea al momento de la venta y ejecutar el resumen/verificación de pendientes el mismo día antes del cierre de caja.
 
 ---
@@ -136,7 +137,7 @@ Cada comprobante emitido offline se guarda inmediatamente con:
 
 - [ ] Pruebas exitosas en **Beta** de: factura, boleta (envío individual), nota de crédito (`FC01` y `BC01`) y comunicación de baja (`RA`). *(Resumen Diario `RC` solo si se habilita en fase futura/contingencia.)*
 - [ ] Lectura y guardado de XML + CDR zip + PDF verificados en bucket privado `sunat-comprobantes`.
-- [ ] Validación de RUC (módulo 11), DNI (8 dígitos) y regla de boleta ≥ S/ 700 probada con casos borde.
+- [ ] Validación de RUC (módulo 11), DNI (8 dígitos) y regla de boleta > S/ 700 probada con casos borde.
 - [ ] CDT real cargado solo en variables de entorno de Render (`SUNAT_CERTIFICADO_RUTA`, `SUNAT_CERTIFICADO_CLAVE`), ausente en Git.
 - [ ] Usuario SOL secundario configurado en producción (`SUNAT_AMBIENTE=produccion`).
 - [ ] Correlativos iniciales de producción confirmados antes del primer comprobante real.

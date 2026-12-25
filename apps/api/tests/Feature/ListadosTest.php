@@ -18,6 +18,9 @@ class ListadosTest extends TestCase
         $repuestos = [$this->crear()['id'], $this->crear()['id'], $this->crear()['id']];
         $this->proveedor('20000001024');
         $this->proveedor('20000001032');
+        foreach (['00000001', '00000002', '00000003'] as $dni) {
+            DB::table('clientes')->insert(['tipo_documento' => '1', 'numero_documento' => $dni, 'nombre' => "Cliente {$dni}"]);
+        }
         foreach (['1', '2', '3'] as $numero) {
             $compra = $this->borrador([$this->linea($repuestos[0], 1, 10)], ['numero' => $numero]);
             $this->registrar($compra)->assertOk();
@@ -48,6 +51,7 @@ class ListadosTest extends TestCase
         return [
             '/api/repuestos' => 'repuestos',
             '/api/proveedores' => 'proveedores',
+            '/api/clientes' => 'clientes',
             '/api/compras' => 'compras',
             '/api/ingresos-rapidos' => 'ingresos',
             "/api/repuestos/{$repuestos[0]}/costos" => 'costos',
