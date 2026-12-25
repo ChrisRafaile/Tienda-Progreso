@@ -4,6 +4,6 @@ import { pedir, pedirArchivo } from '@/shared/api'
 export const cobrar = (datos: DatosVenta, clave: string) =>
   pedir<VentaCobrada>('/ventas', { metodo: 'POST', cuerpo: datos, clave })
 
-export const pedirTicket = (venta: number) => pedir<{ html: string }>(`/ventas/${venta}/ticket`)
+export const pedirTicket = (ruta: string) => pedir<{ html: string }>(`${ruta}/ticket`)
 
-export const pedirTicketPdf = (venta: number) => pedirArchivo(`/ventas/${venta}/ticket.pdf`)
+export const pedirTicketPdf = (ruta: string) => pedirArchivo(`${ruta}/ticket.pdf`)

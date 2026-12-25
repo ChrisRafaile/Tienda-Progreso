@@ -1,6 +1,6 @@
 @php
-    $factura = $comprobante->tipo === '01';
-    $nombre = $factura ? 'factura electrónica' : 'boleta de venta electrónica';
+    $nombres = ['01' => 'factura electrónica', '03' => 'boleta de venta electrónica', '07' => 'nota de crédito electrónica'];
+    $nombre = $nombres[$comprobante->tipo];
     $cantidad = fn (string $c) => str_contains($c, '.') ? rtrim(rtrim($c, '0'), '.') : $c;
     // El precio por unidad ya con su rebaja: el mismo que declara el XML.
     $unitario = fn ($l) => (string) \Brick\Math\BigDecimal::of($l->total)->dividedBy($l->cantidad, 2, \Brick\Math\RoundingMode::HalfUp);
@@ -52,6 +52,10 @@
     <p>{{ $comprobante->cliente_direccion }}</p>
 @endif
 <p>Moneda: soles</p>
+@if ($corrige)
+    <p>Modifica: {{ $nombres[$corrige->tipo] }} {{ $corrige->serie }}-{{ $corrige->numero }}</p>
+    <p>Motivo: {{ $comprobante->motivo_texto }}</p>
+@endif
 <div class="corte"></div>
 <table>
     @foreach ($lineas as $linea)

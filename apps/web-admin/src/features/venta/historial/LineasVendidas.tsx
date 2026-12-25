@@ -20,6 +20,7 @@ export function LineasVendidas({ lineas }: { lineas: Venta['lineas'] }) {
               {l.descripcion}
             </Link>
             <span className="dato block text-xs text-muted-foreground">{l.sku}</span>
+            {Number(l.devuelto) > 0 && <span className="dato block text-xs font-semibold text-warning">Devuelto: {cantidad(l.devuelto)}</span>}
           </td>
           <td className={cn(CELDA, NUMERO, 'dato whitespace-nowrap max-sm:col-start-1 max-sm:text-left max-sm:before:content-["Cantidad_"]')}>
             {cantidad(l.cantidad)}

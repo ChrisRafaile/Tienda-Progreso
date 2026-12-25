@@ -10,7 +10,7 @@ use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 
-/** La representación impresa de una boleta o factura: el mismo HTML se imprime y se vuelve PDF. */
+/** La representación impresa de un comprobante: el mismo HTML se imprime y se vuelve PDF. */
 class ArmarTicket
 {
     public function __invoke(Comprobante $comprobante): string
@@ -20,7 +20,8 @@ class ArmarTicket
         return view('ticket', [
             'comprobante' => $comprobante,
             'tienda' => $tienda,
-            'lineas' => $comprobante->venta->detalles()->with('repuesto:id,sku')->get(),
+            'lineas' => $comprobante->lineas(),
+            'corrige' => $comprobante->referencia,
             'emitido' => $comprobante->emitido_en->timezone(config('negocio.zona_horaria'))->format('d/m/Y H:i'),
             'enLetras' => ArmarDocumento::enLetras($comprobante->total),
             'qr' => $this->qr($comprobante->textoQr($tienda->ruc)),

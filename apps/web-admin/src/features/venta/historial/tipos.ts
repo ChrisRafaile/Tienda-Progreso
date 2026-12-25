@@ -1,4 +1,4 @@
-import { type Medio, MEDIOS } from '@/features/venta/tipos'
+import { type ComprobanteEmitido, type EstadoSunat, type Medio, MEDIOS } from '@/features/venta/tipos'
 
 export const ESTADOS = { completada: 'Completada', anulada: 'Anulada' } as const
 
@@ -12,10 +12,39 @@ export interface FilaVendida {
   total: string
   estado: Estado
   medios: Medio[]
+  con_nota: boolean
 }
 
-export interface Venta extends Omit<FilaVendida, 'medios'> {
-  /** Solo entonces se puede anular. */
+export interface LineaVendida {
+  id: number
+  repuesto_id: number
+  sku: string
+  descripcion: string
+  cantidad: string
+  precio_unitario: string
+  descuento: string
+  total: string
+  /** Lo que ya devolvieron las notas de crédito. */
+  devuelto: string
+  devuelto_total: string
+}
+
+export interface NotaCredito {
+  id: number
+  serie: string
+  numero: number
+  total: string
+  /** Nulo si la nota anuló la venta: el cobro salió del arqueo. */
+  devolucion_medio: Medio | null
+  estado_sunat: EstadoSunat
+  fecha: string
+  motivo: string
+  /** Lo entregado: en efectivo, redondeado a favor del cliente. */
+  devolver: string
+}
+
+export interface Venta extends Omit<FilaVendida, 'medios' | 'con_nota'> {
+  /** Decide si devolver todo anula la venta. */
   caja_abierta: boolean
   op_gravada: string
   op_exonerada: string
@@ -26,16 +55,9 @@ export interface Venta extends Omit<FilaVendida, 'medios'> {
   descuento: string
   anulada_en: string | null
   anulada_motivo: string | null
-  lineas: {
-    id: number
-    repuesto_id: number
-    sku: string
-    descripcion: string
-    cantidad: string
-    precio_unitario: string
-    descuento: string
-    total: string
-  }[]
+  comprobante: (ComprobanteEmitido & { estado_sunat: EstadoSunat }) | null
+  notas: NotaCredito[]
+  lineas: LineaVendida[]
   pagos: { medio: Medio; monto: string; referencia: string | null }[]
 }
 

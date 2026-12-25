@@ -2,13 +2,11 @@
 
 namespace App\Actions\Comprobantes;
 
-use App\Actions\Tienda\Casilleros;
 use App\Models\Cliente;
 use App\Models\Comprobante;
 use App\Models\ConfiguracionEmpresa;
 use App\Models\Venta;
 use Brick\Math\BigDecimal;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,7 +18,11 @@ class EmitirComprobante
     /** Hasta este importe, una boleta no pide datos del comprador. */
     private const BOLETA_SIN_DATOS = '700';
 
-    public function __construct(private readonly ArmarDocumento $armar, private readonly FirmarXml $firmar) {}
+    public function __construct(
+        private readonly NumerarComprobante $numerar,
+        private readonly ArmarDocumento $armar,
+        private readonly FirmarXml $firmar,
+    ) {}
 
     /** `$clase`: boleta o factura. Devuelve null si esta instalación todavía no emite. */
     public function __invoke(Venta $venta, string $clase): ?Comprobante
@@ -36,11 +38,11 @@ class EmitirComprobante
         abort_unless($tienda !== null, 422, 'Faltan los datos de la tienda: el administrador los carga en «Tienda».');
 
         $comprobante = new Comprobante([
-            'venta_id' => $venta->id, ...$this->numerar($clase), 'emitido_en' => now(),
+            'venta_id' => $venta->id, ...($this->numerar)($clase), 'emitido_en' => now(),
             ...$this->comprador($cliente),
             ...$venta->only(['op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total']),
         ]);
-        [$xml, $resumen] = ($this->firmar)(($this->armar)($comprobante, $venta, $tienda));
+        [$xml, $resumen] = ($this->firmar)(($this->armar)($comprobante, $tienda));
         $comprobante->fill(['xml_firmado' => $xml, 'hash_firma' => $resumen])->save();
 
         return $comprobante;
@@ -74,22 +76,6 @@ class EmitirComprobante
             'cliente_nombre' => $cliente->nombre ?? 'CLIENTES VARIOS',
             'cliente_direccion' => $cliente?->direccion,
         ];
-    }
-
-    /** La fila de la serie queda bloqueada hasta el final de la venta: ni repetidos ni saltos. */
-    private function numerar(string $clase): array
-    {
-        [$tipo, $prefijo] = Casilleros::TODOS[$clase];
-        $ambiente = config('negocio.sunat_ambiente');
-        $series = DB::table('series_comprobante')->where(['ambiente' => $ambiente, 'tipo' => $tipo]);
-
-        $fila = (clone $series)->where('serie', 'like', "{$prefijo}%")->orderBy('serie')->lockForUpdate()->first();
-        abort_unless($fila !== null, 422, "Falta registrar la serie de {$clase} en «Tienda».");
-
-        $numero = $fila->ultimo_numero + 1;
-        $series->where('serie', $fila->serie)->update(['ultimo_numero' => $numero]);
-
-        return ['ambiente' => $ambiente, 'tipo' => $tipo, 'serie' => $fila->serie, 'numero' => $numero];
     }
 
     private function exigir(bool $cumple, string $campo, string $mensaje): void

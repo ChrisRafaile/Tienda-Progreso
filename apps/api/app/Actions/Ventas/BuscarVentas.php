@@ -15,7 +15,7 @@ class BuscarVentas
     /** `$filtros` puede llevar `desde` y `hasta` (días de Lima), `estado`, `medio`, `vendedor` y `caja`. */
     public function __invoke(array $filtros, Pagina $pagina, Usuario $autor): LengthAwarePaginator
     {
-        $consulta = Venta::with(['vendedor:id,nombre', 'pagos:id,venta_id,medio'])->visiblesPara($autor);
+        $consulta = Venta::with(['vendedor:id,nombre', 'pagos:id,venta_id,medio'])->withExists('notas')->visiblesPara($autor);
         $this->filtrar($consulta, $filtros);
 
         return $consulta->orderByDesc('created_at')->orderByDesc('id')

@@ -30,6 +30,7 @@ class VentaController
                 'total' => $v->total,
                 'estado' => $v->estado,
                 'medios' => $v->pagos->pluck('medio'),
+                'con_nota' => $v->notas_exists,
             ]),
             ...Pagina::datos($ventas),
         ]);
@@ -74,6 +75,6 @@ class VentaController
 
     private function detalle(Venta $venta): VentaResource
     {
-        return new VentaResource($venta->load(['vendedor:id,nombre', 'caja:id,cerrada_en', 'detalles.repuesto:id,sku', 'pagos', 'comprobante']));
+        return new VentaResource($venta->load(['vendedor:id,nombre', 'caja:id,cerrada_en', 'detalles.repuesto:id,sku', 'pagos', 'comprobante', 'notas.detallesNota']));
     }
 }

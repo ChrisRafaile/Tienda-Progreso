@@ -63,6 +63,10 @@ Hasta que pasan al bucket, el XML y la constancia viven en `comprobantes.xml_fir
 (pesan pocos KB). `proximo_intento_en` marca cuándo toca reenviar a SUNAT, y la función
 `progreso.hay_comprobantes_por_atender()` le dice al Cron si vale la pena llamar a la API.
 
+Una nota de crédito apunta a su boleta o factura (`referencia_id`) y detalla lo devuelto en
+`nota_credito_detalles`. Guarda además `motivo_texto`, `devolucion_medio` y `devolucion_caja_id`, la
+caja donde se anotó lo devuelto (nulos si anuló la venta).
+
 ## Decisiones aprobadas
 
 | # | Decisión |
@@ -166,7 +170,8 @@ Mientras no se confirmen, se trabaja con estos supuestos:
 2. **Arqueo a ciegas:** quien cierra escribe el efectivo contado antes de ver el esperado. Yape, Plin,
    tarjeta y depósito se muestran como totales para cotejar.
 3. **Rebajas:** el vendedor hasta 10 % por línea; más, solo el admin.
-4. Una venta se anula solo mientras su caja siga abierta. Después se corrige con nota de crédito.
+4. Una venta se anula solo mientras su caja siga abierta. Con comprobante se hace con nota de crédito,
+   que anula si devuelve todo con la caja abierta; después, la nota devuelve sin anular.
 5. **Redondeo:** si el total en efectivo no se puede pagar con monedas, se redondea a favor del cliente
    y queda como rebaja.
 6. Cliente y comprobante llegan con el módulo de facturación. Hasta entonces, una venta no emite nada.

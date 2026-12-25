@@ -198,6 +198,13 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
 
+**Antes de producción (facturación):**
+
+- Poder **reemitir una nota de crédito que SUNAT rechace**: su mercadería y su dinero ya se movieron
+  y hoy no hay cómo volver a emitir el documento.
+- Dar de alta en «Tienda» las series de nota de crédito, `FC…` (facturas) y `BC…` (boletas), del
+  ambiente de producción. Sin ellas no se puede devolver.
+
 ## Facturación electrónica (decisiones aprobadas)
 
 1. Toda venta lleva comprobante: boleta por defecto, sin datos del cliente hasta S/ 700; factura solo
@@ -226,8 +233,31 @@ frente a código inyectado.
   sin comprobante; con `SUNAT_AMBIENTE=produccion` no se vende nada que no se pueda emitir.
 - No se factura una línea en S/ 0.00: las transferencias gratuitas no están contempladas.
 - El XML firmado queda en `comprobantes.xml_firmado` hasta que el envío lo guarde como archivo.
-- Una venta con comprobante no se anula: se corrige con nota de crédito, que llega después. La
-  excepción es un comprobante rechazado por SUNAT, que no vale y no tiene qué corregir.
+- Una venta con comprobante no se anula desde la venta: se corrige con nota de crédito. La
+  excepción es un comprobante rechazado por SUNAT, sin notas, que no vale y no tiene qué corregir.
+
+### La nota de crédito
+
+- `POST /api/ventas/{venta}/notas-credito` (solo admin, con `Idempotency-Key`): líneas y cantidades
+  a devolver, motivo y medio. Número (`FC`/`BC`), XML firmado, stock y dinero van en una sola
+  transacción; el envío sale después, por la misma cola.
+- Cada nota corrige un solo comprobante. Entre todas no pasan de lo vendido, línea por línea; el
+  importe es proporcional a lo pagado y la última devolución de una línea se lleva el resto.
+- Motivo del catálogo 09: `01` si devuelve todo con la caja de la venta abierta, `06` si devuelve
+  todo después, `07` si es una parte.
+
+| Caso | Venta | Stock | Dinero |
+|---|---|---|---|
+| Todo, con su caja abierta | queda `anulada` | `anulacion_venta` | el cobro sale del arqueo |
+| Parte, o con su caja cerrada | sigue `completada` | `devolucion` | según el medio elegido |
+
+- En efectivo es un egreso de la caja abierta ahora (sin caja abierta no se puede) y se redondea a
+  favor del cliente, a S/ 0.10. Por otro medio se anota en `devolucion_caja_id` y el arqueo lo
+  muestra aparte, para cotejar con la app o el banco.
+- La nota no sale hacia SUNAT antes que el comprobante que corrige.
+- **Pendiente:** si SUNAT rechaza una nota, la mercadería y el dinero ya se movieron y falta volver
+  a emitir el documento. Si rechaza el comprobante original cuando ya tiene nota, la nota se queda
+  en `pendiente`. Ambos casos se verán en la lista de comprobantes.
 
 ### El envío
 
@@ -266,6 +296,8 @@ comprobantes.
 - En pruebas el ticket dice «Documento de prueba · sin valor tributario».
 - `GET /api/ventas/{venta}/ticket` (HTML) y `ticket.pdf`. Quien cobró puede reimprimirlo durante 15
   minutos aunque la caja siga abierta; fuera de eso, valen las reglas del historial de ventas.
+- La nota de crédito se imprime desde `GET /api/comprobantes/{id}/ticket` y `ticket.pdf` (admin y
+  contador). Dice qué comprobante modifica y por qué.
 - El mostrador lo manda a imprimir al cobrar. El navegador muestra su diálogo; para que salga solo,
   en la PC del mostrador se abre Chrome con `--kiosk-printing` y la ticketera como predeterminada.
 

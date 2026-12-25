@@ -11,6 +11,7 @@ use App\Http\Controllers\HistorialCostosController;
 use App\Http\Controllers\IngresoRapidoController;
 use App\Http\Controllers\KardexController;
 use App\Http\Controllers\MovimientoCajaController;
+use App\Http\Controllers\NotaCreditoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SerieController;
@@ -61,6 +62,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('rol:admin,vendedor,contador')->group(function () {
         Route::get('/ventas/{venta}/ticket', [TicketController::class, 'html'])->whereNumber('venta');
         Route::get('/ventas/{venta}/ticket.pdf', [TicketController::class, 'pdf'])->whereNumber('venta');
+    });
+
+    // Cualquier comprobante, también las notas de crédito, para quien los ve y descarga.
+    Route::middleware('rol:admin,contador')->group(function () {
+        Route::get('/comprobantes/{comprobante}/ticket', [TicketController::class, 'comprobanteHtml'])->whereNumber('comprobante');
+        Route::get('/comprobantes/{comprobante}/ticket.pdf', [TicketController::class, 'comprobantePdf'])->whereNumber('comprobante');
     });
 
     // Caja del mostrador. Todo lo que mueve dinero exige Idempotency-Key.
@@ -124,6 +131,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('idempotente')->whereNumber('repuesto');
         Route::post('/compras/{compra}/anulacion', [CompraController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('compra');
+        Route::post('/ventas/{venta}/notas-credito', [NotaCreditoController::class, 'store'])
+            ->middleware('idempotente')->whereNumber('venta');
         Route::post('/ventas/{venta}/anulacion', [VentaController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('venta');
 

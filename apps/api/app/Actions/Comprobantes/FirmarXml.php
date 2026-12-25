@@ -4,7 +4,9 @@ namespace App\Actions\Comprobantes;
 
 use DOMDocument;
 use Greenter\Model\Sale\Invoice;
+use Greenter\Model\Sale\Note;
 use Greenter\Xml\Builder\InvoiceBuilder;
+use Greenter\Xml\Builder\NoteBuilder;
 use Greenter\XMLSecLibs\Sunat\SignedXml;
 
 /** El XML UBL 2.1 firmado con el certificado de la tienda. No habla con SUNAT. */
@@ -13,11 +15,12 @@ class FirmarXml
     private const FIRMA = 'http://www.w3.org/2000/09/xmldsig#';
 
     /** @return array{string, string} el XML y el resumen (DigestValue) que va en el QR */
-    public function __invoke(Invoice $documento): array
+    public function __invoke(Invoice|Note $documento): array
     {
         $firma = new SignedXml;
         $firma->setCertificate($this->certificado());
-        $xml = $firma->signXml((new InvoiceBuilder)->build($documento));
+        $constructor = $documento instanceof Note ? new NoteBuilder : new InvoiceBuilder;
+        $xml = $firma->signXml($constructor->build($documento));
 
         $leido = new DOMDocument;
         $leido->loadXML($xml);

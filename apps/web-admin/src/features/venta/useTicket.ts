@@ -4,8 +4,8 @@ import { imprimirHtml } from '@/features/venta/imprimirHtml'
 import { mensajeDe } from '@/shared/api'
 import { guardarArchivo } from '@/shared/guardarArchivo'
 
-/** El ticket de una venta recién cobrada: se imprime solo, una vez, y se puede repetir. */
-export function useTicket(venta: number, nombre: string) {
+/** El ticket de un comprobante. Recién cobrado se imprime solo, una vez, y se puede repetir. */
+export function useTicket(ruta: string, nombre: string, alMontar: boolean) {
   const [error, setError] = useState<string>()
   const [ocupado, setOcupado] = useState(false)
   const yaImpreso = useRef(false)
@@ -21,13 +21,13 @@ export function useTicket(venta: number, nombre: string) {
     setOcupado(false)
   }, [])
 
-  const imprimir = useCallback(() => hacer(async () => imprimirHtml((await pedirTicket(venta)).html)), [hacer, venta])
+  const imprimir = useCallback(() => hacer(async () => imprimirHtml((await pedirTicket(ruta)).html)), [hacer, ruta])
 
   useEffect(() => {
-    if (yaImpreso.current) return
+    if (!alMontar || yaImpreso.current) return
     yaImpreso.current = true
     void imprimir()
-  }, [imprimir])
+  }, [alMontar, imprimir])
 
-  return { imprimir, error, ocupado, descargar: () => hacer(async () => guardarArchivo(await pedirTicketPdf(venta), `${nombre}.pdf`)) }
+  return { imprimir, error, ocupado, descargar: () => hacer(async () => guardarArchivo(await pedirTicketPdf(ruta), `${nombre}.pdf`)) }
 }

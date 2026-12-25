@@ -2,9 +2,13 @@
 
 namespace App\Models;
 
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 /** Boleta, factura o nota de crédito. Numerado y firmado, no se edita ni se borra. */
 class Comprobante extends Model
@@ -24,6 +28,7 @@ class Comprobante extends Model
         'op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total', 'hash_firma', 'xml_firmado',
         'estado_sunat', 'cdr_codigo', 'cdr_descripcion', 'cdr_zip', 'xml_path', 'cdr_path',
         'intentos', 'enviado_en', 'respondido_en', 'proximo_intento_en', 'pdf_path',
+        'referencia_id', 'motivo_nc', 'motivo_texto', 'devolucion_medio', 'devolucion_caja_id',
     ];
 
     protected $hidden = ['xml_firmado', 'cdr_zip'];
@@ -46,6 +51,11 @@ class Comprobante extends Model
     {
         $consulta->porAtender()->where('estado_sunat', 'pendiente')->where(
             fn (Builder $toca) => $toca->whereNull('proximo_intento_en')->orWhere('proximo_intento_en', '<=', now()),
+        )->where(
+            // Una nota no sale antes de que SUNAT tenga lo que corrige.
+            fn (Builder $lista) => $lista->where('tipo', '<>', '07')->orWhereHas(
+                'referencia', fn (Builder $r) => $r->whereIn('estado_sunat', ['aceptado', 'observado', 'enviado']),
+            ),
         );
     }
 
@@ -57,6 +67,44 @@ class Comprobante extends Model
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class);
+    }
+
+    /** La boleta o factura que corrige una nota de crédito. */
+    public function referencia(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'referencia_id');
+    }
+
+    public function notas(): HasMany
+    {
+        return $this->hasMany(self::class, 'referencia_id');
+    }
+
+    public function detallesNota(): HasMany
+    {
+        return $this->hasMany(NotaCreditoDetalle::class);
+    }
+
+    /** Lo que dice el comprobante: lo vendido, o en una nota lo que se devuelve. Nunca se guardan. */
+    public function lineas(): Collection
+    {
+        if ($this->tipo !== '07') {
+            return $this->venta->detalles()->with('repuesto:id,sku')->get();
+        }
+
+        return $this->detallesNota()->with('ventaDetalle.repuesto:id,sku')->orderBy('venta_detalle_id')->get()
+            ->map(fn (NotaCreditoDetalle $d) => $d->ventaDetalle->replicate()
+                ->fill(['cantidad' => $d->cantidad, 'total' => $d->total, 'descuento' => '0']));
+    }
+
+    /** Lo que hay que entregar por una nota. En efectivo, a favor del cliente: no hay céntimos sueltos. */
+    public function aDevolver(): string
+    {
+        return match ($this->devolucion_medio) {
+            null => '0.00',
+            'efectivo' => (string) BigDecimal::of($this->total)->toScale(1, RoundingMode::Up)->toScale(2),
+            default => $this->total,
+        };
     }
 
     /** El ticket recién cobrado lo imprime quien vendió; después, quien puede ver la venta. */

@@ -1,4 +1,4 @@
-import type { FiltrosVentas, PaginaVentas, Venta } from '@/features/venta/historial/tipos'
+import type { FiltrosVentas, NotaCredito, PaginaVentas, Venta } from '@/features/venta/historial/tipos'
 import { pedir } from '@/shared/api'
 
 export function listarVentas(filtros: FiltrosVentas, pagina: number) {
@@ -12,6 +12,12 @@ export function listarVentas(filtros: FiltrosVentas, pagina: number) {
 export const listarVendedores = () => pedir<{ vendedores: { id: number; nombre: string }[] }>('/ventas/vendedores?per_page=100')
 
 export const verVenta = (id: string) => pedir<{ venta: Venta }>(`/ventas/${id}`)
+
+export const emitirNota = (
+  venta: number,
+  datos: { lineas: { venta_detalle_id: number; cantidad: string }[]; motivo: string; devolucion_medio?: string },
+  clave: string,
+) => pedir<{ nota: NotaCredito }>(`/ventas/${venta}/notas-credito`, { metodo: 'POST', cuerpo: datos, clave })
 
 export const anularVenta = (id: number, motivo: string, clave: string) =>
   pedir(`/ventas/${id}/anulacion`, { metodo: 'POST', cuerpo: { motivo }, clave })

@@ -85,8 +85,12 @@ class CalcularVenta
         return $afectacion === '10' ? $total->dividedBy(self::IGV, 2, RoundingMode::HalfUp) : $total;
     }
 
-    /** Catálogo 07: 10 gravado, 20 exonerado, 30 inafecto. */
-    private function bases(array $lineas): array
+    /**
+     * La cabecera a partir de las líneas. Catálogo 07: 10 gravado, 20 exonerado, 30 inafecto.
+     *
+     * @param  list<array{total: BigDecimal, afectacion: string}>  $lineas
+     */
+    public function bases(array $lineas): array
     {
         $sumas = array_fill_keys(['10', '20', '30'], []);
         $igv = [];
