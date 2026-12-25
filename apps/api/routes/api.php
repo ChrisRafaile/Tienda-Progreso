@@ -15,6 +15,7 @@ use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\StockMinimoController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VentaController;
 use App\Http\Controllers\VivoController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/cajas/{caja}/movimientos', [MovimientoCajaController::class, 'store'])
             ->middleware('idempotente')->whereNumber('caja');
         Route::post('/cajas/{caja}/cierre', [CajaController::class, 'cerrar'])->middleware('idempotente')->whereNumber('caja');
+
+        Route::get('/ventas', [VentaController::class, 'index']);
+        Route::get('/ventas/{venta}', [VentaController::class, 'show'])->whereNumber('venta');
+        Route::post('/ventas', [VentaController::class, 'store'])->middleware('idempotente');
     });
 
     Route::middleware('rol:admin,almacenero')->group(function () {
@@ -96,6 +101,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('idempotente')->whereNumber('repuesto');
         Route::post('/compras/{compra}/anulacion', [CompraController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('compra');
+        Route::post('/ventas/{venta}/anulacion', [VentaController::class, 'anular'])
+            ->middleware('idempotente')->whereNumber('venta');
 
         Route::get('/usuarios', [UsuarioController::class, 'index']);
         Route::post('/usuarios', [UsuarioController::class, 'store']);
