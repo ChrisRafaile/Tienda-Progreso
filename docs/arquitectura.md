@@ -58,6 +58,8 @@ El permiso lo decide la API (`rol:…` en las rutas); la web solo oculta lo que 
 | Catálogo | sí | sí | solo ver | solo ver |
 | Compras e inventario | sí | sí | | |
 | Comprobantes | sí | | sí | sí |
+| Clientes (registrar y editar) | sí | | sí | solo ver |
+| Tienda (emisor y series) | sí | | | |
 | Reportes | sí | | | sí |
 | Usuarios | sí | | | |
 
@@ -128,6 +130,7 @@ Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja,
 | Kardex de la ficha | sí | fechas y tipo | 10 ms con 20 000 movimientos en un repuesto |
 | Stock mínimo | sí | texto, categoría y anaquel | 1 ms con 8 000 repuestos (4 ms por texto) |
 | Usuarios | sí, desde esta revisión | ninguno | son pocas cuentas |
+| Clientes | sí | documento o nombre | 1 a 7 ms con 50 000; lo que pesa es contar el total |
 | Historial de cajas | sí | fechas | 1 ms con 3 000 cajas |
 | Movimientos de una caja | sí | ninguno | son los de un turno |
 | Ventas | sí | fechas, estado, medio, vendedor, caja | 1 a 50 ms con 150 000; lo que pesa es contar el total |
@@ -142,6 +145,7 @@ Pendiente, anotado y sin urgencia:
 - La búsqueda por texto o código del catálogo recorre los repuestos. Con decenas de miles habrá que
   partirla en consultas que usen índice.
 - Sin filtros todavía en «Por regularizar» y «Faltan contar» (el conteo busca con el lector).
+- Las series no son un listado: son cuatro casilleros fijos por ambiente.
 
 ## Disponibilidad
 
@@ -164,8 +168,8 @@ construido, manda esto:
 | Resumen diario | fuera del MVP: boletas una por una, se anulan con nota de crédito |
 | Comunicación de baja | el esquema ya la admite para facturas; el envío aún no está implementado |
 
-Al implementar la facturación: leer las notas del CDR además del código, confirmar en la norma
-vigente los plazos de envío y el umbral para identificar al comprador.
+Al implementar la facturación: leer las notas del CDR además del código. Los plazos de envío y el
+umbral para identificar al comprador ya se confirmaron y están en `sunat-greenter-checklist.md`.
 
 ## Pendiente de fases posteriores
 
@@ -189,3 +193,23 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
+
+## Facturación electrónica (decisiones aprobadas)
+
+1. Toda venta lleva comprobante: boleta por defecto, sin datos del cliente hasta S/ 700; factura solo
+   con RUC.
+2. SUNAT no frena la venta: el número se fija al cobrar y el envío se reintenta con ese mismo número.
+3. Con la caja de la venta abierta se anula la venta; con la caja cerrada, el efectivo devuelto sale
+   de la caja actual como egreso. En ambos casos el comprobante se corrige con nota de crédito.
+4. Solo el admin emite notas de crédito. Admin y contador ven y descargan; el vendedor imprime al
+   cobrar y sigue sin ver las ventas de la caja abierta.
+5. DNI y RUC se escriben a mano; la consulta automática queda para después.
+6. Todo se construye y prueba contra SUNAT beta. Pasar a producción es una decisión aparte
+   (`SUNAT_AMBIENTE=produccion`).
+
+### Emisor, series y clientes
+
+- Los datos del emisor y las series se cargan desde «Tienda», nunca en el repositorio.
+- Hay una serie por comprobante (factura, boleta y sus notas de crédito) y por ambiente. Una serie
+  que ya numeró comprobantes no se cambia.
+- El documento del cliente es único por tipo. La bitácora no guarda nombres ni documentos.
