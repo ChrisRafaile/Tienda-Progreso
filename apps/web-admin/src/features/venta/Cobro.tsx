@@ -37,7 +37,8 @@ function Resumen({ total, reparto }: { total: number; reparto: ReturnType<typeof
 
 export function Cobro(datos: DatosCobro) {
   const { formulario, enviar, enviando, general, errores, escritos, escribir, completar, reparto, problema } = useCobro(datos)
-  const alerta = problema ?? errores.pagos ?? general
+  // El comprobante también puede rechazar el cobro: por el comprador o por la configuración.
+  const alerta = problema ?? errores.pagos ?? errores.cliente_id ?? errores.comprobante ?? general
 
   return (
     <form ref={formulario} onSubmit={enviar} onKeyDown={enterAlSiguiente} noValidate className="flex flex-col gap-4 p-4">

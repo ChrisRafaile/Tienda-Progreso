@@ -35,6 +35,7 @@ class VentaResource extends JsonResource
                 'sku' => $d->repuesto->sku,
             ]),
             'pagos' => $this->pagos->map->only(['medio', 'monto', 'referencia']),
+            'comprobante' => $this->comprobante?->only(['tipo', 'serie', 'numero', 'estado_sunat']),
         ];
     }
 }

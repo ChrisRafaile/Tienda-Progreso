@@ -34,7 +34,7 @@
   - `DB_SCHEMA=progreso`, `DB_SSLMODE=require`, `DB_DISABLE_PREPARES=true`
   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
   - `SUNAT_AMBIENTE=beta` (pasar a `produccion` recién al concluir pruebas)
-  - `SUNAT_RUC`, `SUNAT_SOL_USUARIO`, `SUNAT_SOL_CLAVE`, `SUNAT_CERTIFICADO_RUTA`, `SUNAT_CERTIFICADO_CLAVE`
+  - `SUNAT_RUC`, `SUNAT_SOL_USUARIO`, `SUNAT_SOL_CLAVE`, `SUNAT_CERTIFICADO_RUTA` (archivo secreto con el PEM sin contraseña)
 - [ ] Ejecutar migraciones usando el Session Pooler (**puerto `5432`**, `DB_DISABLE_PREPARES=false`) antes de habilitar tráfico nuevo.
 - [ ] Exponer endpoint liviano `GET /api/vivo` que responda `200 OK` (sin consultas pesadas ni llamadas a SUNAT).
 - [ ] Confirmar que `CORS_ORIGENES` no usa `*` en producción.

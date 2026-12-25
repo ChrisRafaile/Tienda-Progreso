@@ -79,6 +79,12 @@ class CalcularVenta
         return $lineas;
     }
 
+    /** El importe sin IGV de una línea; lo exonerado y lo inafecto no lo llevan. */
+    public static function base(BigDecimal $total, string $afectacion): BigDecimal
+    {
+        return $afectacion === '10' ? $total->dividedBy(self::IGV, 2, RoundingMode::HalfUp) : $total;
+    }
+
     /** Catálogo 07: 10 gravado, 20 exonerado, 30 inafecto. */
     private function bases(array $lineas): array
     {
@@ -86,11 +92,8 @@ class CalcularVenta
         $igv = [];
 
         foreach ($lineas as $linea) {
-            $base = $linea['total'];
-            if ($linea['afectacion'] === '10') {
-                $base = $base->dividedBy(self::IGV, 2, RoundingMode::HalfUp);
-                $igv[] = $linea['total']->minus($base);
-            }
+            $base = self::base($linea['total'], $linea['afectacion']);
+            $igv[] = $linea['total']->minus($base);
             $sumas[$linea['afectacion']][] = $base;
         }
 

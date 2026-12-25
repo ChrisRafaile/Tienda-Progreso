@@ -2,6 +2,7 @@
 
 namespace App\Actions\Ventas;
 
+use App\Actions\Comprobantes\EmitirComprobante;
 use App\Enums\Rol;
 use App\Models\Auditoria;
 use App\Models\MovimientoStock;
@@ -12,10 +13,14 @@ use App\Models\Venta;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/** Cobra en la caja abierta y saca la mercadería del stock: todo o nada. */
+/** Cobra en la caja abierta, saca la mercadería del stock y emite el comprobante: todo o nada. */
 class RegistrarVenta
 {
-    public function __construct(private readonly ComprobarLineas $comprobar, private readonly CalcularVenta $calcular) {}
+    public function __construct(
+        private readonly ComprobarLineas $comprobar,
+        private readonly CalcularVenta $calcular,
+        private readonly EmitirComprobante $emitir,
+    ) {}
 
     /** @return array{Venta, string} la venta y el vuelto */
     public function __invoke(array $datos, Usuario $autor): array
@@ -29,7 +34,10 @@ class RegistrarVenta
             ($this->comprobar)($lineas, $repuestos);
             $cuenta = ($this->calcular)($this->porCalcular($lineas, $repuestos), $datos['pagos'], $autor->rol === Rol::Admin);
 
-            $venta = Venta::create([...$cuenta['cabecera'], 'sesion_caja_id' => $caja->id, 'vendedor_id' => $autor->id]);
+            $venta = Venta::create([
+                ...$cuenta['cabecera'], 'sesion_caja_id' => $caja->id, 'vendedor_id' => $autor->id,
+                'cliente_id' => $datos['cliente_id'] ?? null,
+            ]);
             foreach ($lineas as $i => $linea) {
                 $this->sacar($venta, $repuestos[$linea['repuesto_id']], [...$linea, ...$cuenta['lineas'][$i]]);
             }
@@ -39,7 +47,9 @@ class RegistrarVenta
                 'rebajas' => array_column($cuenta['lineas'], 'descuento'),
             ]);
 
-            return [$venta->refresh(), $cuenta['vuelto']];
+            ($this->emitir)($venta->refresh(), $datos['comprobante'] ?? 'boleta');
+
+            return [$venta, $cuenta['vuelto']];
         });
     }
 

@@ -71,6 +71,16 @@ describe('cobrar', () => {
     expect(cobros(llamadas)).toHaveLength(0)
   })
 
+  it('dice qué pide la boleta o factura cuando la API la rechaza', async () => {
+    const mensaje = 'Una boleta de más de S/ 700 lleva los datos del comprador.'
+    await conBujia({ 'POST /ventas': () => [422, { message: mensaje, errors: { cliente_id: [mensaje] } }] })
+
+    escribir('Yape (S/)', '12.35')
+    await pulsar(/^Cobrar/)
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(mensaje))
+  })
+
   it('el Enter del lector no cobra: avanza hasta el botón', async () => {
     const { llamadas } = await conBujia()
     const efectivo = screen.getByLabelText(EFECTIVO)

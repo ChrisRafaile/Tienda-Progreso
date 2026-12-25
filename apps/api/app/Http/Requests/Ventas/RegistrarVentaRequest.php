@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Ventas;
 
+use App\Models\Cliente;
 use App\Models\VentaPago;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,9 @@ class RegistrarVentaRequest extends FormRequest
             'pagos.*.medio' => ['required', 'distinct', Rule::in(VentaPago::MEDIOS)],
             'pagos.*.monto' => ['required', ...self::DINERO, 'min:0.01'],
             'pagos.*.referencia' => ['nullable', 'string', 'max:60'],
+            // Sin decirlo, es boleta.
+            'comprobante' => ['sometimes', 'in:boleta,factura'],
+            'cliente_id' => ['nullable', 'integer', Rule::exists(Cliente::class, 'id')],
         ];
     }
 

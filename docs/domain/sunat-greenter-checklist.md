@@ -9,10 +9,10 @@
 
 ### Configuración base (`See`)
 - Instanciar `Greenter\See` con:
-  - Certificado digital en formato `.pem` (llave privada + certificado público) cargado desde secreto de entorno (`SUNAT_CERTIFICADO_RUTA` y `SUNAT_CERTIFICADO_CLAVE`).
+  - Certificado digital en formato `.pem` (llave privada + certificado público) sin contraseña, leído de un archivo secreto (`SUNAT_CERTIFICADO_RUTA`).
   - Credenciales SOL (`SUNAT_RUC`, `SUNAT_SOL_USUARIO`, `SUNAT_SOL_CLAVE`) desde variables de entorno. En producción usar un **usuario SOL secundario** con permisos mínimos de facturación electrónica.
   - Endpoint según `SUNAT_AMBIENTE`: `FE_BETA` (`beta`) o `FE_PRODUCCION` (`produccion`).
-- Verificar extensiones PHP en el contenedor (Render): `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
+- Verificar extensiones PHP en el contenedor (Render): `intl`, `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
 
 ### Documentos y flujos operativos
 
