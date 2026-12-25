@@ -198,6 +198,13 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
 
+**Antes de producción (facturación):**
+
+- Poder **reemitir una nota de crédito que SUNAT rechace**: su mercadería y su dinero ya se movieron
+  y hoy no hay cómo volver a emitir el documento.
+- Dar de alta en «Tienda» las series de nota de crédito, `FC…` (facturas) y `BC…` (boletas), del
+  ambiente de producción. Sin ellas no se puede devolver.
+
 ## Facturación electrónica (decisiones aprobadas)
 
 1. Toda venta lleva comprobante: boleta por defecto, sin datos del cliente hasta S/ 700; factura solo
