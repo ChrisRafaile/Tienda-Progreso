@@ -228,10 +228,13 @@ frente a código inyectado.
 
 ### El envío
 
-- El primer intento sale al terminar de responder al mostrador. Por eso la API en producción
-  necesita PHP-FPM o FrankenPHP: con `php artisan serve` el cobro espera a SUNAT.
-- `php artisan comprobantes:enviar` atiende lo atrasado, del más antiguo al más nuevo. Quién lo
-  dispara en producción está por decidir.
+- El primer intento sale al terminar de responder al mostrador. Por eso **en Render la API debe
+  correr con PHP-FPM o FrankenPHP**: así el cobro no espera cuando SUNAT demora o no responde.
+  Con `php artisan serve` sí esperaría.
+- Lo atrasado lo atiende el Cron de Supabase (`docs/database/cron-reintentos.sql`): cada hora, de
+  07:00 a 23:00 de Lima, la base mira si hay algo pendiente y solo entonces llama a
+  `POST /api/tareas/enviar-comprobantes` con la clave `TAREAS_CLAVE`. La API responde `202` y
+  atiende después, del más antiguo al más nuevo. A mano: `php artisan comprobantes:enviar`.
 - Cada envío lo toma un solo proceso. Los reintentos esperan 5, 15, 60, 180 y luego 360 minutos, y
   usan el mismo número y el mismo XML.
 - Solo se envía lo del ambiente en uso: un comprobante de pruebas nunca sale hacia producción.
