@@ -41,10 +41,16 @@ class Comprobante extends Model
         ];
     }
 
+    /** Los de pruebas y los reales no se mezclan. */
+    public function scopeDelAmbiente(Builder $consulta): void
+    {
+        $consulta->where('ambiente', config('negocio.sunat_ambiente'));
+    }
+
     /** Del ambiente en uso y con el XML todavía en la base: falta enviarlo o archivarlo. */
     public function scopePorAtender(Builder $consulta): void
     {
-        $consulta->where('ambiente', config('negocio.sunat_ambiente'))->whereNotNull('xml_firmado');
+        $consulta->delAmbiente()->whereNotNull('xml_firmado');
     }
 
     public function scopeListosParaEnviar(Builder $consulta): void

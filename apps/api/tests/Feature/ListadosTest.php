@@ -44,6 +44,7 @@ class ListadosTest extends TestCase
         // Un tercero con ventas, para que el filtro de vendedores tenga dos páginas.
         DB::table('ventas')->insert(['sesion_caja_id' => $caja, 'vendedor_id' => $tercero, 'op_gravada' => 1, 'total' => 1]);
         $this->cerrar($caja, '106')->assertOk();
+        $this->emitidos();
         foreach (['admin', 'vendedor'] as $rol) {
             $this->cerrar($this->abrir('10', $rol), '10')->assertOk();
         }
@@ -63,7 +64,21 @@ class ListadosTest extends TestCase
             "/api/cajas/{$caja}/movimientos" => 'movimientos',
             '/api/ventas' => 'ventas',
             '/api/ventas/vendedores' => 'vendedores',
+            '/api/comprobantes' => 'comprobantes',
         ];
+    }
+
+    /** Tres comprobantes, escritos como los deja la emisión: aquí solo importa listarlos. */
+    private function emitidos(): void
+    {
+        DB::table('series_comprobante')->insert(['ambiente' => 'beta', 'tipo' => '03', 'serie' => 'B001']);
+        foreach (DB::table('ventas')->orderBy('id')->limit(3)->pluck('id') as $i => $venta) {
+            DB::table('comprobantes')->insert([
+                'venta_id' => $venta, 'ambiente' => 'beta', 'tipo' => '03', 'serie' => 'B001', 'numero' => $i + 1,
+                'cliente_tipo_documento' => '0', 'cliente_nombre' => 'CLIENTES VARIOS',
+                'op_gravada' => 1, 'op_exonerada' => 0, 'op_inafecta' => 0, 'igv' => 0, 'total' => 1,
+            ]);
+        }
     }
 
     private function consultas(string $ruta): int
