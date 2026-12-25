@@ -24,6 +24,8 @@ export interface Caja extends FilaCaja {
   egresos: string
   ventas_efectivo: string | null
   otros_medios: Record<keyof typeof MEDIOS, string>
+  /** Devuelto por nota de crédito sin ser efectivo. */
+  devuelto_otros: Record<keyof typeof MEDIOS, string>
 }
 
 export interface MovimientoCaja {

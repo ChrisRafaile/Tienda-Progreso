@@ -29,6 +29,10 @@ export interface DatosVenta {
 }
 
 /** Catálogo 01 de SUNAT: 01 factura, 03 boleta. */
+export const NOMBRES_COMPROBANTE = { '01': 'Factura', '03': 'Boleta' } as const
+
+export type EstadoSunat = 'pendiente' | 'enviado' | 'aceptado' | 'observado' | 'rechazado' | 'baja'
+
 export interface ComprobanteEmitido {
   tipo: '01' | '03'
   serie: string

@@ -3,9 +3,13 @@ import { useCallback, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { AnulacionVenta } from '@/features/venta/historial/AnulacionVenta'
 import { verVenta } from '@/features/venta/historial/api'
+import { porDevolver } from '@/features/venta/historial/devolucion'
 import { LineasVendidas } from '@/features/venta/historial/LineasVendidas'
+import { NotaCredito } from '@/features/venta/historial/NotaCredito'
+import { Notas } from '@/features/venta/historial/Notas'
 import { Resumen } from '@/features/venta/historial/Resumen'
 import type { Venta } from '@/features/venta/historial/tipos'
+import { NOMBRES_COMPROBANTE } from '@/features/venta/tipos'
 import { ErrorApi, mensajeDe } from '@/shared/api'
 import { fechaHora } from '@/shared/fecha'
 import { EstadoError } from '@/shared/ui/estado-error'
@@ -25,6 +29,17 @@ function Cargando() {
   )
 }
 
+/** Con comprobante se corrige con nota de crédito; sin él, anulando la venta. */
+function Correccion({ venta, onHecho, onCancelar }: { venta: Venta; onHecho: () => void; onCancelar: () => void }) {
+  if (venta.comprobante && venta.comprobante.estado_sunat !== 'rechazado') {
+    const queda = venta.lineas.some((l) => porDevolver(l) > 0)
+
+    return queda ? <NotaCredito venta={venta} onHecho={onHecho} onCancelar={onCancelar} /> : null
+  }
+
+  return venta.notas.length === 0 ? <AnulacionVenta venta={venta} onHecho={onHecho} onCancelar={onCancelar} /> : null
+}
+
 function Ficha({ venta, esAdmin, recargar }: { venta: Venta; esAdmin: boolean; recargar: () => void }) {
   const titulo = useRef<HTMLHeadingElement>(null)
 
@@ -42,6 +57,7 @@ function Ficha({ venta, esAdmin, recargar }: { venta: Venta; esAdmin: boolean; r
         </h1>
         <p className="text-sm text-muted-foreground">
           {fechaHora(venta.fecha)} · Vendió {venta.vendedor}
+          {venta.comprobante && ` · ${NOMBRES_COMPROBANTE[venta.comprobante.tipo]} ${venta.comprobante.serie}-${venta.comprobante.numero}`}
         </p>
       </div>
       {venta.estado === 'anulada' && venta.anulada_en && (
@@ -51,7 +67,8 @@ function Ficha({ venta, esAdmin, recargar }: { venta: Venta; esAdmin: boolean; r
       )}
       <LineasVendidas lineas={venta.lineas} />
       <Resumen venta={venta} />
-      {venta.estado === 'completada' && esAdmin && <AnulacionVenta venta={venta} onHecho={hecho} onCancelar={recargar} />}
+      <Notas notas={venta.notas} esAdmin={esAdmin} />
+      {venta.estado === 'completada' && esAdmin && <Correccion venta={venta} onHecho={hecho} onCancelar={recargar} />}
     </div>
   )
 }

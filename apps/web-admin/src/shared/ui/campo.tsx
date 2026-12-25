@@ -45,11 +45,11 @@ export function Campo({ etiqueta, error, ayuda, ...props }: Comun & ComponentPro
   )
 }
 
-export function Selector({ etiqueta, error, ...props }: Comun & ComponentProps<'select'>) {
+export function Selector({ etiqueta, error, ayuda, ...props }: Comun & ComponentProps<'select'>) {
   const id = useId()
   return (
-    <Envoltura id={id} etiqueta={etiqueta} error={error}>
-      <NativeSelect {...props} {...enlaces(id, error)} />
+    <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
+      <NativeSelect {...props} {...enlaces(id, error, ayuda)} />
     </Envoltura>
   )
 }

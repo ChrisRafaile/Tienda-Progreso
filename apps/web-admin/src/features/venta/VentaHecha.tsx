@@ -1,33 +1,15 @@
-import { CircleCheck, Download, Printer } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import { dinero } from '@/features/catalogo/formato'
-import type { VentaCobrada } from '@/features/venta/tipos'
-import { useTicket } from '@/features/venta/useTicket'
-import { Button } from '@/shared/ui/button'
-
-const NOMBRES = { '01': 'Factura', '03': 'Boleta' } as const
+import { BotonesTicket } from '@/features/venta/BotonesTicket'
+import { NOMBRES_COMPROBANTE, type VentaCobrada } from '@/features/venta/tipos'
 
 function Ticket({ venta, comprobante }: { venta: number; comprobante: NonNullable<VentaCobrada['venta']['comprobante']> }) {
   const archivo = `${comprobante.serie}-${comprobante.numero}`
-  const { imprimir, descargar, error, ocupado } = useTicket(venta, archivo)
 
   return (
     <div className="mt-2 flex flex-col gap-2 border-t pt-3">
-      <p className="dato text-sm font-semibold text-foreground">{`${NOMBRES[comprobante.tipo]} ${archivo}`}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={ocupado} onClick={() => void imprimir()}>
-          <Printer aria-hidden />
-          Imprimir ticket
-        </Button>
-        <Button variant="outline" disabled={ocupado} onClick={() => void descargar()}>
-          <Download aria-hidden />
-          Descargar PDF
-        </Button>
-      </div>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <p className="dato text-sm font-semibold text-foreground">{`${NOMBRES_COMPROBANTE[comprobante.tipo]} ${archivo}`}</p>
+      <BotonesTicket ruta={`/ventas/${venta}`} nombre={archivo} alMontar />
     </div>
   )
 }

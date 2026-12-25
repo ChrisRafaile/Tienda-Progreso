@@ -10,6 +10,7 @@ export const FILA = {
   total: '52.35',
   estado: 'completada',
   medios: ['yape', 'efectivo'],
+  con_nota: false,
 }
 
 export const VENTA = {
@@ -23,6 +24,8 @@ export const VENTA = {
   descuento: '2.05',
   anulada_en: null,
   anulada_motivo: null,
+  comprobante: null,
+  notas: [],
   lineas: [
     {
       id: 1,
@@ -33,6 +36,8 @@ export const VENTA = {
       precio_unitario: '27.20',
       descuento: '2.05',
       total: '52.35',
+      devuelto: '0.000',
+      devuelto_total: '0.00',
     },
   ],
   pagos: [

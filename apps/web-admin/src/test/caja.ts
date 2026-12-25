@@ -18,6 +18,7 @@ export const ABIERTA: Caja = {
   egresos: '12.30',
   ventas_efectivo: null,
   otros_medios: { yape: '40.00', plin: '0.00', tarjeta: '35.50', deposito: '0.00' },
+  devuelto_otros: { yape: '0.00', plin: '0.00', tarjeta: '0.00', deposito: '0.00' },
 }
 export const CERRADA: Caja = {
   ...ABIERTA,
