@@ -130,6 +130,7 @@ Regla para todo módulo (catálogo, conteo, kardex, stock mínimo, ventas, caja,
 | Usuarios | sí, desde esta revisión | ninguno | son pocas cuentas |
 | Historial de cajas | sí | fechas | 1 ms con 3 000 cajas |
 | Movimientos de una caja | sí | ninguno | son los de un turno |
+| Ventas | sí | fechas, estado, medio, vendedor, caja | 1 a 50 ms con 150 000; lo que pesa es contar el total |
 
 Pendiente, anotado y sin urgencia:
 

@@ -20,7 +20,8 @@ class MovimientoStock extends Model
     protected $table = 'movimientos_stock';
 
     protected $fillable = [
-        'repuesto_id', 'tipo', 'cantidad', 'costo_unitario', 'motivo', 'compra_detalle_id', 'regulariza_id', 'usuario_id',
+        'repuesto_id', 'tipo', 'cantidad', 'costo_unitario', 'motivo', 'compra_detalle_id', 'venta_detalle_id', 'regulariza_id',
+        'usuario_id',
     ];
 
     protected function casts(): array
