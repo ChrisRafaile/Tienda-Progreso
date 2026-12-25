@@ -155,3 +155,23 @@ Mientras no se confirmen, se trabaja con estos supuestos:
   resultara Nuevo RUS, no se emiten facturas y cambian la emisión y los precios.
 - **Stock inicial:** no hay Excel previo. Se carga por conteo físico; la importación CSV/Excel
   queda como opción posterior.
+
+## Caja y ventas (decisiones aprobadas)
+
+1. Abren, venden y cierran la caja el admin y el vendedor. **Anular una venta es solo del admin.**
+2. **Arqueo a ciegas:** quien cierra escribe el efectivo contado antes de ver el esperado. Yape, Plin,
+   tarjeta y depósito se muestran como totales para cotejar.
+3. **Rebajas:** el vendedor hasta 10 % por línea; más, solo el admin.
+4. Una venta se anula solo mientras su caja siga abierta. Después se corrige con nota de crédito.
+5. **Redondeo:** si el total en efectivo no se puede pagar con monedas, se redondea a favor del cliente
+   y queda como rebaja.
+6. Cliente y comprobante llegan con el módulo de facturación. Hasta entonces, una venta no emite nada.
+
+### La caja
+
+- Efectivo esperado = inicial + ventas en efectivo (sin las anuladas) + ingresos − egresos.
+- Mientras está abierta, la API no devuelve las ventas en efectivo ni el esperado.
+- Los ingresos y egresos no se editan: se corrigen con el movimiento contrario.
+- Un egreso mayor que lo que hay no se impide: rechazarlo delataría el esperado. Se ve en el arqueo.
+- Cerrar bloquea la sesión, así que espera a las ventas en curso. No se reabre.
+

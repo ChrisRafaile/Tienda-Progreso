@@ -32,6 +32,9 @@ Todo listado acepta además `per_page` (tope 100) y responde `total`, `pagina` y
 | `GET /api/repuestos/{id}/costos?page=` | admin, almacenero, contador | compras registradas del repuesto, con costo en soles |
 | `GET /api/repuestos/{id}/kardex?tipo=&desde=&hasta=&page=` | admin, almacenero | movimientos con stock resultante y documento; 10 por página |
 | `POST /api/repuestos/{id}/ajustes` | admin | `sentido` (entrada o salida), `cantidad` y `motivo`; exige `Idempotency-Key` |
+| `GET /api/cajas?desde=&hasta=&page=` · `/cajas/actual` · `/cajas/{id}` | admin, vendedor | historial, caja abierta y detalle; abierta no dice el efectivo esperado |
+| `POST /api/cajas` · `/cajas/{id}/cierre` | admin, vendedor | abrir (una sola) y arqueo; exigen `Idempotency-Key` |
+| `GET/POST /api/cajas/{id}/movimientos` | admin, vendedor | ingresos y egresos con motivo; el alta exige `Idempotency-Key` |
 | `GET /api/stock-minimo?q=&categoria=&anaquel=&page=` | admin, almacenero | en el mínimo o por debajo, solo con mínimo mayor que 0; `total` y `agotados` |
 | `GET /api/conteo?page=` · `GET /api/repuestos/{id}/conteo` | admin, almacenero | avance y lo que falta · qué hay antes de contar |
 | `POST /api/repuestos/{id}/conteo` | admin, almacenero | conteo inicial, una vez; `costo_unitario` solo admin; exige `Idempotency-Key` |
