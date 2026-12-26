@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, ClipboardList, FileText, History, Package, PackageMinus, ReceiptText, ShieldCheck, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
+import { ArrowRight, ChartColumn, ClipboardCheck, ClipboardList, FileText, History, Package, PackageMinus, ReceiptText, ShieldCheck, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
 import { puedeCobrar } from '@/features/caja/tipos'
@@ -8,6 +8,8 @@ import { puedeVerComprobantes } from '@/features/comprobantes/tipos'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { ResumenMinimo } from '@/features/inventario/minimo/ResumenMinimo'
 import { puedeVerMinimo } from '@/features/inventario/minimo/tipos'
+import { puedeVerReportes } from '@/features/reportes/tipos'
+import { VentasDeHoy } from '@/features/reportes/VentasDeHoy'
 import { buttonVariants } from '@/shared/ui/button'
 
 interface Modulo {
@@ -61,6 +63,13 @@ const MODULO_COMPROBANTES: Modulo = {
   titulo: 'Comprobantes',
   detalle: 'Lo emitido, su estado ante SUNAT y sus archivos.',
   Icono: FileText,
+}
+
+const MODULO_REPORTES: Modulo = {
+  ruta: '/reportes',
+  titulo: 'Reportes',
+  detalle: 'Ventas por día, medio de pago y vendedor.',
+  Icono: ChartColumn,
 }
 
 const MODULO_CAJA: Modulo = {
@@ -126,6 +135,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
     MODULO_CATALOGO,
     ...(puedeCobrar(usuario.rol) ? [MODULO_VENTA, MODULO_VENTAS, MODULO_CAJA] : []),
     ...(puedeVerComprobantes(usuario.rol) ? [MODULO_COMPROBANTES] : []),
+    ...(puedeVerReportes(usuario.rol) ? [MODULO_REPORTES] : []),
     ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
     ...(puedeContar(usuario.rol) ? [MODULO_CONTEO] : []),
     ...(puedeVerMinimo(usuario.rol) ? [MODULO_MINIMO] : []),
@@ -155,6 +165,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
           )}
         </div>
       </div>
+      {puedeVerReportes(usuario.rol) && <VentasDeHoy />}
       {puedeVerComprobantes(usuario.rol) && <AnteSunat siempre />}
       {puedeVerMinimo(usuario.rol) && <ResumenMinimo />}
       <ListaModulos modulos={modulos} />

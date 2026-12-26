@@ -21,6 +21,8 @@ import { PantallaConteo } from '@/features/inventario/conteo/PantallaConteo'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { PantallaStockMinimo } from '@/features/inventario/minimo/PantallaStockMinimo'
 import { puedeVerMinimo } from '@/features/inventario/minimo/tipos'
+import { RutaReportes } from '@/features/reportes/RutaReportes'
+import { puedeVerReportes } from '@/features/reportes/tipos'
 import { PantallaTienda } from '@/features/tienda/PantallaTienda'
 import { RutasVentas } from '@/features/venta/historial/RutasVentas'
 import { PantallaVenta } from '@/features/venta/PantallaVenta'
@@ -106,6 +108,7 @@ export function App() {
         {puedeVerMinimo(usuario.rol) && <Route path="stock-minimo" element={<PantallaStockMinimo />} />}
         {puedeVerComprobantes(usuario.rol) && <Route path="comprobantes" element={<PantallaComprobantes esAdmin={usuario.rol === 'admin'} />} />}
         {puedeVerClientes(usuario.rol) && <Route path="clientes/*" element={<RutasClientes editable={puedeEditarClientes(usuario.rol)} />} />}
+        {puedeVerReportes(usuario.rol) && <Route path="reportes" element={<RutaReportes />} />}
         {usuario.rol === 'admin' && <Route path="tienda" element={<PantallaTienda />} />}
         {usuario.rol === 'admin' && <Route path="usuarios" element={<PantallaUsuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />

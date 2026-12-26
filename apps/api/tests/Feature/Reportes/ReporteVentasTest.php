@@ -108,6 +108,13 @@ class ReporteVentasTest extends TestCase
         }
     }
 
+    public function test_una_fecha_que_no_sirve_se_explica_en_espanol(): void
+    {
+        $this->resumen('desde=2030-01-01')->assertJsonValidationErrors(['desde' => 'La fecha inicial no puede ser posterior a la final.']);
+        $this->resumen('desde=ayer')->assertJsonValidationErrors(['desde' => 'La fecha inicial no es válida.']);
+        $this->resumen('hasta=ayer')->assertJsonValidationErrors(['hasta' => 'La fecha final no es válida.']);
+    }
+
     public function test_solo_el_admin_y_el_contador(): void
     {
         $this->resumen(rol: 'contador')->assertOk();
