@@ -341,7 +341,7 @@ cat k.pem c.pem > storage/app/private/certificado-prueba.pem && rm k.pem c.pem
   vendido sin costo conocido se muestra aparte.
 - Todo se suma en la base al consultar: no hay tareas programadas ni tablas de resumen.
 - Gráficos de barras propios y la sección se carga aparte.
-- La exportación será un CSV simple para Excel: no reemplaza el formato oficial del registro de
+- La exportación es un CSV simple para Excel: no reemplaza el formato oficial del registro de
   ventas de SUNAT.
 
 `GET /api/reportes/ventas` trae hoy, el periodo y el reparto por medio de pago y por vendedor.
@@ -359,3 +359,18 @@ días sin ventas. Ambos reciben `desde` y `hasta`.
 `GET /api/reportes/margen/productos` la lista, paginada, agrupada por `repuesto`, `marca` o
 `categoria` y ordenada por `unidades` o `importe`. Ambos aceptan `marca` y `categoria`. Con un año
 de 200 000 ventas la lista tarda alrededor de medio segundo sin índices nuevos.
+
+### Exportar las ventas a CSV
+
+`GET /api/reportes/ventas/csv` (admin y contador) recibe `desde` y `hasta`. Es la excepción a la
+regla de paginar: entrega el periodo entero, pero lo lee por bloques de 1000 y lo manda según sale.
+Con 204 000 renglones tarda unos 3 s y usa unos pocos MB.
+
+- UTF-8 con BOM, separado por comas, con punto decimal. Primero las ventas y después las notas de
+  crédito, en negativo. `Total` y los medios de pago suman lo mismo que la pantalla (salvo que una
+  venta anulada y su nota caigan en periodos distintos).
+- Las anuladas también salen, para no dejar huecos en la numeración: con nota, con sus importes;
+  sin nota, en cero.
+- Un texto que empieza como fórmula lleva un apóstrofo delante. Un documento que empieza en 0 va
+  como `="01234567"` para que Excel no se lo coma.
+- Si algo falla a media descarga, la última línea dice `ARCHIVO INCOMPLETO`.
