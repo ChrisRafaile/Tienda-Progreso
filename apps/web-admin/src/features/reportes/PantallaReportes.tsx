@@ -2,6 +2,7 @@ import { ChartColumn } from 'lucide-react'
 import { useCallback } from 'react'
 import { resumirVentas } from '@/features/reportes/api'
 import { Cifras } from '@/features/reportes/Cifras'
+import { DescargarCsv } from '@/features/reportes/DescargarCsv'
 import { Marco } from '@/features/reportes/Marco'
 import { PorDia } from '@/features/reportes/PorDia'
 import { escribirRango, leerRango } from '@/features/reportes/rango'
@@ -64,6 +65,7 @@ function Contenido({ rango: { desde, hasta }, pagina, irA, verEsteMes }: PropsCo
     <div aria-busy={cargando} className={cn('flex flex-col gap-5 transition-opacity duration-150 motion-reduce:transition-none', cargando && 'opacity-60')}>
       <Seccion titulo={`Del ${fechaCorta(datos.desde)} al ${fechaCorta(datos.hasta)}`}>
         <Cifras datos={datos.periodo} />
+        <DescargarCsv rango={datos} cargando={cargando} />
       </Seccion>
       <Reparto resumen={datos} />
       <PorDia rango={{ desde, hasta }} pagina={pagina} irA={irA} />
