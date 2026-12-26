@@ -85,6 +85,12 @@ class CalcularVenta
         return $afectacion === '10' ? $total->dividedBy(self::IGV, 2, RoundingMode::HalfUp) : $total;
     }
 
+    /** Lo mismo que `base`, para sumar en la base de datos líneas de `d`, redondeando cada una. */
+    public static function baseSql(string $total): string
+    {
+        return "case when d.afectacion_igv = '10' then round({$total} / ".self::IGV.", 2) else {$total} end";
+    }
+
     /**
      * La cabecera a partir de las líneas. Catálogo 07: 10 gravado, 20 exonerado, 30 inafecto.
      *
