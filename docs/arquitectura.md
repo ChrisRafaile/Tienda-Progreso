@@ -57,7 +57,7 @@ El permiso lo decide la API (`rol:…` en las rutas); la web solo oculta lo que 
 | Ventas y caja | sí | | sí | |
 | Catálogo | sí | sí | solo ver | solo ver |
 | Compras e inventario | sí | sí | | |
-| Comprobantes | sí | | sí | sí |
+| Comprobantes | sí | | imprime al cobrar | sí |
 | Clientes (registrar y editar) | sí | | sí | solo ver |
 | Tienda (emisor y series) | sí | | | |
 | Reportes | sí | | | sí |
@@ -331,3 +331,19 @@ cat k.pem c.pem > storage/app/private/certificado-prueba.pem && rm k.pem c.pem
 # en .env: SUNAT_CERTIFICADO_RUTA=/ruta/completa/a/certificado-prueba.pem
 ```
 
+## Reportes (decisiones aprobadas)
+
+- Solo admin y contador, que ven también la caja abierta.
+- El día se corta en Lima. Sin fechas, lo que va del mes; el rango es de un año como máximo.
+- Las ventas anuladas no cuentan, ni las notas que tengan. Lo devuelto resta el día en que se emite
+  la nota, no el de la venta, y a quien hizo la venta.
+- Los importes de venta llevan IGV. El margen irá sin IGV, con el costo guardado al vender, y lo
+  vendido sin costo conocido se muestra aparte.
+- Todo se suma en la base al consultar: no hay tareas programadas ni tablas de resumen.
+- Gráficos de barras propios y la sección se carga aparte.
+- La exportación será un CSV simple para Excel: no reemplaza el formato oficial del registro de
+  ventas de SUNAT.
+
+`GET /api/reportes/ventas` trae hoy, el periodo y el reparto por medio de pago y por vendedor.
+`GET /api/reportes/ventas/por-dia` trae un renglón por día, paginado (31 por defecto) y con los
+días sin ventas. Ambos reciben `desde` y `hasta`.
