@@ -194,6 +194,14 @@ por uno al editar cada repuesto, y sin mínimo no hay aviso.
 **Mejora futura del mostrador:** avisar antes de salir con una venta a medio armar, o guardarla
 para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 
+**Mejora menor de accesibilidad (no bloquea):** algunos controles no llegan a 44 px.
+
+- En una tableta en horizontal (1024 px o más) se ve el diseño de escritorio: los enlaces de las
+  filas miden 18–20 px y el teléfono de Proveedores, 36 px. Se podría decidir por si la pantalla es
+  táctil y no por el ancho.
+- El botón «Editar» de Usuarios, desde 1024 px.
+- Los enlaces de la lista de equivalencias, que no es una tabla.
+
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
 `apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
