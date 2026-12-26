@@ -257,7 +257,7 @@ frente a código inyectado.
 - La nota no sale hacia SUNAT antes que el comprobante que corrige.
 - **Pendiente:** si SUNAT rechaza una nota, la mercadería y el dinero ya se movieron y falta volver
   a emitir el documento. Si rechaza el comprobante original cuando ya tiene nota, la nota se queda
-  en `pendiente`. Ambos casos se verán en la lista de comprobantes.
+  en `pendiente`. Ambos casos salen en la lista de comprobantes.
 
 ### El envío
 
@@ -283,8 +283,21 @@ frente a código inyectado.
 Respondido el envío, el XML, la constancia y el ticket en PDF pasan al bucket privado
 `sunat-comprobantes`, en `ambiente/RUC/año/mes/`; el XML y la constancia se borran de la base. Lo
 rechazado no lleva ticket. Sin Supabase configurado, o si la subida falla, se
-quedan en la base. Los rechazados y los `enviado` todavía no tienen pantalla: llega con la lista de
-comprobantes.
+quedan en la base.
+
+### La lista de comprobantes
+
+- `GET /api/comprobantes` (admin y contador): paginada, lo más reciente primero y solo del ambiente
+  en uso. Filtros: `desde` y `hasta` (días de Lima), `tipo`, `estado` y `q` (serie y número, número,
+  documento o nombre del cliente). No carga el XML ni la constancia.
+- Entran las ventas de la caja abierta: ni el admin ni el contador arquean a ciegas. El vendedor no
+  tiene lista.
+- `GET /api/comprobantes/{id}/xml` y `cdr` salen de la base mientras esperan y, ya archivados, del
+  bucket. La API los trae con su clave: el navegador no recibe ninguna dirección de Supabase. El PDF
+  es el ticket de 80 mm.
+- El aviso (`GET /api/comprobantes/resumen`, también en Inicio) cuenta los `pendiente`, con la fecha
+  del más antiguo, y los rechazados. Un rechazo cuya venta ya se anuló no cuenta. Los `enviado`
+  tampoco: SUNAT los tiene y falta traer su constancia; se ven filtrando por estado.
 
 ### La representación impresa
 

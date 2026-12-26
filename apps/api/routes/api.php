@@ -5,6 +5,7 @@ use App\Http\Controllers\CajaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompatibilidadController;
 use App\Http\Controllers\CompraController;
+use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\ConteoController;
 use App\Http\Controllers\EquivalenciaController;
 use App\Http\Controllers\HistorialCostosController;
@@ -66,6 +67,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Cualquier comprobante, también las notas de crédito, para quien los ve y descarga.
     Route::middleware('rol:admin,contador')->group(function () {
+        Route::get('/comprobantes', [ComprobanteController::class, 'index']);
+        Route::get('/comprobantes/resumen', [ComprobanteController::class, 'resumen']);
+        Route::get('/comprobantes/{comprobante}/xml', [ComprobanteController::class, 'xml'])->whereNumber('comprobante');
+        Route::get('/comprobantes/{comprobante}/cdr', [ComprobanteController::class, 'cdr'])->whereNumber('comprobante');
         Route::get('/comprobantes/{comprobante}/ticket', [TicketController::class, 'comprobanteHtml'])->whereNumber('comprobante');
         Route::get('/comprobantes/{comprobante}/ticket.pdf', [TicketController::class, 'comprobantePdf'])->whereNumber('comprobante');
     });

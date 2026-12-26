@@ -1,8 +1,10 @@
-import { ArrowRight, ClipboardCheck, ClipboardList, History, Package, PackageMinus, ReceiptText, ShieldCheck, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, ClipboardList, FileText, History, Package, PackageMinus, ReceiptText, ShieldCheck, ShoppingCart, Truck, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { ROLES, type Usuario } from '@/features/acceso/tipos'
 import { puedeCobrar } from '@/features/caja/tipos'
 import { puedeComprar } from '@/features/compras/tipos'
+import { AnteSunat } from '@/features/comprobantes/AnteSunat'
+import { puedeVerComprobantes } from '@/features/comprobantes/tipos'
 import { puedeContar } from '@/features/inventario/conteo/tipos'
 import { ResumenMinimo } from '@/features/inventario/minimo/ResumenMinimo'
 import { puedeVerMinimo } from '@/features/inventario/minimo/tipos'
@@ -52,6 +54,13 @@ const MODULO_VENTAS: Modulo = {
   titulo: 'Ventas',
   detalle: 'Historial del mostrador, con sus cobros.',
   Icono: History,
+}
+
+const MODULO_COMPROBANTES: Modulo = {
+  ruta: '/comprobantes',
+  titulo: 'Comprobantes',
+  detalle: 'Lo emitido, su estado ante SUNAT y sus archivos.',
+  Icono: FileText,
 }
 
 const MODULO_CAJA: Modulo = {
@@ -116,6 +125,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
   const modulos = [
     MODULO_CATALOGO,
     ...(puedeCobrar(usuario.rol) ? [MODULO_VENTA, MODULO_VENTAS, MODULO_CAJA] : []),
+    ...(puedeVerComprobantes(usuario.rol) ? [MODULO_COMPROBANTES] : []),
     ...(puedeComprar(usuario.rol) ? [MODULO_COMPRAS, MODULO_INGRESOS, MODULO_PROVEEDORES] : []),
     ...(puedeContar(usuario.rol) ? [MODULO_CONTEO] : []),
     ...(puedeVerMinimo(usuario.rol) ? [MODULO_MINIMO] : []),
@@ -131,7 +141,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
         </span>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Hola, {usuario.nombre}</h1>
         <p className="max-w-xl text-sm text-muted-foreground">
-          Ingresaste como {ROLES[usuario.rol].toLowerCase()}. Las ventas todavía no están disponibles.
+          Ingresaste como {ROLES[usuario.rol].toLowerCase()}.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <Link to="/catalogo" className={buttonVariants()}>
@@ -145,6 +155,7 @@ export function PantallaInicio({ usuario }: { usuario: Usuario }) {
           )}
         </div>
       </div>
+      {puedeVerComprobantes(usuario.rol) && <AnteSunat siempre />}
       {puedeVerMinimo(usuario.rol) && <ResumenMinimo />}
       <ListaModulos modulos={modulos} />
     </div>
