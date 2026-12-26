@@ -25,6 +25,15 @@ class PeriodoRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'desde.before_or_equal' => 'La fecha inicial no puede ser posterior a la final.',
+            'desde.date_format' => 'La fecha inicial no es válida.',
+            'hasta.date_format' => 'La fecha final no es válida.',
+        ];
+    }
+
     public function after(): array
     {
         return [function (Validator $validador) {
