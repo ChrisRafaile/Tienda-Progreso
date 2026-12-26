@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { cantidad } from '@/features/catalogo/formato'
 import type { BajoMinimo } from '@/features/inventario/minimo/tipos'
 import { cn } from '@/shared/cn'
-import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Repuesto', 'Marca', 'SKU', 'Anaquel', 'Stock', 'Mínimo', 'Falta']
 const CIFRAS = 4
@@ -24,7 +24,7 @@ function Fila({ repuesto: r }: { repuesto: BajoMinimo }) {
           <Link
             to={`/catalogo/${r.id}`}
             data-parada
-            className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+            className={ENLACE}
           >
             {r.nombre}
           </Link>

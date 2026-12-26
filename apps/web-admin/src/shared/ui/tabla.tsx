@@ -9,6 +9,9 @@ export const CELDA = 'px-3 py-1 max-sm:py-0.5 sm:h-12 lg:h-9 lg:py-0'
 /** En tableta la primera columna queda fija al desplazar. */
 export const FIJA = 'sm:max-lg:sticky sm:max-lg:left-0 sm:max-lg:bg-surface sm:max-lg:border-r'
 export const NUMERO = 'text-right'
+/** El enlace que nombra la fila: en tableta mide 44 px para el dedo; en móvil cubre toda la tarjeta. */
+export const ENLACE =
+  'font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline sm:max-lg:inline-flex sm:max-lg:min-h-11 sm:max-lg:min-w-11 sm:max-lg:items-center max-sm:after:absolute max-sm:after:inset-0'
 
 interface Props {
   columnas: string[]
