@@ -7,8 +7,8 @@ const SinCargar = () => <EstadoError mensaje="No se pudo cargar Reportes. Revisa
 
 // Se descarga al entrar, no con el resto de la aplicación.
 const Pantalla = lazy(() =>
-  import('@/features/reportes/PantallaReportes').then(
-    (modulo) => ({ default: modulo.PantallaReportes }),
+  import('@/features/reportes/Pantallas').then(
+    (modulo) => ({ default: modulo.Pantallas }),
     () => ({ default: SinCargar }),
   ),
 )

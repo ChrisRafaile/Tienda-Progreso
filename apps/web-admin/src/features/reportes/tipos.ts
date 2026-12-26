@@ -54,3 +54,38 @@ export function masDeUnAnio({ desde, hasta }: Rango) {
 }
 
 export const cuantasVentas = (n: number) => `${n} ${n === 1 ? 'venta' : 'ventas'}`
+
+export interface MargenDe {
+  venta: string
+  costo: string
+  /** Sin nada con costo conocido no hay margen. */
+  margen: string | null
+  porcentaje: string | null
+  sin_costo: string
+}
+
+export interface Margen extends MargenDe, Rango {
+  venta_con_costo: string
+}
+
+export const AGRUPAR = { repuesto: 'Repuesto', marca: 'Marca', categoria: 'Categoría' } as const
+export const ORDENAR = { unidades: 'Unidades', importe: 'Importe' } as const
+
+export interface FiltrosMargen extends Rango {
+  marca: string
+  categoria: string
+}
+
+export interface FilaVendida extends MargenDe {
+  id: number | null
+  nombre: string
+  sku: string | null
+  unidades: string
+}
+
+export interface PaginaVendidos {
+  filas: FilaVendida[]
+  total: number
+  pagina: number
+  por_pagina: number
+}

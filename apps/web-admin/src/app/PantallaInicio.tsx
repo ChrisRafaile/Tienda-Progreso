@@ -68,7 +68,7 @@ const MODULO_COMPROBANTES: Modulo = {
 const MODULO_REPORTES: Modulo = {
   ruta: '/reportes',
   titulo: 'Reportes',
-  detalle: 'Ventas por día, medio de pago y vendedor.',
+  detalle: 'Ventas, margen y lo más vendido.',
   Icono: ChartColumn,
 }
 
