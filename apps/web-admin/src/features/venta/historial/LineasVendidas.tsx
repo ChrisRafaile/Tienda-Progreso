@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { cantidad, dinero } from '@/features/catalogo/formato'
 import type { Venta } from '@/features/venta/historial/tipos'
 import { cn } from '@/shared/cn'
-import { CELDA, FIJA, FILA, NUMERO, Tabla } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, NUMERO, Tabla } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Repuesto', 'Cantidad', 'Precio', 'Rebaja', 'Importe']
 const CIFRAS = 1
@@ -15,7 +15,7 @@ export function LineasVendidas({ lineas }: { lineas: Venta['lineas'] }) {
           <td className={cn(CELDA, FIJA, 'max-sm:col-start-1 max-sm:row-start-1')}>
             <Link
               to={`/catalogo/${l.repuesto_id}`}
-              className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+              className={ENLACE}
             >
               {l.descripcion}
             </Link>

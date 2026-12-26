@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type Cliente, documentoDe } from '@/features/clientes/tipos'
 import { cn } from '@/shared/cn'
-import { CELDA, FIJA, FILA, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Cliente', 'Documento', 'Dirección']
 
@@ -13,7 +13,7 @@ function Fila({ cliente: c, editable }: { cliente: Cliente; editable: boolean })
           <Link
             to={`/clientes/${c.id}`}
             data-parada
-            className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+            className={ENLACE}
           >
             {c.nombre}
           </Link>

@@ -3,7 +3,7 @@ import { Estado } from '@/features/compras/facturas/Estado'
 import { importe, nombreDocumento, type ResumenCompra } from '@/features/compras/facturas/tipos'
 import { cn } from '@/shared/cn'
 import { fechaCorta } from '@/shared/fecha'
-import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Documento', 'Proveedor', 'Emisión', 'Estado', 'Total']
 const CIFRAS = 4
@@ -15,7 +15,7 @@ function Fila({ compra: c }: { compra: ResumenCompra }) {
         <Link
           to={`/compras/${c.id}`}
           data-parada
-          className="dato font-semibold whitespace-nowrap text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+          className={cn('dato whitespace-nowrap', ENLACE)}
         >
           {nombreDocumento(c)}
         </Link>

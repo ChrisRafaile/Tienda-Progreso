@@ -4,7 +4,7 @@ import type { FilaCaja } from '@/features/caja/tipos'
 import { dinero } from '@/features/catalogo/formato'
 import { cn } from '@/shared/cn'
 import { fechaHora } from '@/shared/fecha'
-import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Abierta', 'Cerrada', 'Contado', 'Resultado']
 const CIFRAS = 2
@@ -17,7 +17,7 @@ function Fila({ caja: c }: { caja: FilaCaja }) {
       <td className={cn(CELDA, FIJA, 'max-sm:col-span-2')}>
         <Link
           to={`/caja/${c.id}`}
-          className="dato font-semibold whitespace-nowrap text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+          className={cn('dato whitespace-nowrap', ENLACE)}
         >
           {fechaHora(c.abierta_en)}
         </Link>

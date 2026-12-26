@@ -5,7 +5,7 @@ import { DeBaja } from '@/shared/ui/de-baja'
 import { cantidad } from '@/features/catalogo/formato'
 import { bajoMinimo, type Repuesto } from '@/features/catalogo/tipos'
 import { cn } from '@/shared/cn'
-import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Repuesto', 'Marca', 'SKU', 'Anaquel', 'Stock', 'Precio']
 
@@ -19,7 +19,7 @@ function Fila({ repuesto: r }: { repuesto: Repuesto }) {
           <Link
             to={`/catalogo/${r.id}`}
             data-parada
-            className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+            className={ENLACE}
           >
             {r.nombre}
           </Link>

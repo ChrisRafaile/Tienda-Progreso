@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { nombreDe, type Proveedor } from '@/features/compras/tipos'
 import { cn } from '@/shared/cn'
 import { DeBaja } from '@/shared/ui/de-baja'
-import { CELDA, FIJA, FILA, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Proveedor', 'RUC', 'Contacto', 'Teléfono', 'Crédito', 'Entrega']
 const CIFRAS = 4
@@ -17,7 +17,7 @@ function Fila({ proveedor: p }: { proveedor: Proveedor }) {
           <Link
             to={`/proveedores/${p.id}`}
             data-parada
-            className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+            className={ENLACE}
           >
             {nombreDe(p)}
           </Link>

@@ -7,7 +7,7 @@ import type { Ingreso } from '@/features/compras/tipos'
 import { cn } from '@/shared/cn'
 import { fechaHora } from '@/shared/fecha'
 import { Button } from '@/shared/ui/button'
-import { CELDA, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
+import { CELDA, ENLACE, FIJA, FILA, NUMERO, Tabla, TablaCargando } from '@/shared/ui/tabla'
 
 const COLUMNAS = ['Repuesto', 'Motivo', 'Ingresó', 'Fecha', 'Cantidad']
 const CIFRAS = 4
@@ -53,7 +53,7 @@ function Fila({ ingreso, boton }: PropsFila) {
         <Link
           to={`/catalogo/${r.id}`}
           data-parada
-          className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline max-sm:after:absolute max-sm:after:inset-0"
+          className={ENLACE}
         >
           {r.nombre}
         </Link>
