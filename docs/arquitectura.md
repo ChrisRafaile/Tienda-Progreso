@@ -347,3 +347,15 @@ cat k.pem c.pem > storage/app/private/certificado-prueba.pem && rm k.pem c.pem
 `GET /api/reportes/ventas` trae hoy, el periodo y el reparto por medio de pago y por vendedor.
 `GET /api/reportes/ventas/por-dia` trae un renglón por día, paginado (31 por defecto) y con los
 días sin ventas. Ambos reciben `desde` y `hasta`.
+
+### Margen y lo más vendido
+
+- La base sin IGV se saca línea por línea, como en el comprobante; lo exonerado e inafecto no lleva.
+- Un costo guardado en 0 es «no se sabe»: esa venta se muestra aparte y no entra en el margen. El
+  porcentaje es sobre lo vendido con costo conocido.
+- Lo devuelto resta unidades, venta y costo en la fecha de la nota.
+
+`GET /api/reportes/margen` trae las cifras del periodo y
+`GET /api/reportes/margen/productos` la lista, paginada, agrupada por `repuesto`, `marca` o
+`categoria` y ordenada por `unidades` o `importe`. Ambos aceptan `marca` y `categoria`. Con un año
+de 200 000 ventas la lista tarda alrededor de medio segundo sin índices nuevos.

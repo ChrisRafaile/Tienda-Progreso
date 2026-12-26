@@ -34,9 +34,10 @@ class ListadosTest extends TestCase
         $this->usuario('almacenero');
         // Tres cajas cerradas, la primera con tres movimientos y tres ventas.
         $caja = $this->abrir();
-        DB::table('repuestos')->where('id', $repuestos[0])->update(['precio_venta' => 1]);
-        foreach (['admin', 'vendedor', 'vendedor'] as $rol) {
-            $this->vender([$this->item($repuestos[0], '0.5', '1')], [$this->pago('yape', '0.50')], $rol)->assertCreated();
+        DB::table('repuestos')->whereIn('id', $repuestos)->update(['precio_venta' => 1]);
+        // Los otros dos, para que lo más vendido tenga tres filas; el primero al final, y su kardex empieza por ventas.
+        foreach ([[1, 'admin'], [2, 'admin'], [0, 'admin'], [0, 'vendedor'], [0, 'vendedor']] as [$i, $rol]) {
+            $this->vender([$this->item($repuestos[$i], '0.5', '1')], [$this->pago('yape', '0.50')], $rol)->assertCreated();
         }
         foreach (['1', '2', '3'] as $monto) {
             $this->mover($caja, 'ingreso', $monto)->assertCreated();
@@ -66,6 +67,7 @@ class ListadosTest extends TestCase
             '/api/ventas/vendedores' => 'vendedores',
             '/api/comprobantes' => 'comprobantes',
             '/api/reportes/ventas/por-dia?desde='.$this->hace(5).'&hasta='.$this->hace(0) => 'dias',
+            '/api/reportes/margen/productos?desde='.$this->hace(5).'&hasta='.$this->hace(0) => 'filas',
         ];
     }
 

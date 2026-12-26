@@ -2,7 +2,10 @@ import { ChartColumn } from 'lucide-react'
 import { useCallback } from 'react'
 import { resumirVentas } from '@/features/reportes/api'
 import { Cifras } from '@/features/reportes/Cifras'
+import { Marco } from '@/features/reportes/Marco'
 import { PorDia } from '@/features/reportes/PorDia'
+import { escribirRango, leerRango } from '@/features/reportes/rango'
+import { RangoLargo } from '@/features/reportes/RangoLargo'
 import { Reparto } from '@/features/reportes/Reparto'
 import { masDeUnAnio, type Rango, type Resumen } from '@/features/reportes/tipos'
 import { mensajeDe } from '@/shared/api'
@@ -17,19 +20,8 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { useConsulta } from '@/shared/useConsulta'
 import { escribirBase, leerBase, useFiltrosUrl } from '@/shared/useFiltrosUrl'
 
-const leer = (parametros: URLSearchParams) => ({
-  ...leerBase(parametros),
-  desde: parametros.get('desde') ?? '',
-  hasta: parametros.get('hasta') ?? '',
-})
-
-function escribir(filtros: ReturnType<typeof leer>) {
-  const parametros = escribirBase(filtros)
-  if (filtros.desde) parametros.set('desde', filtros.desde)
-  if (filtros.hasta) parametros.set('hasta', filtros.hasta)
-
-  return parametros
-}
+const leer = (parametros: URLSearchParams) => ({ ...leerBase(parametros), ...leerRango(parametros) })
+const escribir = (filtros: ReturnType<typeof leer>) => escribirRango(escribirBase(filtros), filtros)
 
 function Cargando() {
   return (
@@ -85,23 +77,15 @@ export function PantallaReportes() {
   const verEsteMes = desde || hasta ? () => filtrar({ desde: '', hasta: '' }) : undefined
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="border-b pb-4">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Reportes</h1>
-        <p className="text-sm text-muted-foreground">Ventas del periodo, sin las anuladas y menos lo devuelto en esos días. Sin fechas, lo que va del mes.</p>
-      </div>
+    <Marco rango={{ desde, hasta }} detalle="Ventas del periodo, sin las anuladas y menos lo devuelto en esos días. Sin fechas, lo que va del mes.">
       <form role="search" aria-label="Elegir periodo" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <RangoFechas desde={desde} hasta={hasta} onCambio={filtrar} />
       </form>
       {masDeUnAnio(rango) ? (
-        <EstadoVacio Icono={ChartColumn} mensaje="El rango es de un año como máximo.">
-          <Button variant="outline" onClick={() => filtrar({ desde: '', hasta: '' })}>
-            Ver este mes
-          </Button>
-        </EstadoVacio>
+        <RangoLargo verEsteMes={() => filtrar({ desde: '', hasta: '' })} />
       ) : (
         <Contenido rango={rango} pagina={pagina} irA={(destino) => filtrar({ pagina: destino })} verEsteMes={verEsteMes} />
       )}
-    </div>
+    </Marco>
   )
 }

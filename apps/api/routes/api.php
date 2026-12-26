@@ -14,6 +14,7 @@ use App\Http\Controllers\KardexController;
 use App\Http\Controllers\MovimientoCajaController;
 use App\Http\Controllers\NotaCreditoController;
 use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\ReporteMargenController;
 use App\Http\Controllers\ReporteVentasController;
 use App\Http\Controllers\RepuestoController;
 use App\Http\Controllers\SerieController;
@@ -70,6 +71,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('rol:admin,contador')->group(function () {
         Route::get('/reportes/ventas', [ReporteVentasController::class, 'resumen']);
         Route::get('/reportes/ventas/por-dia', [ReporteVentasController::class, 'porDia']);
+        Route::get('/reportes/margen', [ReporteMargenController::class, 'resumen']);
+        Route::get('/reportes/margen/productos', [ReporteMargenController::class, 'productos']);
         Route::get('/comprobantes', [ComprobanteController::class, 'index']);
         Route::get('/comprobantes/resumen', [ComprobanteController::class, 'resumen']);
         Route::get('/comprobantes/{comprobante}/xml', [ComprobanteController::class, 'xml'])->whereNumber('comprobante');
