@@ -65,7 +65,20 @@ class ListadosTest extends TestCase
             '/api/ventas' => 'ventas',
             '/api/ventas/vendedores' => 'vendedores',
             '/api/comprobantes' => 'comprobantes',
+            '/api/reportes/ventas/por-dia?desde='.$this->hace(5).'&hasta='.$this->hace(0) => 'dias',
         ];
+    }
+
+    /** Hay rutas que ya traen su rango. */
+    private function con_consulta(string $ruta, string $consulta): string
+    {
+        return $ruta.(str_contains($ruta, '?') ? '&' : '?').$consulta;
+    }
+
+    /** El día de Lima de hace tantos días: los reportes reciben un rango. */
+    private function hace(int $dias): string
+    {
+        return now('America/Lima')->subDays($dias)->toDateString();
     }
 
     /** Tres comprobantes, escritos como los deja la emisión: aquí solo importa listarlos. */
@@ -95,8 +108,8 @@ class ListadosTest extends TestCase
     public function test_todo_listado_pagina_con_page_y_per_page(): void
     {
         foreach ($this->sembrar() as $ruta => $filas) {
-            $primera = $this->como('admin')->getJson("{$ruta}?per_page=2")->assertOk()->json();
-            $segunda = $this->como('admin')->getJson("{$ruta}?per_page=2&page=2")->assertOk()->json();
+            $primera = $this->como('admin')->getJson($this->con_consulta($ruta, 'per_page=2'))->assertOk()->json();
+            $segunda = $this->como('admin')->getJson($this->con_consulta($ruta, 'per_page=2&page=2'))->assertOk()->json();
 
             $this->assertCount(2, $primera[$filas], $ruta);
             $this->assertSame([1, 2], [$primera['pagina'], $primera['por_pagina']], $ruta);
@@ -109,8 +122,8 @@ class ListadosTest extends TestCase
     public function test_el_tamano_tiene_tope_y_lo_ilegible_vale_por_defecto(): void
     {
         foreach ($this->sembrar() as $ruta => $filas) {
-            $this->como('admin')->getJson("{$ruta}?per_page=100000")->assertOk()->assertJsonPath('por_pagina', 100);
-            $respuesta = $this->como('admin')->getJson("{$ruta}?page=-4&per_page=abc")->assertOk()->assertJsonPath('pagina', 1);
+            $this->como('admin')->getJson($this->con_consulta($ruta, 'per_page=100000'))->assertOk()->assertJsonPath('por_pagina', 100);
+            $respuesta = $this->como('admin')->getJson($this->con_consulta($ruta, 'page=-4&per_page=abc'))->assertOk()->assertJsonPath('pagina', 1);
             $this->assertGreaterThanOrEqual(10, $respuesta->json('por_pagina'), $ruta);
         }
     }
@@ -118,7 +131,7 @@ class ListadosTest extends TestCase
     public function test_traer_mas_filas_no_hace_mas_consultas(): void
     {
         foreach (array_keys($this->sembrar()) as $ruta) {
-            $this->assertSame($this->consultas("{$ruta}?per_page=1"), $this->consultas("{$ruta}?per_page=3"), $ruta);
+            $this->assertSame($this->consultas($this->con_consulta($ruta, 'per_page=1')), $this->consultas($this->con_consulta($ruta, 'per_page=3')), $ruta);
         }
     }
 
