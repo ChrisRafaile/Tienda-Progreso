@@ -277,6 +277,9 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
   (solo admin, con `Idempotency-Key`): mismo contenido, otro número, otra firma y la misma cola. Es
   solo el documento. El stock, el dinero y lo devuelto se quedan en la primera, y la nueva apunta a
   ella con `reemplaza_id`. Cada nota se reemplaza una vez; si rechazan la nueva, se reemite esa.
+- **Limitación conocida:** la reemisión repite cliente, motivo e importes; solo toma de nuevo los datos
+  de «Tienda» y el certificado. Si SUNAT la rechazó por los datos del cliente, volver a emitirla no lo
+  arregla.
 - Toda suma de devoluciones ignora las que tienen `reemplaza_id`, para no contarlas dos veces.
 - **Pendiente:** si SUNAT rechaza el comprobante original cuando ya tiene nota, la nota se queda en
   `pendiente`. Sale en la lista de comprobantes.
