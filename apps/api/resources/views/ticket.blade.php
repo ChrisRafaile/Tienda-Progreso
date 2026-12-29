@@ -27,6 +27,7 @@
     .monto { text-align: right; white-space: nowrap; padding-left: 2mm; }
     .total td { font-size: 10pt; font-weight: bold; }
     .qr { width: 32mm; height: 32mm; }
+    .logo { width: 50mm; height: 8mm; margin-bottom: 1mm; }
     .resumen { font-size: 7pt; word-wrap: break-word; }
 </style>
 </head>
@@ -35,6 +36,7 @@
     <p class="centro fuerte">DOCUMENTO DE PRUEBA · SIN VALOR TRIBUTARIO</p>
     <div class="corte"></div>
 @endif
+<p class="centro"><img class="logo" src="{{ $logo }}" alt=""></p>
 <p class="centro fuerte">{{ $tienda->nombre_comercial }}</p>
 <p class="centro">{{ $tienda->razon_social }}</p>
 <p class="centro">RUC {{ $tienda->ruc }}</p>
