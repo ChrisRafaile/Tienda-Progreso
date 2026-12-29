@@ -10,6 +10,8 @@ use Greenter\Ws\Services\BillSender;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
+use function Illuminate\Support\defer;
+
 /** Manda a SUNAT un comprobante pendiente, anota lo que responde y lo archiva (ADR-08). */
 class EnviarComprobante
 {
@@ -24,6 +26,17 @@ class EnviarComprobante
             $this->anotar($comprobante, $this->enviar($comprobante));
         }
         ($this->archivar)($id);
+    }
+
+    /**
+     * El primer intento, sin hacer esperar a quien cobra. Donde el hosting corta la CPU al responder
+     * se apaga, y lo hace la tarea de reintentos.
+     */
+    public function alResponder(int $id): void
+    {
+        if (config('negocio.sunat_envio_al_responder')) {
+            defer(fn () => $this($id));
+        }
     }
 
     public static function configurado(): bool

@@ -14,8 +14,6 @@ use App\Models\Venta;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-use function Illuminate\Support\defer;
-
 /** Cobra en la caja abierta, saca la mercadería del stock y emite el comprobante: todo o nada. */
 class RegistrarVenta
 {
@@ -54,7 +52,7 @@ class RegistrarVenta
             $comprobante = ($this->emitir)($venta->refresh(), $datos['comprobante'] ?? 'boleta');
             // SUNAT no frena la venta: el primer envío sale después de responder al mostrador.
             if ($comprobante !== null) {
-                defer(fn () => ($this->enviar)($comprobante->id));
+                $this->enviar->alResponder($comprobante->id);
             }
 
             return [$venta, $cuenta['vuelto']];

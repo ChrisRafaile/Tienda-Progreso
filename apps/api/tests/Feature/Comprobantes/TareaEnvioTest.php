@@ -38,6 +38,39 @@ class TareaEnvioTest extends TestCase
         $this->assertSame('aceptado', $this->comprobante()->estado_sunat);
     }
 
+    /** Cloud Run sin CPU al terminar la petición: nada puede quedar para después de responder. */
+    public function test_sin_envio_al_responder_la_venta_espera_y_la_tarea_envia_antes_de_contestar(): void
+    {
+        config(['negocio.sunat_envio_al_responder' => false]);
+        Http::fake([self::SUNAT => fn () => $this->constancia()]);
+        $this->boleta();
+
+        Http::assertNothingSent();
+        $this->assertSame(['pendiente', 0], [$this->comprobante()->estado_sunat, $this->comprobante()->intentos]);
+        $this->assertAviso(true, 'le toca a la tarea');
+
+        $this->llamar(self::CLAVE_DE_TAREA)->assertOk()->assertExactJson(['atendidos' => 1]);
+
+        $this->assertSame('aceptado', $this->comprobante()->estado_sunat);
+    }
+
+    public function test_con_el_tiempo_agotado_deja_el_resto_para_la_siguiente_pasada(): void
+    {
+        config(['negocio.sunat_envio_al_responder' => false]);
+        $this->boleta();
+        $this->boleta();
+        Http::fake([self::SUNAT => function () {
+            $this->travel(1)->minutes();
+
+            return $this->constancia();
+        }]);
+
+        $this->llamar(self::CLAVE_DE_TAREA)->assertExactJson(['atendidos' => 1]);
+
+        Http::assertSentCount(1);
+        $this->assertSame(1, Comprobante::where('estado_sunat', 'pendiente')->count());
+    }
+
     public function test_sin_la_clave_correcta_no_hace_nada(): void
     {
         $this->boletaSinEnviar();
