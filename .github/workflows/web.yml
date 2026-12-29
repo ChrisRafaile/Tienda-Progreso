@@ -1,10 +1,10 @@
 name: Web
 on:
   pull_request:
-    paths: ['apps/web-admin/**', '.github/workflows/web.yml']
+    paths: ['apps/web-admin/**', 'netlify.toml', '.github/workflows/web.yml']
   push:
     branches: [main]
-    paths: ['apps/web-admin/**']
+    paths: ['apps/web-admin/**', 'netlify.toml']
 permissions:
   contents: read
 jobs:
