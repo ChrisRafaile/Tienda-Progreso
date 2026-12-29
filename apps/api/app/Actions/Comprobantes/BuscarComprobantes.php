@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class BuscarComprobantes
 {
     private const COLUMNAS = [
-        'id', 'venta_id', 'referencia_id', 'tipo', 'serie', 'numero', 'emitido_en', 'cliente_documento', 'cliente_nombre',
+        'id', 'venta_id', 'referencia_id', 'reemplaza_id', 'tipo', 'serie', 'numero', 'emitido_en', 'cliente_documento', 'cliente_nombre',
         'total', 'estado_sunat', 'cdr_codigo', 'cdr_descripcion',
     ];
 
@@ -27,7 +27,7 @@ class BuscarComprobantes
         $consulta = Comprobante::delAmbiente()->select(self::COLUMNAS)
             ->selectRaw('(xml_firmado is not null or xml_path is not null) as tiene_xml')
             ->selectRaw('(cdr_zip is not null or cdr_path is not null) as tiene_cdr')
-            ->with(['venta:id,estado', 'referencia:id,serie,numero']);
+            ->with(['venta:id,estado', 'referencia:id,serie,numero', 'reemplaza:id,serie,numero', 'reemplazo:id,reemplaza_id,serie,numero']);
         $this->filtrar($consulta, $filtros);
 
         return $consulta->orderByDesc('emitido_en')->orderByDesc('id')

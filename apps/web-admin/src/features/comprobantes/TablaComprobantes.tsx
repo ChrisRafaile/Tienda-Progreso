@@ -26,6 +26,7 @@ function Estado({ comprobante: c }: { comprobante: Comprobante }) {
     <>
       <span className={cn('font-semibold', TONOS[c.estado_sunat])}>{ESTADOS[c.estado_sunat]}</span>
       {motivo && <span className="block max-w-64 text-xs break-words text-muted-foreground">{motivo}</span>}
+      {c.reemplazada_por && <span className="block text-xs text-muted-foreground">Reemplazada por {c.reemplazada_por}</span>}
       {c.venta_anulada && <span className="block text-xs text-muted-foreground">Venta anulada</span>}
     </>
   )
@@ -41,6 +42,7 @@ function Fila({ comprobante: c, enlazar }: { comprobante: Comprobante; enlazar: 
         <span className="dato block text-xs text-muted-foreground">{TIPOS[c.tipo]}</span>
         <span className="dato block text-xs whitespace-nowrap text-muted-foreground">{fechaHora(c.fecha)}</span>
         {c.modifica && <span className="dato block text-xs text-muted-foreground">Modifica {c.modifica}</span>}
+        {c.reemplaza && <span className="dato block text-xs text-muted-foreground">Reemplaza a {c.reemplaza}</span>}
         {enlazar && (
           <Link to={`/ventas/${c.venta_id}`} className="inline-flex min-h-11 items-center text-xs font-medium text-primary underline-offset-4 hover:underline">
             Venta n.° {c.venta_id}

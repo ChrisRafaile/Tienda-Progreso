@@ -110,6 +110,16 @@ select pg_temp.debe_fallar(format($q$execute emitir('07','FC01',1,'6','200000010
 select pg_temp.debe_fallar(format($q$execute emitir('07','BC01',1,'6','20000001016',%s)$q$, (select id from factura)), 'nota BC sobre una factura');
 select format($q$execute emitir('07','FC01',1,'6','20000001016',%s)$q$, id) from factura \gexec
 
+-- Una nota rechazada se reemplaza una sola vez, y su reemplazo no lleva dinero.
+prepare reemplazar(bigint, text) as
+  insert into comprobantes (venta_id, ambiente, tipo, serie, numero, cliente_tipo_documento, cliente_documento, cliente_nombre, referencia_id,
+                            motivo_nc, op_gravada, op_exonerada, op_inafecta, igv, total, reemplaza_id, devolucion_medio)
+  select venta_id, ambiente, tipo, serie, $1, cliente_tipo_documento, cliente_documento, cliente_nombre, referencia_id,
+         motivo_nc, 0, 0, 0, 0, 0, id, $2 from comprobantes where serie = 'FC01' and numero = 1;
+select pg_temp.debe_fallar($q$execute reemplazar(2, 'efectivo')$q$, 'reemplazo que vuelve a devolver dinero');
+execute reemplazar(2, null);
+select pg_temp.debe_fallar($q$execute reemplazar(3, null)$q$, 'reemplazar dos veces la misma nota');
+
 update comprobantes set pdf_path = 'beta/F001-1.pdf' where serie = 'F001';
 select pg_temp.afirmar((select pdf_path from comprobantes where serie = 'F001') is not null, 'se guarda la ruta del PDF');
 select pg_temp.debe_fallar($q$update comprobantes set estado_sunat = 'baja' where serie = 'F001'$q$, 'baja sin comunicación');

@@ -220,8 +220,6 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 
 **Antes de producción (facturación):**
 
-- Poder **reemitir una nota de crédito que SUNAT rechace**: su mercadería y su dinero ya se movieron
-  y hoy no hay cómo volver a emitir el documento.
 - Dar de alta en «Tienda» las series de nota de crédito, `FC…` (facturas) y `BC…` (boletas), del
   ambiente de producción. Sin ellas no se puede devolver.
 
@@ -275,9 +273,16 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
   favor del cliente, a S/ 0.10. Por otro medio se anota en `devolucion_caja_id` y el arqueo lo
   muestra aparte, para cotejar con la app o el banco.
 - La nota no sale hacia SUNAT antes que el comprobante que corrige.
-- **Pendiente:** si SUNAT rechaza una nota, la mercadería y el dinero ya se movieron y falta volver
-  a emitir el documento. Si rechaza el comprobante original cuando ya tiene nota, la nota se queda
-  en `pendiente`. Ambos casos salen en la lista de comprobantes.
+- **Si SUNAT rechaza una nota**, se vuelve a emitir con `POST /api/comprobantes/{id}/reemision`
+  (solo admin, con `Idempotency-Key`): mismo contenido, otro número, otra firma y la misma cola. Es
+  solo el documento. El stock, el dinero y lo devuelto se quedan en la primera, y la nueva apunta a
+  ella con `reemplaza_id`. Cada nota se reemplaza una vez; si rechazan la nueva, se reemite esa.
+- **Limitación conocida:** la reemisión repite cliente, motivo e importes; solo toma de nuevo los datos
+  de «Tienda» y el certificado. Si SUNAT la rechazó por los datos del cliente, volver a emitirla no lo
+  arregla.
+- Toda suma de devoluciones ignora las que tienen `reemplaza_id`, para no contarlas dos veces.
+- **Pendiente:** si SUNAT rechaza el comprobante original cuando ya tiene nota, la nota se queda en
+  `pendiente`. Sale en la lista de comprobantes.
 
 ### El envío
 
@@ -319,7 +324,8 @@ quedan en la base.
   bucket. La API los trae con su clave: el navegador no recibe ninguna dirección de Supabase. El PDF
   es el ticket de 80 mm.
 - El aviso (`GET /api/comprobantes/resumen`, también en Inicio) cuenta los `pendiente`, con la fecha
-  del más antiguo, y los rechazados. Un rechazo cuya venta ya se anuló no cuenta. Los `enviado`
+  del más antiguo, y los rechazados. Un rechazo cuya venta ya se anuló no cuenta, ni una nota
+  ya reemplazada. Los `enviado`
   tampoco: SUNAT los tiene y falta traer su constancia; se ven filtrando por estado.
 
 ### La representación impresa
@@ -386,6 +392,9 @@ Con 204 000 renglones tarda unos 3 s y usa unos pocos MB.
   venta anulada y su nota caigan en periodos distintos).
 - Las anuladas también salen, para no dejar huecos en la numeración: con nota, con sus importes;
   sin nota, en cero.
+- Si una nota rechazada se volvió a emitir, los importes van en la nueva, que es la que vale, y el
+  medio de pago en la primera, que movió el dinero. Si caen en periodos distintos, el total del CSV
+  de cada uno difiere del de la pantalla, que resta en la fecha de la primera.
 - Un texto que empieza como fórmula lleva un apóstrofo delante. Un documento que empieza en 0 va
   como `="01234567"` para que Excel no se lo coma.
 - Si algo falla a media descarga, la última línea dice `ARCHIVO INCOMPLETO`.

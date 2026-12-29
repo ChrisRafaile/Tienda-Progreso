@@ -22,11 +22,14 @@ final class Periodo
         return $this->entre(DB::table('ventas as v')->where('v.estado', 'completada'), 'v.created_at');
     }
 
-    /** Notas de crédito, por la fecha en que se emitieron, con la venta que corrigen. */
+    /**
+     * Notas de crédito, por la fecha en que se emitieron, con la venta que corrigen. La que reemplaza a
+     * una rechazada no cuenta: lo devuelto ya lo cuenta la primera.
+     */
     public function devoluciones(): Builder
     {
         $notas = DB::table('comprobantes as c')->join('ventas as v', 'v.id', '=', 'c.venta_id')
-            ->where('c.tipo', '07')->where('v.estado', 'completada');
+            ->where('c.tipo', '07')->whereNull('c.reemplaza_id')->where('v.estado', 'completada');
 
         return $this->entre($notas, 'c.emitido_en');
     }

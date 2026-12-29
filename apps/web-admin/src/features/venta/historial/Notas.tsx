@@ -1,5 +1,6 @@
 import { dinero } from '@/features/catalogo/formato'
 import { BotonesTicket } from '@/features/venta/BotonesTicket'
+import { ReemitirNota } from '@/features/venta/historial/ReemitirNota'
 import type { NotaCredito } from '@/features/venta/historial/tipos'
 import { MEDIOS } from '@/features/venta/tipos'
 import { cn } from '@/shared/cn'
@@ -22,8 +23,18 @@ function devolucion(nota: NotaCredito) {
   return `Devuelto ${dinero(nota.devolver)} ${por}`
 }
 
-function Nota({ nota, esAdmin }: { nota: NotaCredito; esAdmin: boolean }) {
-  const nombre = `${nota.serie}-${nota.numero}`
+interface Props {
+  notas: NotaCredito[]
+  esAdmin: boolean
+  recargar: () => void
+}
+
+const nombreDe = (nota: NotaCredito) => `${nota.serie}-${nota.numero}`
+
+function Nota({ nota, notas, esAdmin, recargar }: Props & { nota: NotaCredito }) {
+  const nombre = nombreDe(nota)
+  const anterior = notas.find((n) => n.id === nota.reemplaza_id)
+  const siguiente = notas.find((n) => n.reemplaza_id === nota.id)
   const rechazada = nota.estado_sunat === 'rechazado'
 
   return (
@@ -36,22 +47,24 @@ function Nota({ nota, esAdmin }: { nota: NotaCredito; esAdmin: boolean }) {
         {fechaHora(nota.fecha)} · {nota.motivo}
       </p>
       <p className="text-sm text-muted-foreground">
-        {devolucion(nota)} · <span className={cn(rechazada && 'font-semibold text-destructive')}>{ESTADOS_SUNAT[nota.estado_sunat]}</span>
+        {anterior ? `Reemplaza a ${nombreDe(anterior)}` : devolucion(nota)} · <span className={cn(rechazada && 'font-semibold text-destructive')}>{ESTADOS_SUNAT[nota.estado_sunat]}</span>
       </p>
-      {rechazada && <p className="text-sm text-destructive">La mercadería y el dinero ya se movieron: falta volver a emitir el documento.</p>}
+      {nota.rechazo && <p className="text-sm break-words text-muted-foreground">Motivo del rechazo: {nota.rechazo}</p>}
+      {siguiente && <p className="text-sm font-medium text-foreground">Reemplazada por {nombreDe(siguiente)}</p>}
+      {esAdmin && rechazada && !siguiente && <ReemitirNota nota={nota} nombre={nombre} onHecho={recargar} />}
       {esAdmin && !rechazada && <BotonesTicket ruta={`/comprobantes/${nota.id}`} nombre={nombre} />}
     </li>
   )
 }
 
-export function Notas({ notas, esAdmin }: { notas: NotaCredito[]; esAdmin: boolean }) {
-  if (notas.length === 0) return null
+export function Notas(props: Props) {
+  if (props.notas.length === 0) return null
 
   return (
     <Seccion titulo="Notas de crédito">
       <ul className="divide-y">
-        {notas.map((n) => (
-          <Nota key={n.id} nota={n} esAdmin={esAdmin} />
+        {props.notas.map((n) => (
+          <Nota key={n.id} nota={n} {...props} />
         ))}
       </ul>
     </Seccion>

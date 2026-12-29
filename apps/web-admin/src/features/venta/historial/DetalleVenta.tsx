@@ -67,7 +67,7 @@ function Ficha({ venta, esAdmin, recargar }: { venta: Venta; esAdmin: boolean; r
       )}
       <LineasVendidas lineas={venta.lineas} />
       <Resumen venta={venta} />
-      <Notas notas={venta.notas} esAdmin={esAdmin} />
+      <Notas notas={venta.notas} esAdmin={esAdmin} recargar={hecho} />
       {venta.estado === 'completada' && esAdmin && <Correccion venta={venta} onHecho={hecho} onCancelar={recargar} />}
     </div>
   )

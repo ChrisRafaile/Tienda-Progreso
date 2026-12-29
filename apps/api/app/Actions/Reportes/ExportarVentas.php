@@ -88,13 +88,17 @@ class ExportarVentas
                 coalesce(c.cliente_nombre, cl.nombre) as cliente, u.nombre as vendedor, '.implode(', ', [...$importes, ...$medios]));
     }
 
-    /** Lo devuelto, en negativo y en el medio por el que se devolvió. */
+    /**
+     * Lo devuelto, en negativo y en el medio por el que se devolvió. Si una rechazada se volvió a emitir,
+     * los importes van en la nueva, que es la que vale, y el dinero se queda en la que lo movió.
+     */
     private function notas(Periodo $periodo): Builder
     {
-        $importes = array_map(fn (string $c) => "-c.{$c} as {$c}", self::IMPORTES);
+        $importes = array_map(fn (string $c) => "case when s.id is null then -c.{$c} else 0.00 end as {$c}", self::IMPORTES);
         $medios = array_map(fn (string $m) => "case when c.devolucion_medio = '{$m}' then -c.total else 0.00 end as {$m}", VentaPago::MEDIOS);
         $notas = DB::table('comprobantes as c')->where('c.tipo', '07')
             ->join('comprobantes as r', 'r.id', '=', 'c.referencia_id')
+            ->leftJoin('comprobantes as s', 's.reemplaza_id', '=', 'c.id')
             ->join('ventas as v', 'v.id', '=', 'c.venta_id')
             ->join('usuarios as u', 'u.id', '=', 'v.vendedor_id');
 

@@ -28,11 +28,18 @@ class ComprobanteResource extends JsonResource
             // Por qué lo observó o rechazó SUNAT, o por qué no salió el último intento.
             'codigo' => $this->cdr_codigo,
             'detalle' => $this->cdr_descripcion,
-            'modifica' => $this->referencia ? "{$this->referencia->serie}-{$this->referencia->numero}" : null,
+            'modifica' => $this->numero($this->referencia),
+            'reemplaza' => $this->numero($this->reemplaza),
+            'reemplazada_por' => $this->numero($this->reemplazo),
             'venta_anulada' => $this->venta->estado === 'anulada',
             'tiene_xml' => (bool) $this->tiene_xml,
             'tiene_cdr' => (bool) $this->tiene_cdr,
             'archivo' => $this->nombreArchivo($this->ruc),
         ];
+    }
+
+    private function numero(?Comprobante $otro): ?string
+    {
+        return $otro ? "{$otro->serie}-{$otro->numero}" : null;
     }
 }

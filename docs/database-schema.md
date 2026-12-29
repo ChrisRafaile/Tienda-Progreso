@@ -64,7 +64,8 @@ Hasta que pasan al bucket, el XML y la constancia viven en `comprobantes.xml_fir
 `progreso.hay_comprobantes_por_atender()` le dice al Cron si vale la pena llamar a la API.
 
 Una nota de crédito apunta a su boleta o factura (`referencia_id`) y detalla lo devuelto en
-`nota_credito_detalles`. Guarda además `motivo_texto`, `devolucion_medio` y `devolucion_caja_id`, la
+`nota_credito_detalles`. La que se emite en lugar de una rechazada apunta a ella con `reemplaza_id`
+(única) y no lleva detalle, medio ni caja: valen los de la primera. Guarda además `motivo_texto`, `devolucion_medio` y `devolucion_caja_id`, la
 caja donde se anotó lo devuelto (nulos si anuló la venta).
 
 ## Decisiones aprobadas
