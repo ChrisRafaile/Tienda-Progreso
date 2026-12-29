@@ -138,14 +138,18 @@ real de cada persona.
 ## 3. Web: Netlify
 
 - [ ] Importar el repositorio. `netlify.toml` ya trae carpeta, comando, rutas de la SPA y cabeceras.
+- [ ] **Publicar a mano.** Nada más crear el sitio, desactivar la publicación automática en su
+  configuración de compilación. El plan gratuito da 300 créditos al mes y cada publicación en
+  producción gasta 15: unas 20. Al agotarlos, el sitio se detiene hasta el mes siguiente. Se publica
+  desde `main`, juntando varios cambios, con el botón de lanzar publicación.
 - [ ] Definir `VITE_API_URL=https://<api>/api`, **con `/api` al final**. Queda dentro de la web: al
-  cambiarla hay que volver a publicar.
+  cambiarla hay que volver a publicar. También fija a qué dirección deja conectarse la CSP: tiene que
+  ser `https://`.
 - [ ] Poner la dirección que dé Netlify en `CORS_ORIGENES` de la API. Las vistas previas de los PR
   abren, pero no podrán ingresar: su dirección no está permitida, y así debe ser.
-- [ ] Publicar solo `main`. El plan gratuito da 300 créditos al mes y cada publicación gasta 15: unas 20.
-  Al agotarlos, el sitio se detiene hasta el mes siguiente. Conviene desactivar la publicación
-  automática y publicar a mano cuando haga falta.
 - [ ] Comprobar que `sw.js` responde `max-age=0` y los archivos de `/assets/`, `immutable`.
+- [ ] Con la consola del navegador abierta: ingresar, cobrar, imprimir un ticket y bajar un CSV. No debe
+  salir ningún aviso de «Content Security Policy».
 
 ---
 
