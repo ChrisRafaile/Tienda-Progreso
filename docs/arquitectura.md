@@ -154,6 +154,19 @@ depende de un hosting concreto. Destinos previstos: Netlify para la web; Google 
 Cloud para la API. No comparte cuentas, proyectos ni base con otros sistemas. Pasos en
 `docs/domain/deploy-checklist.md`. *Coste:* sin archivo que cree los servicios solo.
 
+## Seguridad de la web
+
+El token vive en el navegador, así que la CSP es su defensa frente a código inyectado.
+
+- `netlify.toml` parte de `default-src 'none'` y solo abre lo propio: sin código ni estilos en línea y
+  sin poder mostrarse dentro de otra página. En otro hosting hay que llevar las mismas cabeceras.
+- La cabecera no conoce la dirección de la API y admite cualquier `https:`. Al compilar,
+  `apps/web-admin/csp.ts` añade a la página una segunda política que la limita al origen de
+  `VITE_API_URL`; el navegador exige las dos.
+- El ticket se imprime en un marco que hereda la CSP. Por eso `imprimirHtml` saca sus `<style>` y los
+  pone como hoja construida; la plantilla no puede usar atributos `style="…"`.
+- En desarrollo no hay CSP: lo nuevo que cargue algo de fuera, o inserte estilos, se prueba compilado.
+
 ## Disponibilidad
 
 `GET /api/vivo` responde `200` si la API y la base contestan, `503` si no. Better Stack lo
@@ -204,10 +217,6 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
   táctil y no por el ancho.
 - El botón «Editar» de Usuarios, desde 1024 px.
 - Los enlaces de la lista de equivalencias, que no es una tabla.
-
-**Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
-`netlify.toml`. El token vive en el navegador, así que la CSP es su defensa
-frente a código inyectado.
 
 **Antes de producción (facturación):**
 

@@ -3,11 +3,13 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { csp } from './csp'
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    csp(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icono.svg'],

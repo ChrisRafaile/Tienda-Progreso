@@ -18,14 +18,30 @@
   to = "/index.html"
   status = 200
 
-# La CSP estricta va en su propio cambio.
+# CSP: se parte de nada y se abre lo que la web usa. `connect-src` admite https: porque aquí no se
+# conoce la API; al compilar, la página lo limita a VITE_API_URL (apps/web-admin/csp.ts).
 [[headers]]
   for = "/*"
   [headers.values]
+    Content-Security-Policy = """\
+      default-src 'none'; \
+      script-src 'self'; \
+      style-src 'self'; \
+      font-src 'self'; \
+      img-src 'self' data:; \
+      connect-src 'self' https:; \
+      manifest-src 'self'; \
+      worker-src 'self'; \
+      base-uri 'none'; \
+      form-action 'none'; \
+      frame-ancestors 'none'"""
+    Strict-Transport-Security = "max-age=31536000"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Resource-Policy = "same-origin"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "same-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()"
 
 # Llevan un hash en el nombre: nunca cambian.
 [[headers]]
