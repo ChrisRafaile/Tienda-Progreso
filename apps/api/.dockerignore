@@ -1,0 +1,19 @@
+# Nada local entra en la imagen: ni secretos, ni dependencias, ni pruebas.
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+*.key
+.git*
+.phpunit*
+phpunit.xml
+tests
+vendor
+bootstrap/cache/*.php
+storage/app/*
+storage/logs/*
+storage/framework/*/*
+Dockerfile
+compose.yaml
+README.md

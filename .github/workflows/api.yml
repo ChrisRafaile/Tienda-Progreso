@@ -43,3 +43,51 @@ jobs:
           php artisan migrate:fresh --force
           psql -h 127.0.0.1 -U postgres -d progreso_test -v ON_ERROR_STOP=1 -q -f ../../docs/database/pruebas.sql
       - run: composer audit
+
+  # La imagen que se publica: se construye, migra y contesta igual que en el hosting.
+  imagen:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pruebas   # base desechable del propio job
+          POSTGRES_DB: progreso_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      CON_BASE: >-
+        --network host -e DB_HOST=127.0.0.1 -e DB_DATABASE=progreso_test
+        -e DB_USERNAME=postgres -e DB_PASSWORD=pruebas
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t progreso-api apps/api
+      - name: Extensiones, sin root y sin archivos locales
+        run: |
+          docker run --rm progreso-api php -r '
+            foreach (["intl", "soap", "zip", "pdo_pgsql", "openssl", "Zend OPcache"] as $e) {
+              extension_loaded($e) || exit("Falta $e\n");
+            }
+            posix_getuid() !== 0 || exit("Corre como root\n");
+            !file_exists("/app/.env") && !is_dir("/app/tests") || exit("Sobran archivos\n");
+            echo "bien\n";' | tee /dev/stderr | grep -qx bien
+      - run: docker run --rm $CON_BASE progreso-api php artisan migrate --force
+      - name: Contesta en el puerto indicado y se declara sana
+        run: |
+          docker run -d --name api $CON_BASE -e PORT=9090 --health-interval 2s progreso-api
+          for i in $(seq 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' api)" = healthy ] && break; sleep 1
+          done
+          curl -fsS http://127.0.0.1:9090/api/vivo
+          test "$(docker inspect -f '{{.State.Health.Status}}' api)" = healthy
+      - name: Lo que falla sale por los registros del contenedor
+        run: |
+          docker run -d --name sinbase --network host -e DB_HOST=127.0.0.1 -e DB_PORT=1 -e PORT=9091 progreso-api
+          sleep 5
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9091/api/vivo)" = 503
+          docker logs sinbase 2>&1 | grep -q production.ERROR
+      - if: failure()
+        run: docker logs api; docker logs sinbase
+      - run: docker image inspect -f '{{.Size}}' progreso-api | numfmt --to=iec

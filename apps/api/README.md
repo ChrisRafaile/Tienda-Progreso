@@ -59,6 +59,15 @@ php artisan migrate                                    # esquema `progreso`
 php artisan db:seed --class=DatosDeEjemploSeeder       # datos ficticios; nunca en producción
 ```
 
+## Imagen
+
+```bash
+docker build -t progreso-api .
+docker run --rm -p 8080:8080 --env-file .env progreso-api      # http://localhost:8080/api/vivo
+```
+
+Dónde y cómo publicarla: [`deploy-checklist.md`](../../docs/domain/deploy-checklist.md).
+
 ## Pruebas
 
 Necesitan PostgreSQL 16 en `127.0.0.1:5432` con usuario `postgres`, clave `pruebas` y una base

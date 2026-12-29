@@ -103,6 +103,8 @@ return [
             // El Transaction Pooler de Supabase (6543) no admite sentencias
             // preparadas con nombre; en el Session Pooler (5432) se deja en false.
             'options' => extension_loaded('pdo_pgsql') ? [
+                // Segundos para conectar: con la base caída, `/api/vivo` contesta 503 a tiempo.
+                PDO::ATTR_TIMEOUT => 5,
                 PDO::PGSQL_ATTR_DISABLE_PREPARES => (bool) env('DB_DISABLE_PREPARES', false),
             ] : [],
         ],

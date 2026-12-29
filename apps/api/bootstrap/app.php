@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Render solo deja llegar al contenedor desde su balanceador. Sin esto,
+        // Al contenedor solo se llega por el balanceador o el proxy que va delante. Sin esto,
         // $request->ip() es la IP del proxy y los límites por IP son globales.
         $middleware->trustProxies(at: '*');
         $middleware->alias(['rol' => ExigirRol::class, 'idempotente' => Idempotencia::class, 'tarea' => ExigirClaveDeTarea::class]);
