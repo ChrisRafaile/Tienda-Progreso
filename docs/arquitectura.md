@@ -6,7 +6,7 @@ venta en línea.
 
 ```mermaid
 flowchart LR
-  W["apps/web-admin<br/>React PWA · Vercel"] -->|HTTPS + token| A["apps/api<br/>Laravel · Render"]
+  W["apps/web-admin<br/>React PWA · Netlify"] -->|HTTPS + token| A["apps/api<br/>Laravel · contenedor"]
   A --> DB[("Supabase PostgreSQL<br/>esquema progreso")]
   A --> S[("Supabase Storage")]
   A -->|Greenter · SOAP| SU["SUNAT"]
@@ -148,12 +148,17 @@ Pendiente, anotado y sin urgencia:
 - Sin filtros todavía en «Por regularizar» y «Faltan contar» (el conteo busca con el lector).
 - Las series no son un listado: son cuatro casilleros fijos por ambiente.
 
+### ADR-13 · Despliegue portable
+La API se publica como una imagen (`apps/api/Dockerfile`) y la web como archivos estáticos: nada
+depende de un hosting concreto. Destinos previstos: Netlify para la web; Google Cloud Run u Oracle
+Cloud para la API. No comparte cuentas, proyectos ni base con otros sistemas. Pasos en
+`docs/domain/deploy-checklist.md`. *Coste:* sin archivo que cree los servicios solo.
+
 ## Disponibilidad
 
 `GET /api/vivo` responde `200` si la API y la base contestan, `503` si no. Better Stack lo
-vigila de **07:00 a 23:00 America/Lima**; fuera de esa ventana no alerta. En el plan gratuito
-de Render el servicio se duerme: el monitor debe tolerar el primer arranque o usarse un plan
-sin suspensión en horario de tienda.
+vigila de **07:00 a 23:00 America/Lima**; fuera de esa ventana no alerta. En Cloud Run la API se
+apaga sin uso: el monitor debe tolerar el primer arranque.
 
 ## Alineación con `docs/domain`
 
@@ -162,8 +167,6 @@ construido, manda esto:
 
 | En `docs/domain` | En el proyecto |
 |---|---|
-| `PDO::ATTR_EMULATE_PREPARES` | `DB_DISABLE_PREPARES=true` (`config/database.php`) |
-| `npm run build` | `pnpm build` |
 | `SUNAT_MODE`, `SUNAT_SOL_USER`, `SUNAT_SOL_PASS`, `SUNAT_CERT_BASE64` | nombres de `apps/api/.env.example`; se cierran al implementar |
 | Estados `ACCEPTED`, `OBSERVED`, `REJECTED` | `aceptado`, `observado`, `rechazado` |
 | Resumen diario | fuera del MVP: boletas una por una, se anulan con nota de crédito |
@@ -174,7 +177,7 @@ umbral para identificar al comprador ya se confirmaron y están en `sunat-greent
 
 ## Pendiente de fases posteriores
 
-Sentry, `render.yaml` y respaldo de la base.
+Sentry y respaldo de la base.
 
 **Mejora futura de comprobantes:** representación impresa en A4 además del ticket, por si una factura
 la necesita. Hoy solo sale en 80 mm.
@@ -203,7 +206,7 @@ para retomarla. Hoy se pierde al cambiar de pantalla o recargar.
 - Los enlaces de la lista de equivalencias, que no es una tabla.
 
 **Antes de producción:** cabeceras CSP estrictas (y el resto de cabeceras de seguridad) en
-`apps/web-admin/vercel.json`. El token vive en el navegador, así que la CSP es su defensa
+`netlify.toml`. El token vive en el navegador, así que la CSP es su defensa
 frente a código inyectado.
 
 **Antes de producción (facturación):**
@@ -269,9 +272,12 @@ frente a código inyectado.
 
 ### El envío
 
-- El primer intento sale al terminar de responder al mostrador. Por eso **en Render la API debe
-  correr con PHP-FPM o FrankenPHP**: así el cobro no espera cuando SUNAT demora o no responde.
-  Con `php artisan serve` sí esperaría.
+- El primer intento sale al terminar de responder al mostrador. Por eso **la API debe correr con
+  PHP-FPM o FrankenPHP**: así el cobro no espera cuando SUNAT demora o no responde. Con
+  `php artisan serve` sí esperaría.
+- Donde el hosting corta la CPU al responder (Cloud Run con cobro por petición),
+  `SUNAT_ENVIO_AL_RESPONDER=false`: la venta no intenta el envío y lo hace la tarea de reintentos
+  dentro de su propia petición, sin empezar otro pasados 45 s.
 - Lo atrasado lo atiende el Cron de Supabase (`docs/database/cron-reintentos.sql`): cada hora, de
   07:00 a 23:00 de Lima, la base mira si hay algo pendiente y solo entonces llama a
   `POST /api/tareas/enviar-comprobantes` con la clave `TAREAS_CLAVE`. La API responde `202` y

@@ -5,9 +5,9 @@
 --
 -- Antes de aplicarlo:
 -- 1. Las migraciones de la API ya aplicadas (crean progreso.hay_comprobantes_por_atender).
--- 2. En Render, la variable TAREAS_CLAVE con una clave aleatoria: openssl rand -hex 32
+-- 2. En la API, la variable TAREAS_CLAVE con una clave aleatoria: openssl rand -hex 32
 -- 3. La dirección y esa clave guardadas en Vault desde el SQL Editor. Nunca en este archivo:
---    select vault.create_secret('https://<tu-api>.onrender.com/api/tareas/enviar-comprobantes', 'tareas_url');
+--    select vault.create_secret('https://<api>/api/tareas/enviar-comprobantes', 'tareas_url');
 --    select vault.create_secret('<la misma clave de TAREAS_CLAVE>', 'tareas_clave');
 
 create extension if not exists pg_cron with schema pg_catalog;
@@ -26,7 +26,7 @@ select cron.schedule(
       'Content-Type', 'application/json',
       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'tareas_clave')
     ),
-    -- El plan gratuito de Render tarda cerca de un minuto en despertar.
+    -- Holgado: la API puede tener que arrancar, y en Cloud Run envía antes de contestar.
     timeout_milliseconds := 90000
   )
   where progreso.hay_comprobantes_por_atender();
