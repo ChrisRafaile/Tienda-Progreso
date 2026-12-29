@@ -12,7 +12,7 @@
   - Certificado digital en formato `.pem` (llave privada + certificado público) sin contraseña, leído de un archivo secreto (`SUNAT_CERTIFICADO_RUTA`).
   - Credenciales SOL (`SUNAT_SOL_USUARIO` sin el RUC, `SUNAT_SOL_CLAVE`) desde variables de entorno. En producción usar un **usuario SOL secundario** con permisos mínimos de facturación electrónica.
   - Endpoint según `SUNAT_AMBIENTE`: `FE_BETA` (`beta`) o `FE_PRODUCCION` (`produccion`).
-- Verificar extensiones PHP en el contenedor (Render): `intl`, `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
+- Verificar extensiones PHP en el contenedor: `intl`, `soap`, `dom`, `xml`, `xmlwriter`, `zip`, `openssl`, `curl`, `mbstring`.
 
 ### Documentos y flujos operativos
 
@@ -103,7 +103,7 @@
    - Validar que el **RUC/CN del titular** coincida con el RUC emisor de la tienda y verificar fecha de expiración (`notAfter`).
 4. **Resguardo y operación:**
    - **Nunca** subir `.pfx`, `.p12` ni `.pem` al repositorio Git (añadir patrones a `.gitignore`).
-   - Guardar el contenido en base64 y la contraseña únicamente en los secretos de entorno de **Render** (y backup cifrado offline).
+   - Guardar el contenido en base64 y la contraseña únicamente en los secretos del hosting de la API (y backup cifrado offline).
    - Configurar alerta operativa **60 y 30 días antes** del vencimiento (la vigencia típica del CDT es de 3 años).
 5. **Usuario SOL secundario:** crear un usuario específico para emisión electrónica y revocarlo/rotarlo si cambia el personal administrador.
 
@@ -138,6 +138,6 @@ Cada comprobante emitido offline se guarda inmediatamente con:
 - [ ] Pruebas exitosas en **Beta** de: factura, boleta (envío individual), nota de crédito (`FC01` y `BC01`) y comunicación de baja (`RA`). *(Resumen Diario `RC` solo si se habilita en fase futura/contingencia.)*
 - [ ] Lectura y guardado de XML + CDR zip + PDF verificados en bucket privado `sunat-comprobantes`.
 - [ ] Validación de RUC (módulo 11), DNI (8 dígitos) y regla de boleta > S/ 700 probada con casos borde.
-- [ ] CDT real cargado solo en variables de entorno de Render (`SUNAT_CERTIFICADO_RUTA`), ausente en Git.
+- [ ] CDT real cargado solo en los secretos del hosting (`SUNAT_CERTIFICADO_RUTA`), ausente en Git.
 - [ ] Usuario SOL secundario configurado en producción (`SUNAT_AMBIENTE=produccion`).
 - [ ] Correlativos iniciales de producción confirmados antes del primer comprobante real.

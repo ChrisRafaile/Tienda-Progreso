@@ -17,8 +17,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-use function Illuminate\Support\defer;
-
 /**
  * Corrige una boleta o factura: numera y firma la nota, devuelve la mercadería y el dinero, todo o
  * nada. Devolver todo con la caja de la venta abierta es anularla; en los demás casos el efectivo
@@ -64,7 +62,7 @@ class EmitirNotaCredito
                 'venta' => $venta->id, 'total' => $nota->total, 'motivo' => $datos['motivo'], 'medio' => $nota->devolucion_medio,
             ]);
             // Como la venta: el envío sale después de responder.
-            defer(fn () => ($this->enviar)($nota->id));
+            $this->enviar->alResponder($nota->id);
 
             return $nota;
         });

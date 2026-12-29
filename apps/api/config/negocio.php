@@ -15,6 +15,10 @@ return [
     'sunat_usuario' => env('SUNAT_SOL_USUARIO'),
     'sunat_clave' => env('SUNAT_SOL_CLAVE'),
 
+    // false donde el hosting corta la CPU al terminar de responder (Cloud Run con cobro por
+    // petición): entonces solo envía la tarea de reintentos, dentro de su propia petición.
+    'sunat_envio_al_responder' => (bool) env('SUNAT_ENVIO_AL_RESPONDER', true),
+
     // Bucket privado donde quedan el XML y la constancia. La clave nunca sale de la API.
     'supabase_url' => env('SUPABASE_URL'),
     'supabase_clave' => env('SUPABASE_SERVICE_ROLE_KEY'),

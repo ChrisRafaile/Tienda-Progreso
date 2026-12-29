@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
+use PDO;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -22,5 +23,10 @@ class VivoTest extends TestCase
         DB::shouldReceive('select')->once()->andThrow(new RuntimeException('sin base'));
 
         $this->getJson('/api/vivo')->assertStatus(503)->assertJson(['ok' => false, 'base' => false]);
+    }
+
+    public function test_no_espera_medio_minuto_a_una_base_que_no_aparece(): void
+    {
+        $this->assertSame(5, config('database.connections.pgsql.options')[PDO::ATTR_TIMEOUT]);
     }
 }

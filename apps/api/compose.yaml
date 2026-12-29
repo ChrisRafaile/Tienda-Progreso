@@ -1,0 +1,33 @@
+# Para una VM (Oracle Cloud u otra). Las variables van en `.env`, sin comillas; ver
+# docs/domain/deploy-checklist.md. En Cloud Run no se usa.
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        format: raw
+    # Ganan a lo que diga `.env`, que suele venir de la plantilla local.
+    environment:
+      PORT: "8080"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: info
+    # Con facturación: el PEM en esta carpeta y SUNAT_CERTIFICADO_RUTA=/run/secretos/sunat.pem
+    # volumes:
+    #   - ./sunat.pem:/run/secretos/sunat.pem:ro
+    logging: &registros
+      options: { max-size: 10m, max-file: "5" }
+
+  # Único expuesto a internet: pone y renueva el HTTPS.
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMINIO:?falta DOMINIO} --to api:8080
+    ports: ["80:80", "443:443"]
+    volumes: ["certificados:/data"]
+    logging: *registros
+
+volumes:
+  certificados:
