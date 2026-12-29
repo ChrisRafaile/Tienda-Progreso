@@ -4,6 +4,7 @@ import { useSesion } from '@/features/acceso/sesion'
 import { mensajeDe } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { Campo } from '@/shared/ui/campo'
+import { Letrero } from '@/shared/ui/logo'
 
 function useIngreso() {
   const { ingresar } = useSesion()
@@ -33,8 +34,10 @@ export function PantallaIngreso({ aviso }: { aviso?: string | undefined }) {
 
   return (
     <main className="w-full max-w-sm rounded-lg border bg-surface p-6">
-      <div className="mb-6 flex flex-col gap-1 border-b pb-4">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Progreso</h1>
+      <div className="mb-6 flex flex-col gap-3 border-b pb-4">
+        <h1>
+          <Letrero className="w-full" />
+        </h1>
         <p className="text-sm text-muted-foreground">Ingresa para continuar.</p>
       </div>
       {aviso && (
