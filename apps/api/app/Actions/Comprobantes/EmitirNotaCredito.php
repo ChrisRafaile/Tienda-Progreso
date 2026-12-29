@@ -6,7 +6,6 @@ use App\Actions\Ventas\CalcularVenta;
 use App\Actions\Ventas\ReingresarVendido;
 use App\Models\Auditoria;
 use App\Models\Comprobante;
-use App\Models\ConfiguracionEmpresa;
 use App\Models\MovimientoCaja;
 use App\Models\NotaCreditoDetalle;
 use App\Models\Repuesto;
@@ -28,8 +27,7 @@ class EmitirNotaCredito
         private readonly CalcularDevolucion $calcular,
         private readonly CalcularVenta $cuentas,
         private readonly NumerarComprobante $numerar,
-        private readonly ArmarDocumento $armar,
-        private readonly FirmarXml $firmar,
+        private readonly FirmarComprobante $firmar,
         private readonly ReingresarVendido $reingresar,
         private readonly EnviarComprobante $enviar,
     ) {}
@@ -108,10 +106,7 @@ class EmitirNotaCredito
         $nota->detallesNota()->createMany(array_map(fn (array $l) => [
             'venta_detalle_id' => $l['detalle']->id, 'cantidad' => $l['cantidad'], 'total' => $l['total'],
         ], $lineas));
-
-        $tienda = ConfiguracionEmpresa::findOrFail(1);
-        [$xml, $resumen] = ($this->firmar)(($this->armar)($nota, $tienda));
-        $nota->update(['xml_firmado' => $xml, 'hash_firma' => $resumen]);
+        ($this->firmar)($nota);
 
         return $nota;
     }

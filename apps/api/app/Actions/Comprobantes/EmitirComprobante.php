@@ -20,8 +20,7 @@ class EmitirComprobante
 
     public function __construct(
         private readonly NumerarComprobante $numerar,
-        private readonly ArmarDocumento $armar,
-        private readonly FirmarXml $firmar,
+        private readonly FirmarComprobante $firmar,
     ) {}
 
     /** `$clase`: boleta o factura. Devuelve null si esta instalación todavía no emite. */
@@ -34,16 +33,14 @@ class EmitirComprobante
         }
         $cliente = $venta->cliente_id ? Cliente::findOrFail($venta->cliente_id) : null;
         $this->comprobarComprador($clase, $cliente, $venta->total);
-        $tienda = ConfiguracionEmpresa::find(1);
-        abort_unless($tienda !== null, 422, 'Faltan los datos de la tienda: el administrador los carga en «Tienda».');
+        abort_unless(ConfiguracionEmpresa::exists(), 422, 'Faltan los datos de la tienda: el administrador los carga en «Tienda».');
 
         $comprobante = new Comprobante([
             'venta_id' => $venta->id, ...($this->numerar)($clase), 'emitido_en' => now(),
             ...$this->comprador($cliente),
             ...$venta->only(['op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total']),
         ]);
-        [$xml, $resumen] = ($this->firmar)(($this->armar)($comprobante, $tienda));
-        $comprobante->fill(['xml_firmado' => $xml, 'hash_firma' => $resumen])->save();
+        ($this->firmar)($comprobante);
 
         return $comprobante;
     }

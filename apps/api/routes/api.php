@@ -145,6 +145,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('idempotente')->whereNumber('compra');
         Route::post('/ventas/{venta}/notas-credito', [NotaCreditoController::class, 'store'])
             ->middleware('idempotente')->whereNumber('venta');
+        Route::post('/comprobantes/{comprobante}/reemision', [NotaCreditoController::class, 'reemitir'])
+            ->middleware('idempotente')->whereNumber('comprobante');
         Route::post('/ventas/{venta}/anulacion', [VentaController::class, 'anular'])
             ->middleware('idempotente')->whereNumber('venta');
 

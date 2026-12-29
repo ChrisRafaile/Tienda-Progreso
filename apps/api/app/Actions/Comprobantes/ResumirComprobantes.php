@@ -14,8 +14,8 @@ class ResumirComprobantes
     {
         $pendientes = Comprobante::delAmbiente()->where('estado_sunat', 'pendiente')->toBase()
             ->selectRaw('count(*) as cuantos, min(emitido_en) as desde')->first();
-        // Una venta rechazada y luego anulada ya no tiene nada que corregir.
-        $rechazados = Comprobante::delAmbiente()->where('estado_sunat', 'rechazado')->where(
+        // Ni una nota ya reemplazada ni una venta rechazada y luego anulada tienen algo que corregir.
+        $rechazados = Comprobante::delAmbiente()->where('estado_sunat', 'rechazado')->whereDoesntHave('reemplazo')->where(
             fn (Builder $q) => $q->where('tipo', '07')->orWhereHas('venta', fn (Builder $v) => $v->where('estado', 'completada')),
         )->count();
 

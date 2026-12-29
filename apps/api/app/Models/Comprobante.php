@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 /** Boleta, factura o nota de crédito. Numerado y firmado, no se edita ni se borra. */
@@ -28,7 +29,7 @@ class Comprobante extends Model
         'op_gravada', 'op_exonerada', 'op_inafecta', 'igv', 'total', 'hash_firma', 'xml_firmado',
         'estado_sunat', 'cdr_codigo', 'cdr_descripcion', 'cdr_zip', 'xml_path', 'cdr_path',
         'intentos', 'enviado_en', 'respondido_en', 'proximo_intento_en', 'pdf_path',
-        'referencia_id', 'motivo_nc', 'motivo_texto', 'devolucion_medio', 'devolucion_caja_id',
+        'referencia_id', 'motivo_nc', 'motivo_texto', 'devolucion_medio', 'devolucion_caja_id', 'reemplaza_id',
     ];
 
     protected $hidden = ['xml_firmado', 'cdr_zip'];
@@ -86,6 +87,18 @@ class Comprobante extends Model
         return $this->hasMany(self::class, 'referencia_id');
     }
 
+    /** La nota rechazada en cuyo lugar se emitió esta: es la que movió el stock y el dinero. */
+    public function reemplaza(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reemplaza_id');
+    }
+
+    /** La que se emitió en lugar de esta. */
+    public function reemplazo(): HasOne
+    {
+        return $this->hasOne(self::class, 'reemplaza_id');
+    }
+
     public function detallesNota(): HasMany
     {
         return $this->hasMany(NotaCreditoDetalle::class);
@@ -96,6 +109,10 @@ class Comprobante extends Model
     {
         if ($this->tipo !== '07') {
             return $this->venta->detalles()->with('repuesto:id,sku')->get();
+        }
+
+        if ($this->reemplaza_id !== null) {
+            return $this->reemplaza->lineas();
         }
 
         return $this->detallesNota()->with('ventaDetalle.repuesto:id,sku')->orderBy('venta_detalle_id')->get()
