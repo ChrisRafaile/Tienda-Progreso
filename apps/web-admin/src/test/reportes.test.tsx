@@ -1,10 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Rol } from '@/features/acceso/tipos'
 import { hoyEnLima } from '@/shared/fecha'
+import { guardarArchivo } from '@/shared/guardarArchivo'
 import { enviados } from '@/test/caja'
 import { pulsar } from '@/test/repuestos'
 import { abrir, persona, servidor } from '@/test/servidor'
+
+vi.mock('@/shared/guardarArchivo', () => ({ guardarArchivo: vi.fn() }))
 
 const CIFRAS = { ventas: 3, total: '60.00', devoluciones: '10.00', neto: '50.00' }
 const NADA = { ventas: 0, total: '0.00', devoluciones: '0.00', neto: '0.00' }
@@ -142,6 +145,33 @@ describe('pantalla de reportes', () => {
     await pulsar('Reintentar')
 
     expect(await region('Por medio de pago')).toBeInTheDocument()
+  })
+})
+
+describe('descargar las ventas en CSV', () => {
+  beforeEach(() => vi.mocked(guardarArchivo).mockClear())
+
+  it('baja el archivo del periodo que se está viendo y avisa que no es el registro de SUNAT', async () => {
+    const llamadas = entrar('/reportes', 'contador', { 'GET /reportes/ventas/csv': () => [200, 'Fecha,Hora'] })
+    await region('Del 01/03/2026 al 15/03/2026')
+    expect(screen.getByText('CSV de apoyo para Excel: no reemplaza el registro de ventas oficial de SUNAT.')).toBeInTheDocument()
+
+    await pulsar('Descargar CSV')
+
+    await waitFor(() => expect(guardarArchivo).toHaveBeenCalledWith(expect.anything(), 'ventas-2026-03-01-a-2026-03-15.csv'))
+    const [pedido] = enviados(llamadas, 'GET /reportes/ventas/csv')
+    expect([pedido?.consulta.get('desde'), pedido?.consulta.get('hasta')]).toEqual(['2026-03-01', '2026-03-15'])
+  })
+
+  it('si la descarga falla, lo dice y no guarda nada', async () => {
+    entrar('/reportes', 'admin', { 'GET /reportes/ventas/csv': () => [500, { message: 'x' }] })
+    await region('Del 01/03/2026 al 15/03/2026')
+
+    await pulsar('Descargar CSV')
+
+    expect(await screen.findByText('El servidor tuvo un problema.', { exact: false })).toBeInTheDocument()
+    expect(guardarArchivo).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Descargar CSV' })).toBeEnabled()
   })
 })
 

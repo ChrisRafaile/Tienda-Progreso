@@ -71,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('rol:admin,contador')->group(function () {
         Route::get('/reportes/ventas', [ReporteVentasController::class, 'resumen']);
         Route::get('/reportes/ventas/por-dia', [ReporteVentasController::class, 'porDia']);
+        Route::get('/reportes/ventas/csv', [ReporteVentasController::class, 'csv']);
         Route::get('/reportes/margen', [ReporteMargenController::class, 'resumen']);
         Route::get('/reportes/margen/productos', [ReporteMargenController::class, 'productos']);
         Route::get('/comprobantes', [ComprobanteController::class, 'index']);

@@ -31,6 +31,12 @@ final class Periodo
         return $this->entre($notas, 'c.emitido_en');
     }
 
+    /** Los días del periodo, cortados en Lima. */
+    public function entre(Builder $consulta, string $fecha): Builder
+    {
+        return $consulta->where($fecha, '>=', DiaLima::inicio($this->desde))->where($fecha, '<', DiaLima::fin($this->hasta));
+    }
+
     public static function soles(int|string|BigDecimal $monto): string
     {
         return (string) BigDecimal::of($monto)->toScale(2, RoundingMode::HalfUp);
@@ -43,10 +49,5 @@ final class Periodo
             'ventas' => $ventas, 'total' => self::soles($total), 'devoluciones' => self::soles($devuelto),
             'neto' => self::soles(BigDecimal::of($total)->minus($devuelto)),
         ];
-    }
-
-    private function entre(Builder $consulta, string $fecha): Builder
-    {
-        return $consulta->where($fecha, '>=', DiaLima::inicio($this->desde))->where($fecha, '<', DiaLima::fin($this->hasta));
     }
 }
