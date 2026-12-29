@@ -34,7 +34,11 @@ export interface NotaCredito {
   serie: string
   numero: number
   total: string
-  /** Nulo si la nota anuló la venta: el cobro salió del arqueo. */
+  /** La nota rechazada en cuyo lugar se emitió esta, que es la que movió el stock y el dinero. */
+  reemplaza_id: number | null
+  /** Por qué la rechazó SUNAT. */
+  rechazo: string | null
+  /** Nulo si la nota anuló la venta, porque el cobro salió del arqueo, o si reemplaza a otra. */
   devolucion_medio: Medio | null
   estado_sunat: EstadoSunat
   fecha: string

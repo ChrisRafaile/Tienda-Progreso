@@ -19,5 +19,9 @@ export const emitirNota = (
   clave: string,
 ) => pedir<{ nota: NotaCredito }>(`/ventas/${venta}/notas-credito`, { metodo: 'POST', cuerpo: datos, clave })
 
+/** En lugar de una que SUNAT rechazó: mismo contenido, otro número. */
+export const reemitirNota = (nota: number, clave: string) =>
+  pedir<{ nota: NotaCredito }>(`/comprobantes/${nota}/reemision`, { metodo: 'POST', cuerpo: {}, clave })
+
 export const anularVenta = (id: number, motivo: string, clave: string) =>
   pedir(`/ventas/${id}/anulacion`, { metodo: 'POST', cuerpo: { motivo }, clave })

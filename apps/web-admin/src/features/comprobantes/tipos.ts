@@ -31,6 +31,9 @@ export interface Comprobante {
   detalle: string | null
   /** En una nota de crédito, la boleta o factura que corrige. */
   modifica: string | null
+  /** Una nota rechazada se vuelve a emitir con otro número: cuál reemplaza y cuál la reemplazó. */
+  reemplaza: string | null
+  reemplazada_por: string | null
   venta_anulada: boolean
   tiene_xml: boolean
   tiene_cdr: boolean
