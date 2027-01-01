@@ -35,6 +35,10 @@
   --color-border: var(--border-subtle);
   --color-input: var(--border-strong);
   --color-ring: var(--accent);
+  --color-marca-rojo: var(--marca-rojo);
+  --color-marca-crema: var(--marca-crema);
+  --color-marca-azul: var(--marca-azul);
+  --color-marca-franja: var(--marca-franja);
   --color-transparent: transparent;
   --color-current: currentColor;
 

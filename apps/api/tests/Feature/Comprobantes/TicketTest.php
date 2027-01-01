@@ -45,6 +45,17 @@ class TicketTest extends TestCase
         }
     }
 
+    public function test_encabeza_el_logo_en_negro_y_metido_en_el_propio_ticket(): void
+    {
+        $venta = $this->cobrar($this->filtro, '23.60')->assertCreated()->json('venta.id');
+
+        $html = $this->ticket($venta)->assertOk()->json('html');
+
+        $this->assertSame(1, preg_match('/<img class="logo" src="data:image\/svg\+xml;base64,([^"]+)"/', $html, $logo));
+        // Una ticketera solo tiene negro: sin colores ni fondo.
+        $this->assertDoesNotMatchRegularExpression('/fill=|stroke=|<rect/', base64_decode($logo[1]));
+    }
+
     public function test_con_rebaja_muestra_el_precio_pagado_y_avisa_que_ya_la_incluye(): void
     {
         $venta = $this->vender([$this->item($this->filtro, 2, '23.60', '4')], [$this->pago('yape', '43.20')])

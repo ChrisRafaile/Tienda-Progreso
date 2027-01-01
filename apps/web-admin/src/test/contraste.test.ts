@@ -37,6 +37,18 @@ const PARES: [texto: string, fondo: string, minimo: number][] = [
   ['status-danger', 'status-danger-soft', 4.5],
 ]
 
+// El logo no cambia con el tema: sus letras se leen por el borde crema.
+const DEL_LOGO = [
+  ['marca-crema', 'marca-azul'],
+  ['marca-crema', 'marca-franja'],
+  ['marca-rojo', 'marca-crema'],
+]
+
+it.each(DEL_LOGO)('%s sobre %s llega a 4.5:1', (letra, fondo) => {
+  const color = (token: string) => css.match(new RegExp(`--${token}: (#[\\da-f]{6})`))![1]!
+  expect(contraste(color(letra!), color(fondo!))).toBeGreaterThanOrEqual(4.5)
+})
+
 describe.each(['claro', 'oscuro'] as const)('contraste WCAG AA en modo %s', (modo) => {
   it.each(PARES)('%s sobre %s llega a %s:1', (texto, fondo, minimo) => {
     const a = tokens.get(texto)?.[modo]

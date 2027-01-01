@@ -24,6 +24,7 @@ class ArmarTicket
             'corrige' => $comprobante->referencia,
             'emitido' => $comprobante->emitido_en->timezone(config('negocio.zona_horaria'))->format('d/m/Y H:i'),
             'enLetras' => ArmarDocumento::enLetras($comprobante->total),
+            'logo' => 'data:image/svg+xml;base64,'.base64_encode(file_get_contents(resource_path('marca/ticket.svg'))),
             'qr' => $this->qr($comprobante->textoQr($tienda->ruc)),
         ])->render();
     }

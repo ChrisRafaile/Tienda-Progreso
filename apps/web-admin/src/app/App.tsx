@@ -34,7 +34,7 @@ function SinSesion({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <div className="flex items-center justify-between border-b bg-surface px-4 py-2 sm:px-6">
-        <MarcaProgreso />
+        <MarcaProgreso compacta />
         <div className="w-36">
           <SelectorTema />
         </div>

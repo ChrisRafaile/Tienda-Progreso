@@ -1,23 +1,11 @@
 import { cn } from '@/shared/cn'
+import { Monograma, Nombre } from '@/shared/ui/logo'
 
-/** Monograma técnico de Progreso vestido únicamente con tokens semánticos. */
+/** La marca en cabeceras: el nombre del letrero o, donde no cabe, su monograma. */
 export function MarcaProgreso({ compacta = false, className }: { compacta?: boolean; className?: string }) {
   return (
-    <span className={cn('flex items-center gap-2.5 select-none', className)}>
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-md bg-primary font-mono text-sm font-bold text-primary-foreground"
-      >
-        P
-      </span>
-      {!compacta && (
-        <span className="flex min-w-0 flex-col leading-none">
-          <span className="truncate text-base font-semibold tracking-tight text-foreground">Progreso</span>
-          <span className="dato mt-0.5 truncate text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            Repuestos
-          </span>
-        </span>
-      )}
+    <span className={cn('flex shrink-0 items-center select-none', className)}>
+      {compacta ? <Monograma className="size-9" /> : <Nombre className="h-9 w-auto" />}
     </span>
   )
 }

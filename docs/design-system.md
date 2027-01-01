@@ -20,6 +20,21 @@ fallan si aparece un color literal fuera de él o si un par baja del contraste m
 
 El estado nunca se comunica solo con color: icono o texto siempre.
 
+## Logo
+
+Reproduce el letrero de la fachada: nombre terracota con borde crema sobre azul, y la dirección en una
+franja más oscura. Los trazos salen de la tipografía Bevan (licencia OFL), estrechada; no se carga ninguna
+fuente. Está en `shared/ui/logo.tsx`:
+
+| Pieza | Dónde |
+|---|---|
+| `Letrero` | inicio de sesión |
+| `Nombre` | barra lateral y cabecera del celular |
+| `Monograma` | barra plegada, cabecera sin sesión; el mismo dibujo es `public/icono.svg` y los íconos de la app |
+| `apps/api/resources/marca/ticket.svg` | ticket de 80 mm, en negro y sin fondo |
+
+Los tokens `--marca-*` son solo del logo y no cambian con el tema. La interfaz sigue usando `--accent`.
+
 ## Tipografía y datos
 
 - IBM Plex Sans para la interfaz; IBM Plex Mono (clase `dato`) para SKU, OEM, `S/`, RUC y series.

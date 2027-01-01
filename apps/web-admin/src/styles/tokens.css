@@ -33,6 +33,12 @@
   --status-danger: light-dark(#b3261e, #ff9b91);
   --status-danger-soft: light-dark(#fbe8e6, #391c1c);
 
+  /* Letrero de la fachada: solo para el logo, igual en claro y oscuro */
+  --marca-rojo: #c93c23;
+  --marca-crema: #f8f5ee;
+  --marca-azul: #1457a8;
+  --marca-franja: #1b3f9c;
+
   /* Tipografía */
   --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
   --font-data: 'IBM Plex Mono', ui-monospace, monospace;
