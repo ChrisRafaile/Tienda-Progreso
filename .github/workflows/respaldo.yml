@@ -1,0 +1,211 @@
+name: Respaldo diario cifrado
+
+on:
+  schedule:
+    # 03:30 America/Lima (UTC-5, Perú no usa horario de verano)
+    - cron: '30 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo-diario
+  cancel-in-progress: false
+
+jobs:
+  respaldar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Solo se referencian secretos; ninguno se imprime ni se guarda en el repo.
+      DB_BACKUP_URL: ${{ secrets.DB_BACKUP_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+      B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+      B2_BUCKET: ${{ secrets.B2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+      AWS_DEFAULT_REGION: us-east-005
+      BETTERSTACK_HEARTBEAT_URL: ${{ secrets.BETTERSTACK_HEARTBEAT_URL }}
+
+    steps:
+      - name: Verificar secretos requeridos
+        run: |
+          faltan=()
+          for var in DB_BACKUP_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_PUBLIC_KEY B2_ENDPOINT B2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!var}" ]; then
+              faltan+=("$var")
+            fi
+          done
+          if [ "${#faltan[@]}" -gt 0 ]; then
+            echo "Faltan secretos requeridos en GitHub Actions: ${faltan[*]}" >&2
+            echo "Consulta docs/domain/respaldo-diario.md antes de ejecutar este workflow." >&2
+            exit 1
+          fi
+
+      - name: Instalar herramientas (postgresql-client y age)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client age
+
+      - name: Preparar directorio temporal y fecha (America/Lima)
+        id: meta
+        run: |
+          WORKDIR="$(mktemp -d)"
+          FECHA="$(TZ=America/Lima date +%F)"
+          ANIO="$(TZ=America/Lima date +%Y)"
+          MES="$(TZ=America/Lima date +%m)"
+          DIA="$(TZ=America/Lima date +%d)"
+          echo "workdir=$WORKDIR" >> "$GITHUB_OUTPUT"
+          echo "fecha=$FECHA" >> "$GITHUB_OUTPUT"
+          echo "anio=$ANIO" >> "$GITHUB_OUTPUT"
+          echo "mes=$MES" >> "$GITHUB_OUTPUT"
+          echo "dia=$DIA" >> "$GITHUB_OUTPUT"
+          mkdir -p "$WORKDIR/comprobantes"
+
+      - name: Respaldar esquema progreso (pg_dump por puerto 5432)
+        run: |
+          pg_dump \
+            --format=custom \
+            --no-owner \
+            --no-privileges \
+            --schema=progreso \
+            "$DB_BACKUP_URL" \
+            -f "${{ steps.meta.outputs.workdir }}/progreso-${{ steps.meta.outputs.fecha }}.dump"
+
+      - name: Descargar bucket privado sunat-comprobantes (XML, CDR, PDF)
+        env:
+          OUT_DIR: ${{ steps.meta.outputs.workdir }}/comprobantes
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+
+          base = os.environ["SUPABASE_URL"].rstrip("/")
+          key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+          bucket = "sunat-comprobantes"
+          out_dir = os.environ["OUT_DIR"]
+          headers = {
+              "apikey": key,
+              "Authorization": f"Bearer {key}",
+              "Content-Type": "application/json",
+          }
+
+          def listar(prefijo=""):
+              offset = 0
+              limite = 100
+              while True:
+                  body = json.dumps({
+                      "prefix": prefijo,
+                      "limit": limite,
+                      "offset": offset,
+                      "sortBy": {"column": "name", "order": "asc"},
+                  }).encode("utf-8")
+                  req = urllib.request.Request(
+                      f"{base}/storage/v1/object/list/{bucket}",
+                      data=body,
+                      headers=headers,
+                      method="POST",
+                  )
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      items = json.loads(resp.read().decode("utf-8"))
+                  if not items:
+                      break
+                  for item in items:
+                      nombre = item.get("name") or ""
+                      if not nombre or nombre == ".emptyFolderPlaceholder":
+                          continue
+                      ruta = f"{prefijo}{nombre}"
+                      if item.get("id") is None:
+                          yield from listar(f"{ruta}/")
+                      else:
+                          yield ruta
+                  if len(items) < limite:
+                      break
+                  offset += limite
+
+          descargados = 0
+          for ruta in listar():
+              destino = os.path.join(out_dir, ruta)
+              os.makedirs(os.path.dirname(destino), exist_ok=True)
+              encoded = "/".join(urllib.parse.quote(p, safe="") for p in ruta.split("/"))
+              req = urllib.request.Request(
+                  f"{base}/storage/v1/object/{bucket}/{encoded}",
+                  headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                  method="GET",
+              )
+              with urllib.request.urlopen(req, timeout=60) as resp, open(destino, "wb") as fh:
+                  while chunk := resp.read(65536):
+                      fh.write(chunk)
+              descargados += 1
+
+          print(f"Archivos descargados de {bucket}: {descargados}")
+          PY
+
+      - name: Empaquetar, generar sha256 y cifrar con age
+        run: |
+          WORKDIR="${{ steps.meta.outputs.workdir }}"
+          FECHA="${{ steps.meta.outputs.fecha }}"
+          ANIO="${{ steps.meta.outputs.anio }}"
+          MES="${{ steps.meta.outputs.mes }}"
+          DIA="${{ steps.meta.outputs.dia }}"
+
+          tar -C "$WORKDIR" -czf "$WORKDIR/comprobantes-$FECHA.tar.gz" comprobantes
+          (cd "$WORKDIR" && sha256sum "progreso-$FECHA.dump" "comprobantes-$FECHA.tar.gz" > "manifest-$FECHA.sha256")
+          tar -C "$WORKDIR" -cf "$WORKDIR/respaldo-$FECHA.tar" \
+            "progreso-$FECHA.dump" \
+            "comprobantes-$FECHA.tar.gz" \
+            "manifest-$FECHA.sha256"
+
+          age -r "$AGE_PUBLIC_KEY" -o "$WORKDIR/respaldo-$FECHA.tar.age" "$WORKDIR/respaldo-$FECHA.tar"
+          (cd "$WORKDIR" && sha256sum "respaldo-$FECHA.tar.age" > "respaldo-$FECHA.tar.age.sha256")
+
+          if [ "$DIA" = "01" ] && [ "$MES" = "01" ]; then
+            age -r "$AGE_PUBLIC_KEY" -o "$WORKDIR/comprobantes-$ANIO.tar.gz.age" "$WORKDIR/comprobantes-$FECHA.tar.gz"
+            (cd "$WORKDIR" && sha256sum "comprobantes-$ANIO.tar.gz.age" > "comprobantes-$ANIO.tar.gz.age.sha256")
+          fi
+
+      - name: Subir respaldo cifrado a Backblaze B2 (S3 compatible)
+        run: |
+          WORKDIR="${{ steps.meta.outputs.workdir }}"
+          FECHA="${{ steps.meta.outputs.fecha }}"
+          ANIO="${{ steps.meta.outputs.anio }}"
+          MES="${{ steps.meta.outputs.mes }}"
+          DIA="${{ steps.meta.outputs.dia }}"
+
+          aws s3 cp "$WORKDIR/respaldo-$FECHA.tar.age" \
+            "s3://$B2_BUCKET/diarios/$ANIO/$MES/respaldo-$FECHA.tar.age" \
+            --endpoint-url "$B2_ENDPOINT" --no-progress
+          aws s3 cp "$WORKDIR/respaldo-$FECHA.tar.age.sha256" \
+            "s3://$B2_BUCKET/diarios/$ANIO/$MES/respaldo-$FECHA.tar.age.sha256" \
+            --endpoint-url "$B2_ENDPOINT" --no-progress
+
+          if [ "$DIA" = "01" ]; then
+            aws s3 cp "$WORKDIR/respaldo-$FECHA.tar.age" \
+              "s3://$B2_BUCKET/mensuales/$ANIO/respaldo-$ANIO-$MES.tar.age" \
+              --endpoint-url "$B2_ENDPOINT" --no-progress
+            aws s3 cp "$WORKDIR/respaldo-$FECHA.tar.age.sha256" \
+              "s3://$B2_BUCKET/mensuales/$ANIO/respaldo-$ANIO-$MES.tar.age.sha256" \
+              --endpoint-url "$B2_ENDPOINT" --no-progress
+          fi
+
+          if [ "$DIA" = "01" ] && [ "$MES" = "01" ]; then
+            aws s3 cp "$WORKDIR/comprobantes-$ANIO.tar.gz.age" \
+              "s3://$B2_BUCKET/anuales/comprobantes-$ANIO.tar.gz.age" \
+              --endpoint-url "$B2_ENDPOINT" --no-progress
+            aws s3 cp "$WORKDIR/comprobantes-$ANIO.tar.gz.age.sha256" \
+              "s3://$B2_BUCKET/anuales/comprobantes-$ANIO.tar.gz.age.sha256" \
+              --endpoint-url "$B2_ENDPOINT" --no-progress
+          fi
+
+      - name: Notificar heartbeat en Better Stack (opcional)
+        if: env.BETTERSTACK_HEARTBEAT_URL != ''
+        run: curl -fsS --max-time 10 "$BETTERSTACK_HEARTBEAT_URL" > /dev/null
+
+      - name: Limpiar archivos temporales sin cifrar
+        if: always() && steps.meta.outputs.workdir != ''
+        run: rm -rf "${{ steps.meta.outputs.workdir }}"
